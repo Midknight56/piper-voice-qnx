@@ -1,0 +1,44 @@
+T6 playback status before recovery
+
+Before
+
+FAIL T6 service trace. Clip 1 needs a playback snapshot before recovery at frame 504.
+
+The first status build exposed a second check. At the start of clip 4, the
+device still reported frame 43092 from the prior clip. The service counter
+had reset at the clip boundary.
+
+FAIL T6 service trace. Clip 4 expected 43092 frames written since prepare. The snapshot reports 0.
+
+After
+
+PASS T6 service trace covered 50 clips.
+PASS T6 service trace captured 8 playback underrun snapshots.
+PASS T6 service trace captured 7 playback underrun snapshots on the repeat.
+
+Run            Active guests  Clips matched  Lowest correlation  Status readings
+run.uM0OfJGy               5          50/50            0.995391               12
+run.oFYIx6jU               6          50/50            0.995391                8
+run.5JZo8w2T               5          50/50            0.995391                7
+
+Guest counts are at boot. The first row used the first status build.
+One setup attempt with 5 guests ended before capture. The staged service
+file had the wrong basename. The next attempt used qvoice.
+
+Every status reading showed state XRUN, 504 of 504 frames free and
+zero delay. The separate delay call also returned zero frames each time.
+The final build reported matching device and service positions at all
+15 reads. For example, clip 1 had accepted 1008 frames in total when its
+write saw XRUN. At that point 504 frames had been accepted since the last
+prepare. The device position was also 504 before the next prepare.
+
+The archived run with 7 guests lost a 126 frame block in clip 40.
+The missing block began at reference frame 36918. Alignment recovered
+at frame 37044 with an offset 126 samples earlier. The next write logged
+XRUN at frame 37044 and the service prepared again.
+
+The new captures did not repeat that loss. The empty queue readings point
+below the service. The archived loss has no queue reading from that moment.
+There is no sample replay or change to playback settings in this patch.
+The installed setup already starts playback with four blocks queued.
+It rounds the 504 frame buffer down to a whole multiple of 126 frames.
