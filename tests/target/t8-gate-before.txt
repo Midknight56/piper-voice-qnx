@@ -1,0 +1,27 @@
+Root build
+test -s build/qnx-x86_64/speechctl
+Exit 1. The root build had not made the client command.
+
+T6 baseline
+Only 5 distinct sentences in the prior 50 clip receipt.
+The first reference check rejected all 50 captures before rate alignment.
+FAIL T6 0 of 50 distinct captured sentences
+The aligned sound check passed on all 50. Word checks passed on 40.
+Both models heard "work" in place of "walk" in one test phrase.
+Direct playback then passed 43 of 50. The check flagged three gaps.
+The normal playback route passed all sound checks and 49 word checks.
+Both models misread "Please fold this blue shirt."
+The next full run passed every other row. T6 passed 48 of 50. Both models
+misread one rate aligned clip. A second clip had a fit outside the length limit.
+
+Single test argument
+bash scripts/gate.sh --case 'T0 T1' l2-sol-a-2
+Exit 0 with no tests run.
+
+T7 receipt
+grep: t7.log: input file is also the output
+Exit 2. The two log names differed only in letter case.
+
+Early run during an edit
+scripts/gate.sh: line 571: syntax error near unexpected token `;;'
+The script passed its syntax check. Later full runs used one fixed script.

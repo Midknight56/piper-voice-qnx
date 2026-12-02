@@ -1,0 +1,6 @@
+Readback error. Missing audio file --batch
+FAIL T6b batch returned 2, expected 0
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-10-I/tests/target/t6-sound-test.py", line 7, in <module>
+    from t6_sound import compare
+ModuleNotFoundError: No module named 't6_sound'

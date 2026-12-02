@@ -1,0 +1,71 @@
+Root build
+Both targets built qvoice, speechctl, libqspeech.a, and qvoice-engine.
+
+Single test argument
+bash scripts/gate.sh --case 'T0 T1' l2-sol-a-2
+Choose one test from T0 to T9.
+Exit 2.
+
+Full run before the final rate fit change, build/gate/run.mwbCclm8
+T0 PASS hello in stdout and slog2
+T1 PASS original Piper byte order diagnostic reproduced
+T2 PASS 20992 Hello frames matched. Largest sample difference 0.
+T3 PASS 37 passed, 0 failed, 4 skipped. The skipped cases need unpinned dictionaries.
+T4 PASS queue, lanes, cache and fade
+T5 PASS speech file through say, control and events
+T6 FAIL 49 of 50 distinct captured sentences. See the follow up below.
+T7 PASS 1000 cached alert interruptions. A cached alert played with the engine stopped.
+T8 PASS 10000 attempts. Every accepted alert ID had an end record.
+T9 PASS client, command and alert access
+
+The first follow up replayed clips 4 and 39 from build/gate/run.IWBlzsC3.
+The original audio passed the word check on clip 4. A fit within the
+existing length limit passed on clip 39.
+
+Clip 23 from the latest full run had the same pauses as its reference.
+One rate change aligned the whole clip. It matched the words and passed
+the sound check at 0.9407. The T6 replay used the checker from scripts/gate.sh
+and the original full run captures.
+
+Replay of all 50 clips, build/t6-final-replay
+PASS T6 50 of 50 distinct captured sentences
+
+Fresh T6 run after the fit change, build/gate/run.hHM8gaDO
+PASS T6 50 of 50 distinct captured sentences
+Exit 0. Capture scores ranged from 0.9645 to 0.9863.
+All four damaged examples were rejected again.
+
+PASS T6 rejects cut speech, score 0.7856
+PASS T6 rejects silenced speech, score 0.9005
+PASS T6 rejects inserted gap, score 0.8832
+PASS T6 rejects wrong sentence, score 0.7300
+
+The first word check heard "Please close the door" in the cut clip. Both
+models heard "Please close the front door" when silence replaced a part
+of speech. The sound check still rejected it.
+
+The good pairs use the same words after a rate change and silence at the
+ends. The wrong pairs compare different sentences.
+
+Pair  Known good  Wrong sentence
+   1      0.9804          0.7114
+   2      0.9822          0.7436
+   3      0.9845          0.6858
+   4      0.9745          0.5718
+   5      0.9832          0.5454
+   6      0.9710          0.5783
+   7      0.9813          0.7088
+   8      0.9792          0.6422
+   9      0.9813          0.6318
+  10      0.9742          0.5137
+  11      0.9897          0.6117
+  12      0.9881          0.6978
+  13      0.9833          0.5704
+  14      0.9849          0.7619
+  15      0.9870          0.6125
+  16      0.9856          0.6711
+  17      0.9759          0.5590
+  18      0.9894          0.6918
+  19      0.9911          0.8707
+  20      0.9794          0.3695
+Sound match 0.9208. Integrity floor 0.8957.

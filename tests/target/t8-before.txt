@@ -1,0 +1,6 @@
+Command: bash tests/target/t8-load.sh l2-sol-a-1
+FAIL T8 disposable cache setup.
+sh: line 2: mkqnx6fs: command not found
+Exit 1.
+
+The fresh image has no cache formatter in its path. The test stopped before load.

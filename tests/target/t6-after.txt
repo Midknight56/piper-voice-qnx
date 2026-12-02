@@ -1,0 +1,55 @@
+Focused waveform and readback tests.
+The readback fixture must pass at 1 percent and fail at exactly 5 percent.
+
+test_matches_after_leading_and_trailing_silence (__main__.SoundPathTest.test_matches_after_leading_and_trailing_silence) ... ok
+test_rejects_an_inserted_gap (__main__.SoundPathTest.test_rejects_an_inserted_gap) ... ok
+test_rejects_volume_change (__main__.SoundPathTest.test_rejects_volume_change) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests.
+
+OK
+PASS T6b word error rate 1.00 % (3 of 300). 47 of 50 sentences word perfect.
+PASS T6b counts a deletion, insertion and substitution in one readback run
+FAIL T6b word error rate 5.00 % (15 of 300). 35 of 50 sentences word perfect.
+PASS T6b rejects exactly 5 percent with no retry
+
+Fresh T6 run. Direct device at 22050 samples per second.
+build/gate/run.pV1TySoF
+PASS T6a rejected cut speech, correlation 0.698239.
+PASS T6a rejected silenced speech, correlation -0.036318.
+PASS T6a rejected inserted gap, correlation -0.063670.
+PASS T6a rejected wrong sentence, correlation -0.036407.
+PASS T6a 50 of 50 clips matched. Lowest correlation 0.995391.
+PASS T6b word error rate 0.67 % (2 of 300). 48 of 50 sentences word perfect.
+
+Full gate. All 11 rows passed.
+build/gate/run.ZCtScyq2
+T0 command bash scripts/gate.sh --case T0 l2-sol-a-2
+T0 PASS. PASS hello in stdout and slog2
+T1 command bash scripts/gate.sh --case T1 l2-sol-a-2
+T1 PASS. PASS T1 reproduced the original Piper byte order diagnostic
+T2 command bash scripts/gate.sh --case T2 l2-sol-a-2
+T2 PASS. PASS T2 matching Hello samples and built both handoff engines
+T3 command bash scripts/gate.sh --case T3 l2-sol-a-2
+T3 PASS. T3: 37 passed, 0 failed, 4 skipped.
+T4 command bash scripts/gate.sh --case T4 l2-sol-a-2
+T4 PASS. PASS T4 queue, lanes, cache and fade
+T5 command bash scripts/gate.sh --case T5 l2-sol-a-2
+T5 PASS. PASS T5 speech file through say, control and events
+T6a command bash scripts/gate.sh --case T6a l2-sol-a-2
+T6a PASS. PASS T6a 50 of 50 clips matched. Lowest correlation 0.995391.
+T6b command bash scripts/gate.sh --case T6b l2-sol-a-2
+T6b PASS. PASS T6b word error rate 0.67 % (2 of 300). 48 of 50 sentences word perfect.
+T7 command bash scripts/gate.sh --case T7 l2-sol-a-2
+T7 PASS. PASS T7 cut in 1000 times and played a cached alert with the engine stopped
+T8 command bash scripts/gate.sh --case T8 l2-sol-a-2
+T8 PASS. PASS T8 10000 attempts, 2100 accepted alert IDs accounted for, 100 restarts, no hang
+T9 command bash scripts/gate.sh --case T9 l2-sol-a-2
+T9 PASS. PASS T9 client, command and alert access
+
+Load rejection counts.
+T8 rejected alert, ENODEV: 1300
+T8 rejected alert, ENOSPC: 1200
+T8 rejected say, ENODEV: 1300
+T8 rejected say, ENOSPC: 800
