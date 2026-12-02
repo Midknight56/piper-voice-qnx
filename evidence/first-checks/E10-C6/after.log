@@ -1,0 +1,4 @@
+Guest login OK
+PASS /proc/boot/e10c6-boot.txt: E10 C6 boot marker
+PASS /data/e10c6-disk.txt: E10 C6 disk marker
+Probe exit: 0

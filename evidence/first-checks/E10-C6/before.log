@@ -1,0 +1,4 @@
+Guest login OK
+FAIL /proc/boot/e10c6-boot.txt: expected marker is missing or differs
+FAIL /data/e10c6-disk.txt: expected marker is missing or differs
+Probe exit: 1
