@@ -253,6 +253,9 @@ PY
     boot_guest -- -audiodev "wav,id=snd0,path=$output/out.wav,out.frequency=$rate,timer-period=1000" \
         -device virtio-sound-pci,audiodev=snd0
     booted=1
+    local guests
+    guests=$("$root/tools/qvm" list | awk '$2 == "active" { ++n } END { print n+0 }')
+    echo "T6 active guests at boot: $guests"
     remote=$("$root/tools/qvm" ssh "$vm" 'mktemp -d "$HOME/qvoice-t6.XXXXXXXX"')
     [[ $remote =~ ^/[a-zA-Z0-9_./-]+$ ]]
     "$root/tools/qvm" put "$vm" "$driver" "$config" /tmp/
@@ -273,8 +276,12 @@ PY
     local mode i
     for mode in reference captured; do
         local -a flags=(--wav reference.wav --rate "$rate")
-        if [[ $mode == captured ]]; then flags=(--pcm hw:0,0); fi
-        "$root/tools/qvm" sudo "$vm" "cd '$remote' && echo \$\$ >service.pid && exec ./qvoice ${flags[*]} \
+        local trace=0
+        if [[ $mode == captured ]]; then
+            flags=(--pcm hw:0,0)
+            trace=1
+        fi
+        "$root/tools/qvm" sudo "$vm" "cd '$remote' && echo \$\$ >service.pid && export QV_PCM_TRACE=$trace && exec ./qvoice ${flags[*]} \
             </dev/null >$mode-service.log 2>&1" >"$output/$mode/service.log" 2>&1 &
         service_job=$!
         "$root/tools/qvm" ssh "$vm" 'waitfor /dev/speech/ctl 10'
@@ -378,8 +385,17 @@ capture_unavailable() {
 
 run_t6() {
     local capture_status id command
-    ( set -e; audio_inputs; record_sentences ) >"$run/T6-capture.log" 2>&1
+    (
+        set -e
+        if [[ -n ${QV_TEST_SERVICE:-} && -n ${QV_TEST_PIPER:-} ]]; then
+            voice_files
+        else
+            audio_inputs
+        fi
+        record_sentences
+    ) >"$run/T6-capture.log" 2>&1
     capture_status=$?
+    grep -F 'T6 active guests at boot:' "$run/T6-capture.log" || :
     for id in T6a T6b; do
         [[ $requested != T6[ab] || $requested == "$id" ]] || continue
         command=test_${id,,}

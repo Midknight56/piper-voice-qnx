@@ -1,0 +1,27 @@
+T6 active guests at boot: 7
+PASS T6a 50 of 50 clips matched. Lowest correlation 0.992893.
+PASS T6 service trace covered 50 clips.
+T6 active guests at boot: 8
+PASS T6a 50 of 50 clips matched. Lowest correlation 0.995391.
+PASS T6 service trace covered 50 clips.
+T6 active guests at boot: 4
+PASS T6a 50 of 50 clips matched. Lowest correlation 0.995391.
+PASS T6 service trace covered 50 clips.
+
+The second run used a recorder timer period of 5000 microseconds.
+The first and third runs used the default of 1000 microseconds.
+
+Default run, clip 40
+The service submitted 49518 frames. The reference has 49408 samples.
+Each output block holds 126 frames. The buffer holds 504 frames.
+The recording matched at reference sample 36792 with offset 1749.
+The block at reference sample 36918 is missing.
+At reference sample 37044 the recording matched again with offset 1623.
+The service logged a write underrun and a successful prepare at frame 37044.
+Every write eventually reported all its requested frames.
+
+The third run logged 1451 late recorder callbacks. The recorder consumed all
+18062 blocks submitted to it. It returned zero blocks with frames still queued.
+
+A separate marker test used a recorder timer period of 20000 microseconds.
+The recorder consumed all 1440 blocks. The file held all 181440 frames.

@@ -2,12 +2,91 @@
 /* Copyright 2026 Adrian Ferguson */
 #include <errno.h>
 #include <fcntl.h>
+#include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
 #include <unistd.h>
 #include "output.h"
+
+struct pcm_trace_event {
+    const char *name;
+    uint64_t time_ns;
+    size_t frame;
+    size_t frames;
+    long result;
+};
+
+struct qv_pcm_trace {
+    size_t submitted;
+    size_t period;
+    size_t buffer;
+    size_t count;
+    size_t capacity;
+    bool started;
+    bool incomplete;
+    struct pcm_trace_event *events;
+};
+
+static void trace_open(struct qv_output *output)
+{
+    if (output->pcm_trace_checked)
+        return;
+    output->pcm_trace_checked = true;
+    const char *enabled = getenv("QV_PCM_TRACE");
+    if (enabled && strcmp(enabled, "1") == 0)
+        output->pcm_trace = calloc(1, sizeof *output->pcm_trace);
+}
+
+static void trace_event(struct qv_output *output, const char *name, size_t frames, long result)
+{
+    struct qv_pcm_trace *trace = output->pcm_trace;
+    if (!trace || trace->incomplete)
+        return;
+    struct timespec time;
+    if (clock_gettime(CLOCK_MONOTONIC, &time) != 0) {
+        trace->incomplete = true;
+        return;
+    }
+    if (trace->count == trace->capacity) {
+        if (trace->capacity > SIZE_MAX / (2 * sizeof *trace->events)) {
+            trace->incomplete = true;
+            return;
+        }
+        size_t capacity = trace->capacity ? trace->capacity * 2 : 16;
+        struct pcm_trace_event *events = realloc(trace->events, capacity * sizeof *events);
+        if (!events) {
+            trace->incomplete = true;
+            return;
+        }
+        trace->events = events;
+        trace->capacity = capacity;
+    }
+    trace->events[trace->count++] = (struct pcm_trace_event){
+        name, (uint64_t)time.tv_sec * 1000000000u + time.tv_nsec, trace->submitted, frames, result
+    };
+}
+
+static int trace_finish(struct qv_output *output, int status)
+{
+    struct qv_pcm_trace *trace = output->pcm_trace;
+    if (!trace || !trace->started)
+        return status;
+    /* Write the log after playback so diagnostic I/O cannot interrupt a period. */
+    for (size_t i = 0; i < trace->count; ++i) {
+        const struct pcm_trace_event *event = &trace->events[i];
+        fprintf(stderr, "Speech output pcm trace %s at_ns=%" PRIu64 " frame=%zu frames=%zu result=%ld\n",
+                event->name, event->time_ns, event->frame, event->frames, event->result);
+    }
+    fprintf(stderr, "Speech output pcm trace finish frames=%zu period=%zu buffer=%zu status=%d\n",
+            trace->submitted, trace->period, trace->buffer, trace->incomplete ? -EIO : status);
+    trace->count = 0;
+    trace->submitted = 0;
+    trace->started = false;
+    trace->incomplete = false;
+    return status;
+}
 
 static bool direct_pcm(const struct qv_output *output)
 {
@@ -74,6 +153,11 @@ static void close_pcm(struct qv_output *output)
 void qv_output_close(struct qv_output *output)
 {
     close_pcm(output);
+    if (output->pcm_trace) {
+        free(output->pcm_trace->events);
+        free(output->pcm_trace);
+        output->pcm_trace = NULL;
+    }
     if (output->file != -1) {
         close(output->file);
         output->file = -1;
@@ -151,6 +235,7 @@ static int open_pcm(struct qv_output *output, unsigned rate)
     output->pcm_buffer = buffer;
     output->pcm_period = period;
     output->pcm_frame_bytes = frame_bytes;
+    trace_event(output, "configured", period, (long)buffer);
     return 0;
 }
 
@@ -161,29 +246,48 @@ static int write_period(struct qv_output *output)
     size_t count = output->pcm_period;
     size_t sent = 0;
     snd_pcm_sframes_t available = 0;
+    struct qv_pcm_trace *trace = output->pcm_trace;
+    if (trace && !trace->started) {
+        trace->started = true;
+        trace->period = output->pcm_period;
+        trace->buffer = output->pcm_buffer;
+        trace_event(output, "start", count, 0);
+    }
     for (unsigned attempt = 0; sent < count && attempt < 200; ++attempt) {
         snd_pcm_state_t state = snd_pcm_state(pcm);
+        size_t remaining = count - sent;
+        if (state == SND_PCM_STATE_XRUN)
+            trace_event(output, "xrun_state", remaining, -EPIPE);
         if (state == SND_PCM_STATE_XRUN || state == SND_PCM_STATE_SETUP) {
             if (sent)
                 return pcm_status("write", -EPIPE);
             int status = snd_pcm_prepare(pcm);
+            trace_event(output, "prepare", remaining, status);
             if (status < 0)
                 return pcm_status("prepare", status);
         }
         /* Some devices wait inside write even in nonblocking mode. Only
          * submit when the ring has room for the entire remaining period. */
         available = snd_pcm_avail_update(pcm);
-        if (available < (snd_pcm_sframes_t)(count - sent)) {
+        if (available == -EPIPE)
+            trace_event(output, "xrun_available", remaining, (long)available);
+        if (available < (snd_pcm_sframes_t)remaining) {
             if (available < 0 && available != -EAGAIN && available != -EPIPE)
                 return pcm_status("available", (int)available);
             nanosleep(&wait, NULL);
             continue;
         }
         snd_pcm_sframes_t wrote = snd_pcm_writei(pcm,
-            output->pcm_samples + sent * output->pcm_frame_bytes, count - sent);
-        if (wrote > 0)
+            output->pcm_samples + sent * output->pcm_frame_bytes, remaining);
+        if (wrote == -EPIPE)
+            trace_event(output, "xrun_write", remaining, (long)wrote);
+        if (wrote >= 0 && (size_t)wrote < remaining)
+            trace_event(output, "short_write", remaining, (long)wrote);
+        if (wrote > 0) {
             sent += (size_t)wrote;
-        else if (wrote == 0 || wrote == -EAGAIN || wrote == -EINTR || (wrote == -EPIPE && !sent))
+            if (trace)
+                trace->submitted += (size_t)wrote;
+        } else if (wrote == 0 || wrote == -EAGAIN || wrote == -EINTR || (wrote == -EPIPE && !sent))
             nanosleep(&wait, NULL);
         else
             return pcm_status("write", (int)wrote);
@@ -199,6 +303,7 @@ static int write_period(struct qv_output *output)
 static int write_pcm(struct qv_output *output, const int16_t *samples, size_t count,
                      unsigned rate)
 {
+    trace_open(output);
     int status = open_pcm(output, rate);
     bool direct = direct_pcm(output);
     while (status == 0 && count) {
@@ -247,8 +352,11 @@ static int drain_pcm(struct qv_output *output)
         available = snd_pcm_avail_update(pcm);
         /* A playback underrun means the device consumed its queued samples.
          * Some devices report it as a state while availability reads zero. */
-        if (available == -EPIPE || snd_pcm_state(pcm) == SND_PCM_STATE_XRUN ||
-            available >= (snd_pcm_sframes_t)output->pcm_buffer)
+        if (available == -EPIPE || snd_pcm_state(pcm) == SND_PCM_STATE_XRUN) {
+            trace_event(output, "xrun_drain", 0, (long)available);
+            return 0;
+        }
+        if (available >= (snd_pcm_sframes_t)output->pcm_buffer)
             return 0;
         if (available < 0 && available != -EAGAIN)
             return (int)available;
@@ -264,7 +372,7 @@ int qv_output_finish(struct qv_output *output, enum qs_end_reason reason, bool k
     if (reason != QS_CUT)
         output->tail_count = 0;
     if (!output->pcm)
-        return 0;
+        return trace_finish(output, 0);
     /* On the direct stream, the alert can fill the same period as the
      * preceding speech block. No further blocks from the cut job are sent. */
     if (keep_stream && direct_pcm(output))
@@ -284,9 +392,9 @@ int qv_output_finish(struct qv_output *output, enum qs_end_reason reason, bool k
     if (status == 0 && (!complete || direct))
         status = snd_pcm_drop(output->pcm);
     if (status == 0 && direct)
-        return 0;
+        return trace_finish(output, 0);
     close_pcm(output);
-    return pcm_status(complete ? "drain" : "drop", status);
+    return trace_finish(output, pcm_status(complete ? "drain" : "drop", status));
 }
 
 int qv_output_write(struct qv_output *output, const struct qv_block *block,
