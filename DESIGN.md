@@ -1,4 +1,4 @@
-# Piper voice for QNX
+# Piper Speech Service
 
 The working foundation accepts a sentence on `/dev/speech/say` and writes it to two logs. The interfaces below describe the speech service that the remaining packages will build.
 

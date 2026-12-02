@@ -1,4 +1,4 @@
-﻿# Piper voice for QNX
+﻿# Piper Speech Service
 
 __ONE_LINE__
 

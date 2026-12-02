@@ -1,4 +1,4 @@
-# Cross build Piper for QNX
+# Cross build Piper for QNX 8.0
 
 Run from the project root in WSL Ubuntu 24.04. Use CMake 3.26 or newer, Ninja, and the QNX 8.0 development kit.
 
