@@ -1,0 +1,1 @@
+FAIL T5 missing device /dev/speech/ctl

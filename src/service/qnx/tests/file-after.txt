@@ -1,0 +1,5 @@
+PASS device receipts, control and independent event readers
+Readback matched 'The quick brown fox jumps over the lazy dog.'.
+PASS full queue, stop, blocking read and event overflow during paused synthesis
+PASS heartbeat loss, refused admission and engine reconnect
+PASS T5 speech file through say, control and events
