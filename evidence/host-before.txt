@@ -1,0 +1,7 @@
+make: Entering directory '/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-foundation/tests/host'
+make -C ../.. host-test
+make[1]: Entering directory '/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-foundation'
+make[1]: *** No rule to make target 'host-test'.  Stop.
+make[1]: Leaving directory '/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-foundation'
+make: *** [Makefile:5: test] Error 2
+make: Leaving directory '/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-foundation/tests/host'

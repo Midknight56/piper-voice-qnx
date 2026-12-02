@@ -1,0 +1,2 @@
+QNX 8.0.0 x86pc
+PASS stock image reached the shell

@@ -1,0 +1,258 @@
+Piper 639388b6317fc4731e91d53da42aea68fd4166ff
+Patches: 0
+Guest work directory: /data/home/qnxuser/piper-build.NuQyecVA
+(  1/131) Upgrading python3 (3.14.0-r4 -> 3.14.0-r5)
+(  2/131) Upgrading lz4-libs (1.10.0-r0 -> 1.10.0-r1)
+(  3/131) Upgrading python3-doc (3.14.0-r4 -> 3.14.0-r5)
+(  4/131) Replacing zlib-ng-dev (2.2.5-r0 -> 2.2.5-r0)
+(  5/131) Installing abseil-cpp-base (20250814.1-r0)
+(  6/131) Installing abseil-cpp-city (20250814.1-r0)
+(  7/131) Installing abseil-cpp-civil-time (20250814.1-r0)
+(  8/131) Installing abseil-cpp-cord-internal (20250814.1-r0)
+(  9/131) Installing abseil-cpp-cord (20250814.1-r0)
+( 10/131) Installing abseil-cpp-cordz-functions (20250814.1-r0)
+( 11/131) Installing abseil-cpp-cordz-handle (20250814.1-r0)
+( 12/131) Installing abseil-cpp-cordz-info (20250814.1-r0)
+( 13/131) Installing abseil-cpp-cordz-sample-token (20250814.1-r0)
+( 14/131) Installing abseil-cpp-crc-cord-state (20250814.1-r0)
+( 15/131) Installing abseil-cpp-crc-cpu-detect (20250814.1-r0)
+( 16/131) Installing abseil-cpp-crc-internal (20250814.1-r0)
+( 17/131) Installing abseil-cpp-crc32c (20250814.1-r0)
+( 18/131) Installing abseil-cpp-debugging-internal (20250814.1-r0)
+( 19/131) Installing abseil-cpp-decode-rust-punycode (20250814.1-r0)
+( 20/131) Installing abseil-cpp-demangle-internal (20250814.1-r0)
+( 21/131) Installing abseil-cpp-demangle-rust (20250814.1-r0)
+( 22/131) Installing abseil-cpp-die-if-null (20250814.1-r0)
+( 23/131) Installing abseil-cpp-examine-stack (20250814.1-r0)
+( 24/131) Installing abseil-cpp-exponential-biased (20250814.1-r0)
+( 25/131) Installing abseil-cpp-failure-signal-handler (20250814.1-r0)
+( 26/131) Installing abseil-cpp-flags-commandlineflag-internal (20250814.1-r0)
+( 27/131) Installing abseil-cpp-flags-commandlineflag (20250814.1-r0)
+( 28/131) Installing abseil-cpp-flags-config (20250814.1-r0)
+( 29/131) Installing abseil-cpp-flags-internal (20250814.1-r0)
+( 30/131) Installing abseil-cpp-flags-marshalling (20250814.1-r0)
+( 31/131) Installing abseil-cpp-flags-parse (20250814.1-r0)
+( 32/131) Installing abseil-cpp-flags-private-handle-accessor (20250814.1-r0)
+( 33/131) Installing abseil-cpp-flags-program-name (20250814.1-r0)
+( 34/131) Installing abseil-cpp-flags-reflection (20250814.1-r0)
+( 35/131) Installing abseil-cpp-flags-usage-internal (20250814.1-r0)
+( 36/131) Installing abseil-cpp-flags-usage (20250814.1-r0)
+( 37/131) Installing abseil-cpp-graphcycles-internal (20250814.1-r0)
+( 38/131) Installing abseil-cpp-hash (20250814.1-r0)
+( 39/131) Installing abseil-cpp-hashtable-profiler (20250814.1-r0)
+( 40/131) Installing abseil-cpp-hashtablez-sampler (20250814.1-r0)
+( 41/131) Installing abseil-cpp-int128 (20250814.1-r0)
+( 42/131) Installing abseil-cpp-kernel-timeout-internal (20250814.1-r0)
+( 43/131) Installing abseil-cpp-leak-check (20250814.1-r0)
+( 44/131) Installing abseil-cpp-log-entry (20250814.1-r0)
+( 45/131) Installing abseil-cpp-log-flags (20250814.1-r0)
+( 46/131) Installing abseil-cpp-log-globals (20250814.1-r0)
+( 47/131) Installing abseil-cpp-log-initialize (20250814.1-r0)
+( 48/131) Installing abseil-cpp-log-internal-check-op (20250814.1-r0)
+( 49/131) Installing abseil-cpp-log-internal-conditions (20250814.1-r0)
+( 50/131) Installing abseil-cpp-log-internal-fnmatch (20250814.1-r0)
+( 51/131) Installing abseil-cpp-log-internal-format (20250814.1-r0)
+( 52/131) Installing abseil-cpp-log-internal-globals (20250814.1-r0)
+( 53/131) Installing abseil-cpp-log-internal-log-sink-set (20250814.1-r0)
+( 54/131) Installing abseil-cpp-log-internal-message (20250814.1-r0)
+( 55/131) Installing abseil-cpp-log-internal-nullguard (20250814.1-r0)
+( 56/131) Installing abseil-cpp-log-internal-proto (20250814.1-r0)
+( 57/131) Installing abseil-cpp-log-internal-structured-proto (20250814.1-r0)
+( 58/131) Installing abseil-cpp-log-severity (20250814.1-r0)
+( 59/131) Installing abseil-cpp-log-sink (20250814.1-r0)
+( 60/131) Installing abseil-cpp-malloc-internal (20250814.1-r0)
+( 61/131) Installing abseil-cpp-periodic-sampler (20250814.1-r0)
+( 62/131) Installing abseil-cpp-poison (20250814.1-r0)
+( 63/131) Installing abseil-cpp-profile-builder (20250814.1-r0)
+( 64/131) Installing abseil-cpp-random-distributions (20250814.1-r0)
+( 65/131) Installing abseil-cpp-random-internal-distribution-test-util (20250814.1-r0)
+( 66/131) Installing abseil-cpp-random-internal-entropy-pool (20250814.1-r0)
+( 67/131) Installing abseil-cpp-random-internal-platform (20250814.1-r0)
+( 68/131) Installing abseil-cpp-random-internal-randen-hwaes-impl (20250814.1-r0)
+( 69/131) Installing abseil-cpp-random-internal-randen-hwaes (20250814.1-r0)
+( 70/131) Installing abseil-cpp-random-internal-randen-slow (20250814.1-r0)
+( 71/131) Installing abseil-cpp-random-internal-randen (20250814.1-r0)
+( 72/131) Installing abseil-cpp-random-internal-seed-material (20250814.1-r0)
+( 73/131) Installing abseil-cpp-random-seed-gen-exception (20250814.1-r0)
+( 74/131) Installing abseil-cpp-random-seed-sequences (20250814.1-r0)
+( 75/131) Installing abseil-cpp-raw-hash-set (20250814.1-r0)
+( 76/131) Installing abseil-cpp-raw-logging-internal (20250814.1-r0)
+( 77/131) Installing gmock (1.17.0-r2)
+( 78/131) Installing gtest (1.17.0-r2)
+( 79/131) Installing abseil-cpp-scoped-mock-log (20250814.1-r0)
+( 80/131) Installing abseil-cpp-scoped-set-env (20250814.1-r0)
+( 81/131) Installing abseil-cpp-spinlock-wait (20250814.1-r0)
+( 82/131) Installing abseil-cpp-stacktrace (20250814.1-r0)
+( 83/131) Installing abseil-cpp-status (20250814.1-r0)
+( 84/131) Installing abseil-cpp-statusor (20250814.1-r0)
+( 85/131) Installing abseil-cpp-str-format-internal (20250814.1-r0)
+( 86/131) Installing abseil-cpp-strerror (20250814.1-r0)
+( 87/131) Installing abseil-cpp-string-view (20250814.1-r0)
+( 88/131) Installing abseil-cpp-strings-internal (20250814.1-r0)
+( 89/131) Installing abseil-cpp-strings (20250814.1-r0)
+( 90/131) Installing abseil-cpp-symbolize (20250814.1-r0)
+( 91/131) Installing abseil-cpp-synchronization (20250814.1-r0)
+( 92/131) Installing abseil-cpp-throw-delegate (20250814.1-r0)
+( 93/131) Installing abseil-cpp-time-zone (20250814.1-r0)
+( 94/131) Installing abseil-cpp-time (20250814.1-r0)
+( 95/131) Installing abseil-cpp-tracing-internal (20250814.1-r0)
+( 96/131) Installing abseil-cpp-utf8-for-code-point (20250814.1-r0)
+( 97/131) Installing abseil-cpp-vlog-config-internal (20250814.1-r0)
+( 98/131) Installing abseil-cpp (20250814.1-r0)
+( 99/131) Installing abseil-cpp-dev (20250814.1-r0)
+(100/131) Installing flatc (25.12.19-r0)
+(101/131) Installing flatbuffers (25.12.19-r0)
+(102/131) Installing flatbuffers-dev (25.12.19-r0)
+(103/131) Installing libutf8-range (31.1-r1)
+(104/131) Installing libprotobuf (31.1-r1)
+(105/131) Installing libprotoc (31.1-r1)
+(106/131) Installing protoc (31.1-r1)
+(107/131) Installing libprotobuf-lite (31.1-r1)
+(108/131) Installing protobuf-dev (31.1-r1)
+(109/131) Installing onnx-dev (1.20.1-r0)
+(110/131) Installing icu-dev (76.1-r7)
+(111/131) Installing re2 (2025.11.05-r0)
+(112/131) Installing python3-pybind11 (3.0.1-r0)
+(113/131) Installing python3-re2 (2025.11.05-r0)
+(114/131) Installing re2-dev (2025.11.05-r0)
+(115/131) Installing eigen-dev (5.0.1-r0)
+(116/131) Installing sqlite-dev (3.51.0-r1)
+(117/131) Installing readline-dev (8.3.001-r0)
+(118/131) Installing lz4-dev (1.10.0-r1)
+(119/131) Installing ncurses-dev (6.6-r1)
+(120/131) Installing qnx-fd-notify-dev (8.0.5-r0)
+(121/131) Installing python3-dev (3.14.0-r5)
+(122/131) Installing python3-numpy (2.4.1-r0)
+(123/131) Installing python3-numpy-tests (2.4.1-r0)
+(124/131) Installing python3-numpy-dev (2.4.1-r0)
+(125/131) Installing python3-pybind11-dev (3.0.1-r0)
+(126/131) Installing protobuf (31.1-r1)
+(127/131) Installing onnx (1.20.1-r0)
+(128/131) Installing eigen (5.0.1-r0)
+(129/131) Installing onnxruntime (1.24.4-r0)
+(130/131) Installing onnxruntime-dev (1.24.4-r0)
+(131/131) Installing protobuf-vim (31.1-r1)
+Executing busybox-1.36.1_p0-r1.trigger
+Executing man-db-2.13.1-r0.trigger
+OK: 3792.9 MiB in 759 packages
+/system/bin/c++
++ cd /data/home/qnxuser/piper-build.NuQyecVA
++ tar xzf source.tgz
++ [ -f ./*.patch ]
++ continue
++ cmake -S libpiper -B build -DCMAKE_BUILD_TYPE=Release
+Error: Could not run showmem:
+No such file or directory
+-- The C compiler identification is Clang 22.1.8
+-- The CXX compiler identification is Clang 22.1.8
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /system/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /system/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Parsed Piper Version: 1.8.0
+CMake Warning at CMakeLists.txt:245 (message):
+  clang-format not found.  The 'format' target will not be available.
+
+
+-- Configuring done (4.9s)
+-- Generating done (0.0s)
+-- Build files have been written to: /data/home/qnxuser/piper-build.NuQyecVA/build
++ cmake --build build --target piper --parallel 2
+[-27%] Creating directories for 'espeak_ng_external'
+[-27%] Performing download step (git clone) for 'espeak_ng_external'
+Cloning into 'espeak_ng_external'...
+HEAD is now at 212928b3 Added some words in the ru_listx file. (#2150)
+[-27%] Performing disconnected update step for 'espeak_ng_external'
+-- Already at requested ref: 212928b394a96e8fd2096616bfd54e17845c48f6
+[-27%] No patch_disconnected step for 'espeak_ng_external'
+[-27%] Performing configure step for 'espeak_ng_external'
+Error: Could not run showmem:
+No such file or directory
+CMake Warning (deprecated) at CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+to suppress it.
+
+-- The C compiler identification is Clang 22.1.8
+-- The CXX compiler identification is Clang 22.1.8
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /system/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /system/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+Error: Could not run showmem:
+No such file or directory
+-- Looking for mkstemp
+-- Looking for mkstemp - found
+-- Configuration:
+--   shared: OFF
+--   mbrola: OFF (MBROLA_BIN-NOTFOUND)
+--   libsonic: OFF (sonic /data/home/qnxuser/piper-build.NuQyecVA/build/espeak_ng/src/espeak_ng_external-build/_deps/sonic-git-src)
+--   libpcaudio: OFF (PCAUDIO_LIB-NOTFOUND PCAUDIO_INC-NOTFOUND)
+--   klatt: OFF
+--   speech-player: OFF
+--   async: OFF
+-- Configuring done (14.0s)
+-- Generating done (0.4s)
+-- Build files have been written to: /data/home/qnxuser/piper-build.NuQyecVA/build/espeak_ng/src/espeak_ng_external-build
+[-27%] Performing build step for 'espeak_ng_external'
+[ -3%] Building C object CMakeFiles/sonic.dir/_deps/sonic-git-src/sonic.c.o
+[ -3%] Building C object src/ucd-tools/CMakeFiles/ucd.dir/src/case.c.o
+[ -3%] Building C object src/ucd-tools/CMakeFiles/ucd.dir/src/categories.c.o
+[ -3%] Building C object src/ucd-tools/CMakeFiles/ucd.dir/src/ctype.c.o
+[ -3%] Building C object src/ucd-tools/CMakeFiles/ucd.dir/src/proplist.c.o
+[ -3%] Building C object src/ucd-tools/CMakeFiles/ucd.dir/src/scripts.c.o
+[ -3%] Built target sonic
+[ -3%] Building CXX object src/speechPlayer/CMakeFiles/speechPlayer.dir/src/frame.cpp.o
+[ -3%] Building CXX object src/speechPlayer/CMakeFiles/speechPlayer.dir/src/speechPlayer.cpp.o
+[ -3%] Building C object src/ucd-tools/CMakeFiles/ucd.dir/src/tostring.c.o
+[ -3%] Linking C static library libucd.a
+[ -3%] Built target ucd
+[ -3%] Building C object src/libespeak-ng/CMakeFiles/espeak-ng.dir/mnemonics.c.o
+[ -3%] Building C object src/libespeak-ng/CMakeFiles/espeak-ng.dir/common.c.o
+[ -3%] Building C object src/libespeak-ng/CMakeFiles/espeak-ng.dir/error.c.o
+[ -3%] Building C object src/libespeak-ng/CMakeFiles/espeak-ng.dir/ieee80.c.o
+[ -3%] Building C object src/libespeak-ng/CMakeFiles/espeak-ng.dir/compiledata.c.o
+[ -3%] Building C object src/libespeak-ng/CMakeFiles/espeak-ng.dir/compiledict.c.o
+In file included from /data/home/qnxuser/piper-build.NuQyecVA/build/espeak_ng/src/espeak_ng_external/src/libespeak-ng/compiledata.c:44:
+In file included from /data/home/qnxuser/piper-build.NuQyecVA/build/espeak_ng/src/espeak_ng_external/src/libespeak-ng/speech.h:23:
+/data/home/qnxuser/piper-build.NuQyecVA/build/espeak_ng/src/espeak_ng_external/src/include/compat/endian.h:126:3: error: platform not supported
+  126 | #       error platform not supportIn file included from e/data/home/qnxuser/piper-build.NuQyecVA/build/espeak_ng/src/espeak_ng_external/src/libespeak-ng/compiledict.cd:
+42      :
+| In file included from         ^/data/home/qnxuser/piper-build.NuQyecVA/build/espeak_ng/src/espeak_ng_external/src/libespeak-ng/speech.h
+:23:
+/data/home/qnxuser/piper-build.NuQyecVA/build/espeak_ng/src/espeak_ng_external/src/include/compat/endian.h:126:3: error: platform not supported
+  126 | #       error platform not supported
+      |         ^
+1 error generated.
+1 error generated.
+gmake[6]: *** [src/libespeak-ng/CMakeFiles/espeak-ng.dir/build.make:149: src/libespeak-ng/CMakeFiles/espeak-ng.dir/compiledict.c.o] Error 1
+gmake[6]: *** Waiting for unfinished jobs....
+gmake[6]: *** [src/libespeak-ng/CMakeFiles/espeak-ng.dir/build.make:135: src/libespeak-ng/CMakeFiles/espeak-ng.dir/compiledata.c.o] Error 1
+gmake[5]: *** [CMakeFiles/Makefile2:1333: src/libespeak-ng/CMakeFiles/espeak-ng.dir/all] Error 2
+gmake[5]: *** Waiting for unfinished jobs....
+[ -3%] Building CXX object src/speechPlayer/CMakeFiles/speechPlayer.dir/src/speechWaveGenerator.cpp.o
+[ -3%] Linking CXX static library libspeechPlayer.a
+[ -3%] Built target speechPlayer
+gmake[4]: *** [Makefile:166: all] Error 2
+gmake[3]: *** [CMakeFiles/espeak_ng_external.dir/build.make:86: espeak_ng/src/espeak_ng_external-stamp/espeak_ng_external-build] Error 2
+gmake[2]: *** [CMakeFiles/Makefile2:115: CMakeFiles/espeak_ng_external.dir/all] Error 2
+gmake[1]: *** [CMakeFiles/Makefile2:154: CMakeFiles/piper.dir/rule] Error 2
+gmake: *** [Makefile:182: piper] Error 2
+Build exit: 2

@@ -1,0 +1,10 @@
+mkdir -p build/host
+cc -Iinclude -Isrc/service/core -Isrc/ipc -std=c11 -Wall -Wextra -Werror tests/host/test_foundation.c  -o build/host/test_foundation
+mkdir -p build/qnx-x86_64
+qcc -Vgcc_ntox86_64 -Iinclude -Isrc/service/core -Isrc/ipc -std=c11 -Wall -Wextra -Werror -D_QNX_SOURCE src/service/qnx/qvoice.c  -lslog2 -o build/qnx-x86_64/qvoice
+mkdir -p build/qnx-aarch64
+qcc -Vgcc_ntoaarch64le -Iinclude -Isrc/service/core -Isrc/ipc -std=c11 -Wall -Wextra -Werror -D_QNX_SOURCE src/service/qnx/qvoice.c  -lslog2 -o build/qnx-aarch64/qvoice
+build/qnx-aarch64/qvoice: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=f1d52af4f4619b5080579d9eed60e049, with debug_info, not stripped
+build/qnx-x86_64/qvoice:  ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=59df7fe3899895d29699f9860cadb3ed, with debug_info, not stripped
+PASS gcc_ntox86_64 contract layout
+PASS gcc_ntoaarch64le contract layout
