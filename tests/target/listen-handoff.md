@@ -45,3 +45,18 @@ Run `./scripts/run-upstream-tests.sh "$VM"` on a running guest. It builds native
 The test build uses the approved Joe voice in place of Lessac. A copy of Joe's settings uses the defaults expected by the upstream English case. The original Joe settings are used for the readback recordings. The Ukrainian and Mandarin voices come from the same fixed revision as Joe. Four cases need Mandarin dictionaries that Piper v1.8.0 fetches from a branch without a fixed revision. The runner lists each of these as skipped. [Lessac source data terms](https://www.cstr.ed.ac.uk/projects/blizzard/2013/lessac_blizzard2013/license.html)
 
 The runner prints one result per case. It saves the build log and test report under `build/upstream-tests/`.
+
+## Second model (lead, 2 Dec 2026)
+
+`listen.sh` hears a clip again with `ggml-small.en.bin` only when base.en mishears. Both must miss for a mismatch.
+Fetch it once (SHA-256 checked against the Hugging Face file list on 2 Dec 2026):
+
+```bash
+curl -fsSL https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.en.bin \
+    -o build/listen/ggml-small.en.bin
+printf '%s  %s\n' c6138d6d58ecc8322097e0f987c32f1be8bb0a18532a3f88f734d1bbf9c41e5d build/listen/ggml-small.en.bin | sha256sum -c
+```
+
+Why: in the lead's T6 rerun base.en missed 2 of 50 clips. small.en fixed "landed coined the fence". Both whisper.cpp
+models heard "jumps" as "jumped" in one fox clip that has no gap during the speech (gaps only at its ends, like the
+passing clips). Checks run: wrong text fails, silence fails, no second model keeps the old result.

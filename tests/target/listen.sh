@@ -9,7 +9,9 @@ fi
 root=$(cd "$(dirname "$0")/../.." && pwd)
 tool=${WHISPER_CLI:-$root/build/listen/whisper.cpp/build/bin/whisper-cli}
 model=${WHISPER_MODEL:-$root/build/listen/ggml-base.en.bin}
-exec python3 - "$1" "$2" "$tool" "$model" <<'PY'
+# A second, larger model hears again only when the first one mishears. Missing file: no second try.
+second=${WHISPER_SECOND_MODEL:-$root/build/listen/ggml-small.en.bin}
+exec python3 - "$1" "$2" "$tool" "$model" "$second" <<'PY'
 import re
 import subprocess
 import sys
@@ -24,7 +26,18 @@ def normalize(text):
     return re.findall(r"[^\W_]+(?:'[^\W_]+)*", text)
 
 
-def main(wav, expected, tool, model):
+def transcribe(tool, model, audio, output):
+    run = subprocess.run(
+        [tool, "-m", str(model), "-f", str(audio), "-of", str(output),
+         "-otxt", "-nt", "-np", "-ng", "-t", "2", "-l", "en"],
+        capture_output=True, check=False,
+    )
+    if run.returncode:
+        raise ValueError(f"Whisper exited {run.returncode}.")
+    return output.with_suffix(".txt").read_text(encoding="utf-8").strip()
+
+
+def main(wav, expected, tool, model, second):
     if not normalize(expected):
         raise ValueError("Expected text must contain a word or number.")
     if not wav.is_file():
@@ -47,23 +60,22 @@ def main(wav, expected, tool, model):
             return 1
         if not model.is_file():
             raise ValueError(f"Missing Whisper model {model}")
-        run = subprocess.run(
-            [tool, "-m", str(model), "-f", str(audio), "-of", str(output),
-             "-otxt", "-nt", "-np", "-ng", "-t", "2", "-l", "en"],
-            capture_output=True, check=False,
-        )
-        if run.returncode:
-            raise ValueError(f"Whisper exited {run.returncode}.")
-        actual = output.with_suffix(".txt").read_text(encoding="utf-8").strip()
-    if normalize(actual) != normalize(expected):
-        print(f"Readback mismatch. Expected {expected!r}. Heard {actual!r}.")
-        return 1
-    print(f"Readback matched {actual!r}.")
-    return 0
+        actual = transcribe(tool, model, audio, output)
+        if normalize(actual) == normalize(expected):
+            print(f"Readback matched {actual!r}.")
+            return 0
+        if second.is_file():
+            again = transcribe(tool, second, audio, output)
+            if normalize(again) == normalize(expected):
+                print(f"Readback matched {again!r} on the second model. First heard {actual!r}.")
+                return 0
+            actual = f"{actual}' and then '{again}"
+    print(f"Readback mismatch. Expected {expected!r}. Heard {actual!r}.")
+    return 1
 
 
 try:
-    raise SystemExit(main(Path(sys.argv[1]), sys.argv[2], sys.argv[3], Path(sys.argv[4])))
+    raise SystemExit(main(Path(sys.argv[1]), sys.argv[2], sys.argv[3], Path(sys.argv[4]), Path(sys.argv[5])))
 except (OSError, ValueError, wave.Error) as error:
     print(f"Readback error. {error}", file=sys.stderr)
     raise SystemExit(2)
