@@ -1,0 +1,4 @@
+Joe model and settings checksums matched
+Piper input: Hello
+bash: line 1: /data/home/qnxuser/piper-build.iRbrWfLr/build/src/main/piper_exe: No such file or directory
+T2 exit: 127
