@@ -1,0 +1,11 @@
+PASS request 101: 2 blocks, 273 samples, DONE
+PASS heartbeat and busy reply while all eight slots are full
+PASS request 202: 11 blocks, 2613 samples, DONE
+PASS request 303: 1 block, 256 samples, expected error result
+PASS request 304: 0 blocks, 0 samples, expected error result
+PASS request 305: 0 blocks, 0 samples, expected error result
+PASS request 306: 2 blocks, 273 samples, DONE
+PASS request 505: 2 blocks, 273 samples, DONE
+PASS stale session rejected and abandoned ring left intact
+PASS request 701: 84 blocks, 21504 samples, DONE
+PASS saved Hello to a mono WAV file with 21504 frames
