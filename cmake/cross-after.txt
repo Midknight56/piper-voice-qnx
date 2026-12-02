@@ -1,0 +1,14 @@
+Piper source: 639388b6317fc4731e91d53da42aea68fd4166ff
+x86_64 runtime package: onnxruntime 1.24.4-r0, hashes verified
+aarch64 runtime package: onnxruntime 1.24.4-r0, hashes verified
+Built build/cross/x86_64/lib/libpiper.so
+Built build/cross/aarch64/lib/libpiper.so
+x86_64 PASS: 64 bit shared libpiper with runtime loaded separately
+aarch64 PASS: 64 bit shared libpiper with runtime loaded separately
+Joe model and settings checksums matched
+onnxruntime-1.24.4-r0
+Hello PASS: mono float32, 22050 Hz, 20992 frames, max sample error 0
+Native hello.wav SHA256: f60a976fa4464c187c2d21edcb3bc4d27e6decd77eeef813a2b0ef04896bf15b
+Cross hello.wav SHA256:  f60a976fa4464c187c2d21edcb3bc4d27e6decd77eeef813a2b0ef04896bf15b
+test_exit=0
+l2-sol-a-3 inactive

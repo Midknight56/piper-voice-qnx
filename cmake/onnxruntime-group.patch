@@ -1,0 +1,53 @@
+SPDX-License-Identifier: GPL-3.0-or-later
+Copyright 2026 Adrian Ferguson
+
+--- a/libpiper/src/piper.cpp
++++ b/libpiper/src/piper.cpp
+@@ -3,6 +3,8 @@
+ #include "piper_impl.hpp"
+
+ #include <array>
++#include <cstdio>
++#include <dlfcn.h>
+ #include <cstddef>
+ #include <filesystem>
+ #include <fstream>
+@@ -27,6 +29,38 @@
+ using json = nlohmann::json;
+
++namespace {
++bool init_onnxruntime() {
++  static const bool initialized = [] {
++    // Leave the group loaded while Piper holds objects from its C interface.
++    void *library = dlopen("libonnxruntime.so.1", RTLD_NOW | RTLD_LOCAL | RTLD_GROUP);
++    if (!library) {
++      std::fprintf(stderr, "Piper could not load libonnxruntime.so.1: %s\n",
++                   dlerror());
++      return false;
++    }
++
++    auto get_api_base = reinterpret_cast<decltype(&OrtGetApiBase)>(
++        dlsym(library, "OrtGetApiBase"));
++    const OrtApiBase *base = get_api_base ? get_api_base() : nullptr;
++    const OrtApi *api = base ? base->GetApi(ORT_API_VERSION) : nullptr;
++    if (!api) {
++      std::fprintf(stderr, "Piper could not find ONNX Runtime API %d\n",
++                   ORT_API_VERSION);
++      dlclose(library);
++      return false;
++    }
++
++    Ort::InitApi(api);
++    return true;
++  }();
++  return initialized;
++}
++} // namespace
++
+ auto piper_create_with_options(const piper_create_options *options)
+     -> struct piper_synthesizer * {
++  if (!init_onnxruntime()) {
++    return nullptr;
++  }
+   // onnx
+   static Ort::Env ort_env{ORT_LOGGING_LEVEL_WARNING, "piper"};
