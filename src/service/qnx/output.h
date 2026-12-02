@@ -8,6 +8,8 @@
 #include "fade.h"
 #include "qvoice_msgs.h"
 
+struct qv_pcm_trace;
+
 struct qv_output {
     int file;
     unsigned file_rate;
@@ -20,6 +22,8 @@ struct qv_output {
     size_t pcm_pending;
     size_t pcm_frame_bytes;
     uint8_t *pcm_samples;
+    struct qv_pcm_trace *pcm_trace;
+    bool pcm_trace_checked;
     int16_t tail[QV_FADE_SAMPLES];
     size_t tail_count;
 };
