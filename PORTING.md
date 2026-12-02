@@ -68,3 +68,10 @@ tar -xzf "build/native/$VM/espeak-ng-data.tgz" -C build/native/share
 ```
 
 The archive has one root named `espeak-ng-data`. It contains `phontab`, `phonindex`, `phondata`, `en_dict` and `lang/gmw/en-US`. Keep the whole tree. The Hello fixture uses speaker 0, length scale 1 and both noise settings set to 0 so the native and cross builds can use the same input.
+
+## Cross build (package 10-B)
+
+`scripts/build-cross.sh` builds `libpiper.so` for x86_64 and aarch64 with qcc (`cmake/qnx-toolchain.cmake`). One more
+source patch, `cmake/onnxruntime-group.patch`, makes Piper load ONNX Runtime with `dlopen` and `RTLD_GROUP` and keep it
+loaded while Piper holds its objects. On a fresh x86_64 guest the cross built Hello matched the native `hello.wav`
+sample for sample (20,992 of 20,992). The aarch64 library passed the build and file type check. See `cmake/README.md`.
