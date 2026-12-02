@@ -1,0 +1,9 @@
+T6a sound check on a busy host
+
+Active guests at boot  Clips matched
+11                     48 of 50
+ 9                     49 of 50
+
+The matches are from tests/target/t6-pcm-trace-before.txt.
+The guest counts are from the run records rDQ5hZYW and yONYAy5o.
+See tests/target/t6-pcm-status.txt for the playback trace and quiet runs.

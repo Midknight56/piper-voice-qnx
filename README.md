@@ -1,42 +1,113 @@
-﻿# Piper Speech Service
+# Piper Speech Service
 
-__ONE_LINE__
+A local text to speech service for QNX 8.0 that lets urgent alerts interrupt routine speech.
 
 ## Judging criteria at a glance
 
-**Technological Implementation.** __PROOF__ (files: __FILES__)
+**Technological Implementation**. In 10,000 test requests, all 2,100 accepted alerts logged an end event. The service kept responding through 100 speech engine restarts. [Check it](tests/target/t8-after.txt)
 
-**Design.** __PROOF__
+**Design**. Urgent alerts have their own queue. A saved alert cut into routine speech at the next sound block in 1,000 of 1,000 attempts. The test also played a saved alert with the speech engine stopped. [Check it](tests/target/t7-after.txt)
 
-**Potential Impact.** __PROOF__ (sources: __SOURCES__)
+**Potential Impact**. Spoken messages can help operators who need to watch their work instead of a screen. The English word check read 48 of 50 recorded sentences word for word. [Check it](tests/target/t6-after.txt)
 
-**Innovation & AI Creativity.** __PROOF__
+**Innovation & AI Creativity**. The voice model makes speech on demand. The service keeps ready to play sound for urgent alerts. In three quiet runs, the lowest score for how closely the recorded sound matched the direct file was 0.995391. [Check it](tests/target/t6-pcm-status.txt)
 
 ## In short
 
-__WHO__ has __PROBLEM__. This project __WHAT__, on QNX 8.0. __KEY_NUMBER__.
+People who monitor equipment can miss a message when their eyes are busy. Apps write text to the service on QNX 8.0 and get local speech. The service lets urgent alerts interrupt routine speech. All 1,000 tested alerts cut in at the next sound block.
 
 ## Run it
 
-QNX SDP 8.0, the QNX 8.0 quick start image for QEMU (x86_64), the qcc toolchain. Full steps: [BUILD.md](BUILD.md).
+Use Bash in Ubuntu 24.04 on WSL. Install the QNX Software Development Platform 8.0 and the x86_64 QNX quick start image through QNX Software Center. Set `PIPER_REPO` to the path or URL of the repository you can access. Use a fresh clone of `main`.
 
 ```bash
-source ~/qnx800/qnxsdp-env.sh
-./scripts/build.sh
-./scripts/run-qemu.sh /path/to/quickstart/output
-./scripts/gate.sh
+set -eo pipefail
+git clone --branch main "$PIPER_REPO" piper-voice-qnx
+cd piper-voice-qnx
+sudo apt install -y build-essential cmake curl git python3 sox qemu-system-x86 qemu-utils sshpass python3-pil
+source "$HOME/qnx800/qnxsdp-env.sh"
+export QVM_IMG="$HOME/qsti/qemu/output"
+test -s "$QVM_IMG/ifs.bin"
+test -s "$QVM_IMG/disk-qemu"
+```
+
+Set `QVM_IMG` to your quick start output folder if it differs. The tests use the repo copy of `tools/qvm` to start and stop test machines. See [BUILD.md](BUILD.md) for host and sound setup.
+
+Fetch the Joe voice and check both files.
+
+```bash
+mkdir -p build/engine-test/piper build/listen
+voice=en_US-joe-medium
+voice_dir=build/engine-test/piper
+voice_url=https://huggingface.co/rhasspy/piper-voices/resolve/670c4b326e8dfbdbbe6c14a9c5f56d4bb93dcd05/en/en_US/joe/medium
+curl -fsSL --retry 2 "$voice_url/$voice.onnx" -o "$voice_dir/$voice.onnx"
+curl -fsSL --retry 2 "$voice_url/$voice.onnx.json" -o "$voice_dir/$voice.onnx.json"
+printf '%s  %s\n' \
+    abf4b998e34045cbd00eaf050de2de620f81ded6eb8b85a24b022a1c2b3f08d2 "$voice_dir/$voice.onnx" \
+    9b91a652090ffa8a49e36569afa9acc8ead2b3a22a950e8e6ca11914f3e85d56 "$voice_dir/$voice.onnx.json" | sha256sum -c
+```
+
+Build the word checker and fetch its two English models. The speech file check uses `base.en`. The recording word check uses `small.en`.
+
+```bash
+git clone --depth 1 --branch v1.8.3 https://github.com/ggml-org/whisper.cpp.git build/listen/whisper.cpp
+test "$(git -C build/listen/whisper.cpp rev-parse HEAD)" = 2eeeba56e9edd762b4b38467bab96c2517163158
+cmake -S build/listen/whisper.cpp -B build/listen/whisper.cpp/build \
+    -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_SERVER=OFF -DGGML_NATIVE=OFF
+cmake --build build/listen/whisper.cpp/build --target whisper-cli --parallel 2
+curl -fsSL --retry 2 https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.en.bin \
+    -o build/listen/ggml-base.en.bin
+printf '%s  %s\n' 137c40403d78fd54d454da0f9bd998f78703390c \
+    build/listen/ggml-base.en.bin | sha1sum -c
+curl -fsSL --retry 2 https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.en.bin \
+    -o build/listen/ggml-small.en.bin
+printf '%s  %s\n' c6138d6d58ecc8322097e0f987c32f1be8bb0a18532a3f88f734d1bbf9c41e5d \
+    build/listen/ggml-small.en.bin | sha256sum -c
+```
+
+Export `QV_SOUND_DIR` with the path to the shared sound files as described in [BUILD.md](BUILD.md). Choose an unused machine name in `VM`, such as `speech-check`. Run the full test from a quiet host. It builds the service, runs the tests, writes sound to files and prints the results folder under `build/gate/`.
+
+```bash
+chmod +x tools/qvm
+test -s "$QV_SOUND_DIR/x86_64/sndrv-ctrl-virtio_snd.so"
+test -s "$QV_SOUND_DIR/io_snd_virtio.conf"
+: "${VM:=speech-check}"
+gate_status=0
+bash scripts/gate.sh "$VM" || gate_status=$?
+tools/qvm down "$VM"
+test "$gate_status" -eq 0
 ```
 
 ## Check it
 
 | Claim | Where to look |
 | --- | --- |
-| __CLAIM__ | `__PATH__` |
+| 10,000 attempts. All 2,100 accepted alerts ended. 100 engine restarts. No hang. | [T8 load test](tests/target/t8-after.txt) |
+| 1,000 of 1,000 alerts cut in at the next block. A saved alert played with the engine stopped. | [T7 alert test](tests/target/t7-after.txt) |
+| 48 of 50 sentences matched word for word. The checker found 2 wrong words in 300, or 0.67 %. | [T6b word check](tests/target/t6-after.txt) |
+| 48 of 50 clips matched with 11 guests. 49 of 50 matched with 9. | [T6a busy host runs](evidence/playback-busy.txt) |
+| 50 of 50 clips matched in each of three runs with 5 to 6 guests. The lowest match score was 0.995391. | [T6a quiet host runs](tests/target/t6-pcm-status.txt) |
+| Fresh clone playback retries matched 49 of 50 clips with 5 guests and 48 of 50 with 6 guests. | [Fresh clone record](evidence/readme-checks.txt) |
+| The ARM build was checked by compiling it. | [ARM build record](evidence/build-after.txt) |
+| T3 skipped 4 tests that need dictionaries without fixed versions. | [T3 test record](tests/target/listen-t3-after.txt) |
 
 ## Honest limits
 
-__LIMITS__
+- On a busy host with 7 or more test machines, a block of sound can go missing during a playback underrun. That means the sound queue runs empty. The trace points to the Virtio sound path below the service. The T6a sound check matched 48 of 50 clips with 11 guests and 49 of 50 with 9 guests. Three earlier runs with 5 to 6 guests matched all 50 clips each. The fresh clone retries matched 49 of 50 with 5 guests and 48 of 50 with 6 guests. [Busy host runs](evidence/playback-busy.txt), [playback trace](tests/target/t6-pcm-status.txt) and [fresh clone record](evidence/readme-checks.txt).
+- The word check uses the English model `small.en`. It found 2 wrong words in 300, or 0.67 %. [T6b word check](tests/target/t6-after.txt).
+- The speech file check requires every word to match. In the fresh clone, both models read “quick” as “quit” on one take. A new take passed. [Fresh clone record](evidence/readme-checks.txt).
+- The ARM build was checked by compiling it. The guest tests run on x86_64. [Build record](evidence/build-after.txt).
+- T3 skips 4 Piper tests that need dictionaries without fixed versions. [T3 test record](tests/target/listen-t3-after.txt).
+- The load test counts accepted alerts separately from rejected requests. Alerts can be rejected when the queue is full or speech is unavailable. [T8 load test](tests/target/t8-after.txt).
 
 ## Licence
 
-__LICENCE__. See [LICENSE](LICENSE).
+[GPL 3.0](LICENSE)
+
+## Credits
+
+- [Piper](https://github.com/OHF-Voice/piper1-gpl)
+- [Joe voice model card](https://huggingface.co/rhasspy/piper-voices/blob/670c4b326e8dfbdbbe6c14a9c5f56d4bb93dcd05/en/en_US/joe/medium/MODEL_CARD)
+- [espeak-ng](https://github.com/espeak-ng/espeak-ng)
+- [whisper.cpp](https://github.com/ggml-org/whisper.cpp)
+- [ONNX Runtime](https://www.nuget.org/packages/Microsoft.ML.OnnxRuntime/1.24.4/License)
