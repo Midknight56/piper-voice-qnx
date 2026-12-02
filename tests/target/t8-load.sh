@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2026 Adrian Ferguson
 set -eo pipefail
+qvm_tool=${QVM_TOOL:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/tools/qvm}
 cd "$(dirname "$0")/../.."
 vm=${1:?Usage: t8-load.sh MACHINE}
 [[ $vm =~ ^[a-z0-9][a-z0-9-]{0,30}$ ]] || exit 2
@@ -19,7 +20,7 @@ if systemctl is-active --quiet "qvm-$vm"; then
 fi
 booted=0
 cleanup() {
-    if ((booted)); then qvm down "$vm" >/dev/null; fi
+    if ((booted)); then "$qvm_tool" down "$vm" >/dev/null; fi
     rm -f -- "$stage/cache.raw"
 }
 trap cleanup EXIT
@@ -29,7 +30,7 @@ make build/qnx-x86_64/qvoice >"$stage/build.log" 2>&1
 qcc -Vgcc_ntox86_64 -D_QNX_SOURCE -std=c11 -Wall -Wextra -Werror \
     -Iinclude -Isrc/ipc tests/target/t7-engine.c -o "$stage/t7-engine"
 truncate -s 24M "$stage/cache.raw"
-while ! qvm up "$vm" -- -drive "file=$stage/cache.raw,if=ide,index=1,format=raw" \
+while ! "$qvm_tool" up "$vm" -- -drive "file=$stage/cache.raw,if=ide,index=1,format=raw" \
     >/dev/null 2>"$stage/boot.log"; do
     case $(cat "$stage/boot.log") in
         *"limit reached:"*) sleep 60 ;;
@@ -38,14 +39,14 @@ while ! qvm up "$vm" -- -drive "file=$stage/cache.raw,if=ide,index=1,format=raw"
     esac
 done
 booted=1
-remote=$(qvm ssh "$vm" 'mktemp -d "$HOME/qvoice-t8.XXXXXXXX"')
+remote=$("$qvm_tool" ssh "$vm" 'mktemp -d "$HOME/qvoice-t8.XXXXXXXX"')
 [[ $remote =~ ^/[a-zA-Z0-9_./-]+$ ]]
-qvm put "$vm" build/qnx-x86_64/qvoice "$stage/t7-engine" tests/target/t8-load.py \
+"$qvm_tool" put "$vm" build/qnx-x86_64/qvoice "$stage/t7-engine" tests/target/t8-load.py \
     "$QNX_TARGET/x86_64/sbin/mkqnx6fs" "$remote/"
-if ! qvm sudo "$vm" "cd '$remote' && chmod 755 qvoice t7-engine mkqnx6fs && mkdir cache &&
+if ! "$qvm_tool" sudo "$vm" "cd '$remote' && chmod 755 qvoice t7-engine mkqnx6fs && mkdir cache &&
     waitfor /dev/hd1 10 && ./mkqnx6fs -q /dev/hd1 && mount -t qnx6 /dev/hd1 cache" \
     >"$stage/cache.log" 2>&1; then
     echo "FAIL T8 disposable cache setup. See $stage/cache.log" >&2
     exit 1
 fi
-timeout 300s qvm sudo "$vm" "cd '$remote' && python3 -u t8-load.py"
+timeout 300s "$qvm_tool" sudo "$vm" "cd '$remote' && python3 -u t8-load.py"

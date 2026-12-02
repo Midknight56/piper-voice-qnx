@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2026 Adrian Ferguson
 set -euo pipefail
+qvm_tool=${QVM_TOOL:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/tools/qvm}
 cd "$(dirname "$0")/.."
 vm=${1:?usage: run-upstream-tests.sh MACHINE [GUEST_BUILD_DIR]}
 remote=${2:-}
@@ -61,7 +62,7 @@ if [[ -z $remote ]]; then
 fi
 
 stage='stage the guest tests'
-run=$(qvm ssh "$vm" "mktemp -d '$remote/t3.XXXXXXXX'")
+run=$("$qvm_tool" ssh "$vm" "mktemp -d '$remote/t3.XXXXXXXX'")
 [[ $run =~ ^/[a-zA-Z0-9_./-]+$ ]]
 cat >"$log/test-guest.sh" <<'GUEST'
 #!/bin/sh
@@ -125,15 +126,15 @@ ctest --test-dir "$native/build" -E "^($exclude)$" --no-tests=error \
     --output-junit "$run/results.xml" || status=$?
 printf '%s\n' "$status" >test-status.txt
 GUEST
-qvm put "$vm" "$log/test-guest.sh" "$log/fixtures.tar" "$run/"
+"$qvm_tool" put "$vm" "$log/test-guest.sh" "$log/fixtures.tar" "$run/"
 
 stage='build and run the native tests'
 guest_status=0
-qvm ssh "$vm" "sh '$run/test-guest.sh' '$remote' '$run' >'$run/run.log' 2>&1" || guest_status=$?
-qvm get "$vm" "$run/run.log" "$log/"
+"$qvm_tool" ssh "$vm" "sh '$run/test-guest.sh' '$remote' '$run' >'$run/run.log' 2>&1" || guest_status=$?
+"$qvm_tool" get "$vm" "$run/run.log" "$log/"
 if (( guest_status != 0 )); then exit "$guest_status"; fi
 for file in excluded.txt results.xml test-status.txt; do
-    qvm get "$vm" "$run/$file" "$log/"
+    "$qvm_tool" get "$vm" "$run/$file" "$log/"
 done
 
 trap - EXIT

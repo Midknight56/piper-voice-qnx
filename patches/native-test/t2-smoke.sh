@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2026 Adrian Ferguson
 set -euo pipefail
+qvm_tool=${QVM_TOOL:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/tools/qvm}
 
 vm=${1:?usage: t2-smoke.sh MACHINE GUEST_BUILD_DIR JOE_MODEL OUTPUT_DIR}
 remote=${2:?guest build directory required}
@@ -17,16 +18,16 @@ printf '%s  %s\n' \
     9b91a652090ffa8a49e36569afa9acc8ead2b3a22a950e8e6ca11914f3e85d56 "$model.json" \
     | sha256sum --check --status || { echo 'Joe model or settings checksum did not match' >&2; exit 1; }
 echo 'Joe model and settings checksums matched'
-guest_test=$(qvm ssh "$vm" "mktemp -d '$remote/t2.XXXXXXXX'")
+guest_test=$("$qvm_tool" ssh "$vm" "mktemp -d '$remote/t2.XXXXXXXX'")
 [[ $guest_test =~ ^/[a-zA-Z0-9_./-]+$ ]] || exit 1
-qvm put "$vm" "$model" "$model.json" "$guest_test/"
+"$qvm_tool" put "$vm" "$model" "$model.json" "$guest_test/"
 
 echo 'Piper input: Hello'
-qvm ssh "$vm" "cd '$guest_test' && printf 'Hello\n' | '$remote/build/src/main/piper_exe' \
+"$qvm_tool" ssh "$vm" "cd '$guest_test' && printf 'Hello\n' | '$remote/build/src/main/piper_exe' \
     --model '$model_name' --espeak_data '$remote/build/espeak_ng-install/share/espeak-ng-data' \
     --speaker 0 --length_scale 1 --noise_scale 0 --noise_w 0 --output_file hello.wav"
 mkdir -p "$output"
-qvm get "$vm" "$guest_test/hello.wav" "$output/hello.wav"
+"$qvm_tool" get "$vm" "$guest_test/hello.wav" "$output/hello.wav"
 
 python3 - "$output/hello.wav" <<'PY'
 import math

@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2026 Adrian Ferguson
 set -euo pipefail
+qvm_tool=${QVM_TOOL:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/tools/qvm}
 cd "$(dirname "$0")/.."
 
 status=0
@@ -43,35 +44,35 @@ printf '%s  %s\n' \
 echo 'Joe model and settings checksums matched'
 
 up_log=build/cross/qvm-up-$vm.log
-while ! qvm up "$vm" >/dev/null 2>"$up_log"; do
+while ! "$qvm_tool" up "$vm" >/dev/null 2>"$up_log"; do
     if grep -Fq 'limit reached:' "$up_log"; then
         echo 'Guest pool is full. Retrying in 60 seconds.'
         sleep 60
         continue
     fi
     if ! grep -Fq 'is already up' "$up_log"; then
-        qvm down "$vm" >/dev/null
+        "$qvm_tool" down "$vm" >/dev/null
     fi
     echo "Could not start test guest. See $up_log" >&2
     exit 1
 done
-trap 'qvm down "$vm" >/dev/null' EXIT
-qvm sudo "$vm" apk add onnxruntime=1.24.4-r0 >/dev/null
-qvm ssh "$vm" 'apk info -v | grep -Fx onnxruntime-1.24.4-r0'
-guest=$(qvm ssh "$vm" 'mktemp -d "$HOME/piper-cross.XXXXXXXX"')
+trap '"$qvm_tool" down "$vm" >/dev/null' EXIT
+"$qvm_tool" sudo "$vm" apk add onnxruntime=1.24.4-r0 >/dev/null
+"$qvm_tool" ssh "$vm" 'apk info -v | grep -Fx onnxruntime-1.24.4-r0'
+guest=$("$qvm_tool" ssh "$vm" 'mktemp -d "$HOME/piper-cross.XXXXXXXX"')
 [[ $guest =~ ^/[a-zA-Z0-9_./-]+$ ]]
 cli=build/cross/x86_64/bin/piper_exe
 if [[ ! -s $cli ]]; then
     echo "Missing $cli" >&2
     exit 1
 fi
-qvm put "$vm" "$cli" build/cross/x86_64/lib/libpiper.so \
+"$qvm_tool" put "$vm" "$cli" build/cross/x86_64/lib/libpiper.so \
     "$model" "$model.json" "$fixture/espeak-ng-data.tgz" "$guest/"
-qvm ssh "$vm" "cd '$guest' && tar xzf espeak-ng-data.tgz && chmod +x piper_exe && \
+"$qvm_tool" ssh "$vm" "cd '$guest' && tar xzf espeak-ng-data.tgz && chmod +x piper_exe && \
     printf 'Hello\n' | env LD_LIBRARY_PATH='$guest' ./piper_exe \
     --model '${model##*/}' --espeak_data '$guest/espeak-ng-data' \
     --speaker 0 --length_scale 1 --noise_scale 0 --noise_w 0 --output_file hello.wav"
-qvm get "$vm" "$guest/hello.wav" build/cross/x86_64/hello.wav
+"$qvm_tool" get "$vm" "$guest/hello.wav" build/cross/x86_64/hello.wav
 
 python3 - "$fixture/hello.wav" build/cross/x86_64/hello.wav <<'PY'
 import math

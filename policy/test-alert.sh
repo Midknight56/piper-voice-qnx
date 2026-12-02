@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2026 Adrian Ferguson
 set -euo pipefail
+qvm_tool=${QVM_TOOL:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/tools/qvm}
 cd "$(dirname "$0")/.."
 vm=${1:?Usage: test-alert.sh MACHINE [--client-only]}
 [[ $vm =~ ^[a-z0-9][a-z0-9-]{0,30}$ ]] || exit 2
@@ -27,18 +28,18 @@ if systemctl is-active --quiet "qvm-$vm"; then
     echo "$vm is already in use" >&2
     exit 2
 fi
-while ! error=$(qvm up "$vm" 2>&1 >/dev/null); do
+while ! error=$("$qvm_tool" up "$vm" 2>&1 >/dev/null); do
     case "$error" in
     *"limit reached:"*) sleep 60 ;;
-    *"did not answer ssh"*) qvm down "$vm" >/dev/null; exit 1 ;;
+    *"did not answer ssh"*) "$qvm_tool" down "$vm" >/dev/null; exit 1 ;;
     *) printf '%s\n' "$error" >&2; exit 1 ;;
     esac
 done
-trap 'qvm down "$vm" >/dev/null' EXIT
+trap '"$qvm_tool" down "$vm" >/dev/null' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
-remote=$(qvm ssh "$vm" 'mktemp -d "$HOME/qvoice-t9.XXXXXXXX"')
+remote=$("$qvm_tool" ssh "$vm" 'mktemp -d "$HOME/qvoice-t9.XXXXXXXX"')
 [[ $remote =~ ^/[a-zA-Z0-9_./-]+$ ]]
-qvm put "$vm" "$out/"{qvoice,t9-client,speechctl} policy/t9-target.sh conf/run-qvoice.sh "$remote/"
-qvm ssh "$vm" "cd '$remote' && chmod 755 ./t9-client ./speechctl && ./t9-client absent"
-timeout 45s qvm sudo "$vm" "cd '$remote' && sh ./t9-target.sh $mode"
+"$qvm_tool" put "$vm" "$out/"{qvoice,t9-client,speechctl} policy/t9-target.sh conf/run-qvoice.sh "$remote/"
+"$qvm_tool" ssh "$vm" "cd '$remote' && chmod 755 ./t9-client ./speechctl && ./t9-client absent"
+timeout 45s "$qvm_tool" sudo "$vm" "cd '$remote' && sh ./t9-target.sh $mode"

@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2026 Adrian Ferguson
 set -eo pipefail
+qvm_tool=${QVM_TOOL:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)/tools/qvm}
 cd "$(dirname "$0")/../../.."
 vm=${1:?usage: stream.sh MACHINE [--native]}
 [[ $vm =~ ^[a-z0-9][a-z0-9-]{0,30}$ ]] || exit 2
@@ -21,18 +22,18 @@ qcc -Vgcc_ntox86_64 -D_QNX_SOURCE -std=c11 -Wall -Wextra -Werror \
     -Iinclude -Isrc/ipc src/engine/tests/fake_service.c -o "$output/fake_service"
 bash src/engine/build.sh --fixture "$output/qvoice-engine"
 
-while ! error=$(qvm up "$vm" 2>&1 >/dev/null); do
+while ! error=$("$qvm_tool" up "$vm" 2>&1 >/dev/null); do
     case "$error" in
     *"limit reached:"*) sleep 60;;
-    *"did not answer ssh"*) qvm down "$vm" >/dev/null; exit 1;;
+    *"did not answer ssh"*) "$qvm_tool" down "$vm" >/dev/null; exit 1;;
     *) printf '%s\n' "$error" >&2; exit 1;;
     esac
 done
-trap 'qvm down "$vm" >/dev/null' EXIT
-remote=$(qvm ssh "$vm" 'mktemp -d "$HOME/qvoice-stream.XXXXXXXX"')
+trap '"$qvm_tool" down "$vm" >/dev/null' EXIT
+remote=$("$qvm_tool" ssh "$vm" 'mktemp -d "$HOME/qvoice-stream.XXXXXXXX"')
 [[ $remote =~ ^/[a-zA-Z0-9_./-]+$ ]] || exit 1
-qvm put "$vm" "$output/fake_service" "$output/qvoice-engine" "$remote/"
-qvm ssh "$vm" "cd '$remote' && chmod 755 ./fake_service ./qvoice-engine && \
+"$qvm_tool" put "$vm" "$output/fake_service" "$output/qvoice-engine" "$remote/"
+"$qvm_tool" ssh "$vm" "cd '$remote' && chmod 755 ./fake_service ./qvoice-engine && \
     ./fake_service fixture ./qvoice-engine fixture . . 22050"
 if [[ $mode == --native ]]; then
     piper="$output/piper"
@@ -47,7 +48,7 @@ if [[ $mode == --native ]]; then
         fi
         native=$(sed -n 's/^Guest work directory: //p' "$piper/native-build.txt")
         [[ $native =~ ^/[a-zA-Z0-9_./-]+$ ]] || exit 1
-        qvm get "$vm" "$native/build/libpiper.so" "$piper/"
+        "$qvm_tool" get "$vm" "$native/build/libpiper.so" "$piper/"
         cp "build/native/$vm/espeak-ng-data.tgz" "$piper/"
     fi
     tar cf "$piper/engine-source.tar" src/engine/engine.c src/engine/piper_voice.{h,cpp} \
@@ -64,14 +65,14 @@ if [[ $mode == --native ]]; then
         abf4b998e34045cbd00eaf050de2de620f81ded6eb8b85a24b022a1c2b3f08d2 "$piper/$voice.onnx" \
         9b91a652090ffa8a49e36569afa9acc8ead2b3a22a950e8e6ca11914f3e85d56 "$piper/$voice.onnx.json" \
         | sha256sum --check --status
-    if ! qvm sudo "$vm" 'apk add onnxruntime=1.24.4-r0' >"$piper/runtime.txt" 2>&1; then
+    if ! "$qvm_tool" sudo "$vm" 'apk add onnxruntime=1.24.4-r0' >"$piper/runtime.txt" 2>&1; then
         echo "Could not install the pinned speech runtime. See $piper/runtime.txt" >&2
         exit 1
     fi
-    qvm ssh "$vm" "mkdir -p '$remote/piper/models'"
-    qvm put "$vm" "$piper/"{libpiper.so,engine-source.tar,espeak-ng-data.tgz} "$remote/piper/"
-    qvm put "$vm" "$piper/$voice.onnx" "$piper/$voice.onnx.json" "$remote/piper/models/"
-    if ! qvm ssh "$vm" "cd '$remote/piper' && export LD_LIBRARY_PATH='$remote/piper' && \
+    "$qvm_tool" ssh "$vm" "mkdir -p '$remote/piper/models'"
+    "$qvm_tool" put "$vm" "$piper/"{libpiper.so,engine-source.tar,espeak-ng-data.tgz} "$remote/piper/"
+    "$qvm_tool" put "$vm" "$piper/$voice.onnx" "$piper/$voice.onnx.json" "$remote/piper/models/"
+    if ! "$qvm_tool" ssh "$vm" "cd '$remote/piper' && export LD_LIBRARY_PATH='$remote/piper' && \
         tar xf engine-source.tar && tar xzf espeak-ng-data.tgz && \
         cc -D_QNX_SOURCE -std=c11 -Wall -Wextra -Werror -O2 -Iinclude -Isrc/ipc \
         -c src/engine/engine.c -o engine.o && \
@@ -84,8 +85,8 @@ if [[ $mode == --native ]]; then
         echo "Native speech check stopped. See $piper/guest.log" >&2
         exit 1
     fi
-    qvm get "$vm" "$remote/piper/qvoice-engine" "$piper/"
-    qvm get "$vm" "$remote/piper/hello.pcm" "$piper/"
+    "$qvm_tool" get "$vm" "$remote/piper/qvoice-engine" "$piper/"
+    "$qvm_tool" get "$vm" "$remote/piper/hello.pcm" "$piper/"
     python3 - "$piper" <<'PY'
 import sys
 import wave

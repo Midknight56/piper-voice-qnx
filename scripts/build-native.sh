@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2026 Adrian Ferguson
 set -eu
+qvm_tool=${QVM_TOOL:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/tools/qvm}
 cd "$(dirname "$0")/.."
 vm=${1:?usage: build-native.sh MACHINE [--unpatched]}
 mode=${2:-patched}
@@ -10,7 +11,7 @@ case "$mode" in patched|--unpatched) ;; *) exit 2;; esac
 commit=$(scripts/fetch-upstream.sh)
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
-remote=$(qvm ssh "$vm" 'mktemp -d "$HOME/piper-build.XXXXXXXX"')
+remote=$("$qvm_tool" ssh "$vm" 'mktemp -d "$HOME/piper-build.XXXXXXXX"')
 [[ $remote =~ ^/[a-zA-Z0-9_./-]+$ ]] || exit 1
 tar -czf "$scratch/source.tgz" -C upstream/piper1-gpl libpiper setup.py
 shopt -s nullglob
@@ -52,7 +53,7 @@ test -s "$data/espeak-ng-data/en_dict"
 test -s "$data/espeak-ng-data/lang/gmw/en-US"
 tar czf espeak-ng-data.tgz -C "$data" espeak-ng-data
 GUEST
-qvm put "$vm" "$scratch/source.tgz" "$scratch/build-guest.sh" "${patches[@]}" "$remote/"
+"$qvm_tool" put "$vm" "$scratch/source.tgz" "$scratch/build-guest.sh" "${patches[@]}" "$remote/"
 log=evidence/native.txt
 if [[ $mode == --unpatched ]]; then log=evidence/before.txt; fi
 log=${PIPER_NATIVE_LOG:-$log}
@@ -64,24 +65,24 @@ set +e
     echo "Piper $commit"
     echo "Patches: ${#patches[@]}"
     echo "Guest work directory: $remote"
-    qvm sudo "$vm" 'apk add onnxruntime=1.24.4-r0 onnxruntime-dev=1.24.4-r0 cmake make'
-    qvm ssh "$vm" "apk info -v | grep '^onnxruntime-'"
-    if ! qvm ssh "$vm" 'command -v c++ || command -v g++'; then
-        qvm sudo "$vm" 'apk add g++'
+    "$qvm_tool" sudo "$vm" 'apk add onnxruntime=1.24.4-r0 onnxruntime-dev=1.24.4-r0 cmake make'
+    "$qvm_tool" ssh "$vm" "apk info -v | grep '^onnxruntime-'"
+    if ! "$qvm_tool" ssh "$vm" 'command -v c++ || command -v g++'; then
+        "$qvm_tool" sudo "$vm" 'apk add g++'
     fi
-    qvm ssh "$vm" "sh '$remote/build-guest.sh' '$remote' >'$remote/build.txt' 2>&1"
+    "$qvm_tool" ssh "$vm" "sh '$remote/build-guest.sh' '$remote' >'$remote/build.txt' 2>&1"
 ) >"$scratch/driver.txt" 2>&1
 rc=$?
 set -e
 cat "$scratch/driver.txt" >"$log"
-if (( rc == 0 )) || qvm ssh "$vm" "test -f '$remote/build.txt'"; then
-    qvm get "$vm" "$remote/build.txt" "$scratch/" || exit 1
+if (( rc == 0 )) || "$qvm_tool" ssh "$vm" "test -f '$remote/build.txt'"; then
+    "$qvm_tool" get "$vm" "$remote/build.txt" "$scratch/" || exit 1
     cat "$scratch/build.txt" >>"$log"
 fi
 if (( rc == 0 )); then
     artifacts=build/native/$vm
     mkdir -p "$artifacts"
-    qvm get "$vm" "$remote/espeak-ng-data.tgz" "$scratch/" || rc=$?
+    "$qvm_tool" get "$vm" "$remote/espeak-ng-data.tgz" "$scratch/" || rc=$?
     if (( rc == 0 )); then
         mv -- "$scratch/espeak-ng-data.tgz" "$artifacts/"
         echo "Language data archive: $artifacts/espeak-ng-data.tgz" | tee -a "$log"

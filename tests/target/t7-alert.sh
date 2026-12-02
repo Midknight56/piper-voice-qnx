@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2026 Adrian Ferguson
 set -euo pipefail
+qvm_tool=${QVM_TOOL:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/tools/qvm}
 cd "$(dirname "$0")/../.."
 vm=${1:?Usage: t7-alert.sh MACHINE}
 [[ $vm =~ ^[a-z0-9][a-z0-9-]{0,30}$ ]] || exit 2
@@ -29,7 +30,7 @@ fi
 stage=$(mktemp -d "${TMPDIR:-/tmp}/qvoice-t7.XXXXXXXX")
 booted=0
 cleanup() {
-    if ((booted)); then qvm down "$vm" >/dev/null; fi
+    if ((booted)); then "$qvm_tool" down "$vm" >/dev/null; fi
     if [[ -n ${driver_job:-} ]]; then wait "$driver_job" 2>/dev/null || :; fi
     rm -f -- "$stage/qvoice" "$stage/t7-engine" "$stage/boot.log" "$stage/driver.log"
     rmdir -- "$stage"
@@ -46,7 +47,7 @@ else
     make build/qnx-x86_64/qvoice >/dev/null
     cp -- build/qnx-x86_64/qvoice "$stage/qvoice"
 fi
-if qvm up "$vm" "${boot[@]}" >"$stage/boot.log" 2>&1; then
+if "$qvm_tool" up "$vm" "${boot[@]}" >"$stage/boot.log" 2>&1; then
     booted=1
 else
     case $(cat "$stage/boot.log") in
@@ -57,21 +58,21 @@ else
 fi
 if ((${#mode[@]})); then
     capture=$(qvm info "$vm" | sed -n 's/^dir=//p')/out.wav
-    qvm put "$vm" "$driver" "$config" /tmp/
-    qvm sudo "$vm" 'slay -f io-snd 2>/dev/null; cp /tmp/sndrv-ctrl-virtio_snd.so /usr/lib/ &&
+    "$qvm_tool" put "$vm" "$driver" "$config" /tmp/
+    "$qvm_tool" sudo "$vm" 'slay -f io-snd 2>/dev/null; cp /tmp/sndrv-ctrl-virtio_snd.so /usr/lib/ &&
         chmod 755 /usr/lib/sndrv-ctrl-virtio_snd.so &&
         exec io-snd -c /tmp/io_snd_virtio.conf </dev/null >/tmp/vsnd-start.log 2>&1' \
         >"$stage/driver.log" 2>&1 &
     driver_job=$!
-    qvm ssh "$vm" 'waitfor /dev/snd/controlC0 10'
+    "$qvm_tool" ssh "$vm" 'waitfor /dev/snd/controlC0 10'
 fi
-remote=$(qvm ssh "$vm" 'mktemp -d "$HOME/qvoice-t7.XXXXXXXX"')
+remote=$("$qvm_tool" ssh "$vm" 'mktemp -d "$HOME/qvoice-t7.XXXXXXXX"')
 [[ $remote =~ ^/[a-zA-Z0-9_./-]+$ ]]
-qvm put "$vm" "$stage/qvoice" "$stage/t7-engine" tests/target/t7-alert.py "$remote/"
-timeout 180s qvm sudo "$vm" "cd '$remote' && chmod 755 qvoice t7-engine &&
+"$qvm_tool" put "$vm" "$stage/qvoice" "$stage/t7-engine" tests/target/t7-alert.py "$remote/"
+timeout 180s "$qvm_tool" sudo "$vm" "cd '$remote' && chmod 755 qvoice t7-engine &&
     python3 t7-alert.py '$count' ${mode[*]}"
 if ((${#mode[@]})); then
-    qvm down "$vm" >/dev/null
+    "$qvm_tool" down "$vm" >/dev/null
     booted=0
     python3 tests/target/t7-alert.py capture "$capture" "$count"
 fi
