@@ -68,6 +68,13 @@ void qv_end_active_locked(enum qs_end_reason reason)
 {
     if (!speech.active.id)
         return;
+    pthread_mutex_unlock(&speech.lock);
+    int status = qv_output_finish(&speech.output, reason == QS_COMPLETE);
+    pthread_mutex_lock(&speech.lock);
+    if (speech.end_at_boundary != QS_NONE)
+        reason = speech.end_at_boundary;
+    else if (status < 0)
+        reason = QS_FAILED;
     qv_emit_locked(QS_ENDED, speech.active.id, reason);
     speech.active.id = 0;
     speech.started = false;

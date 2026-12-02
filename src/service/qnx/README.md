@@ -25,12 +25,26 @@ reads the receipt, checks `ctl` and `events`, and decodes the saved audio.
 
 ```bash
 bash src/service/qnx/tests/file.sh "$VM"
+bash src/service/qnx/tests/sound.sh "$VM"
 ```
+
+T6 boots with the shared sound driver and records the guest audio to a file.
+`QV_SOUND_DIR` sets the driver folder. The test records the file position
+after each of its 50 speech requests reaches idle. It splits the recording
+there and checks the spoken words in each clip. Exit 77 means the shared
+driver files are missing.
+
+The sound device chooses its minimum write period. The service joins samples
+from engine blocks to fill that period. The device buffer controls when the
+service can submit another period. On completion the service fills the last
+partial period with silence and waits for the device to drain. On stop or cut
+it discards both the partial period and queued samples. The service releases
+the device when the request ends.
 
 ## For 10 G
 
 `playback` in `service.c` owns block selection. The call to `qv_lane_next` is
-the boundary after the last block drains. Add cached alert selection there.
+the boundary between engine blocks. Add cached alert selection there.
 Keep the engine job alive after a cut so its later blocks can be discarded.
 Use `qv_end_active_locked(QS_CUT)` for the cut and `qv_play_block_locked` for
 the selected block. Save any samples needed for the fade before releasing its
@@ -38,6 +52,6 @@ ring slot.
 
 `qv_admit_locked` currently requires an engine. Admit a verified cached alert
 without the engine at that hook. `qv_emit_locked` delivers events to readers.
-Use `speech.lock` for these calls. `qv_play_block_locked` releases it during
-output and takes it again before it returns. Attach the protected alert device
-alongside the other devices in `qvoice.c`.
+Use `speech.lock` for these calls. The end and block calls release it during
+output and take it again before they return. Attach the protected alert
+device alongside the other devices in `qvoice.c`.

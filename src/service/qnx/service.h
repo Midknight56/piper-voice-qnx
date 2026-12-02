@@ -25,8 +25,9 @@ struct qv_service {
 extern struct qv_service speech;
 
 int qv_service_start(void);
-/* Call with speech.lock held. The block call releases it during output and
- * takes it again before returning. The playback worker owns output. */
+/* Call with speech.lock held. Ending active speech and playing a block both
+ * release it during output and take it again before returning. The playback
+ * worker owns output. */
 bool qv_idle_locked(void);
 int qv_admit_locked(const char *line, enum qv_lane lane, qs_id *id);
 void qv_stop_locked(void);
