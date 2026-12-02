@@ -311,6 +311,10 @@ PY
             "$root/tools/qvm" get "$vm" "$remote/reference.wav" "$output/$mode/capture.wav"
         fi
     done
+    # Keep the sound driver's own messages: its start log and its system log lines.
+    "$root/tools/qvm" sudo "$vm" 'cat /tmp/vsnd-start.log 2>/dev/null; slog2info 2>/dev/null | grep -i -e vsnd -e io-snd' \
+        >"$output/io-snd.log" 2>&1 || :
+    echo "T6 sound driver completion errors: $(grep -c 'playback completion error' "$output/io-snd.log")"
     cleanup
     booted=0
     driver_job=
