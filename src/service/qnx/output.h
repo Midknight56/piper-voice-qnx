@@ -5,6 +5,7 @@
 
 #include <alsa/asoundlib.h>
 #include <stdbool.h>
+#include "fade.h"
 #include "qvoice_msgs.h"
 
 struct qv_output {
@@ -17,7 +18,10 @@ struct qv_output {
     size_t pcm_buffer;
     size_t pcm_period;
     size_t pcm_pending;
-    int16_t *pcm_samples;
+    size_t pcm_frame_bytes;
+    uint8_t *pcm_samples;
+    int16_t tail[QV_FADE_SAMPLES];
+    size_t tail_count;
 };
 
 int qv_output_open(struct qv_output *output, const char *path, unsigned rate);
@@ -25,7 +29,7 @@ void qv_output_close(struct qv_output *output);
 /* Submit one device period per write. Incomplete periods stay here until
  * more samples arrive or the request ends. Hold no service lock. */
 int qv_output_write(struct qv_output *output, const struct qv_block *block,
-                    unsigned rate, unsigned volume);
-int qv_output_finish(struct qv_output *output, bool complete);
+                    unsigned rate, unsigned volume, bool fade);
+int qv_output_finish(struct qv_output *output, enum qs_end_reason reason, bool keep_stream);
 
 #endif

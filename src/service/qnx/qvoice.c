@@ -9,6 +9,7 @@
 #include <sys/iofunc.h>
 #include <sys/dispatch.h>
 #include <sys/slog2.h>
+#include <unistd.h>
 #include "service.h"
 
 #define EVENT_COUNT 64u
@@ -31,11 +32,12 @@ struct speech_ocb {
     iofunc_notify_t notify[3];
 };
 
-static iofunc_attr_t say_attr, ctl_attr, events_attr;
+static iofunc_attr_t say_attr, alert_attr, ctl_attr, events_attr;
 static struct speech_ocb *readers;
 static struct qs_event events[EVENT_COUNT];
 static uint64_t event_tail;
 static slog2_buffer_t speech_log;
+static const char *alert_path;
 
 static iofunc_ocb_t *alloc_ocb(resmgr_context_t *ctp, iofunc_attr_t *attr)
 {
@@ -125,7 +127,7 @@ static int read_line(resmgr_context_t *ctp, io_write_t *msg, iofunc_ocb_t *ocb,
     return EOK;
 }
 
-static int say_write(resmgr_context_t *ctp, io_write_t *msg, iofunc_ocb_t *base)
+static int speech_write(resmgr_context_t *ctp, io_write_t *msg, iofunc_ocb_t *base)
 {
     char line[QS_TEXT_MAX + 1];
     size_t bytes;
@@ -133,8 +135,9 @@ static int say_write(resmgr_context_t *ctp, io_write_t *msg, iofunc_ocb_t *base)
     if (status != EOK)
         return status;
     struct speech_ocb *ocb = (struct speech_ocb *)base;
+    enum qv_lane lane = base->attr == &alert_attr ? QV_ALERT : QV_SAY;
     pthread_mutex_lock(&speech.lock);
-    status = qv_admit_locked(line, QV_SAY, &ocb->receipt);
+    status = qv_admit_locked(line, lane, &ocb->receipt);
     pthread_mutex_unlock(&speech.lock);
     if (status != EOK)
         return status;
@@ -145,7 +148,7 @@ static int say_write(resmgr_context_t *ctp, io_write_t *msg, iofunc_ocb_t *base)
     return _RESMGR_NPARTS(0);
 }
 
-static int say_read(resmgr_context_t *ctp, io_read_t *msg, iofunc_ocb_t *base)
+static int speech_read(resmgr_context_t *ctp, io_read_t *msg, iofunc_ocb_t *base)
 {
     size_t size;
     int status = read_size(ctp, msg, base, NULL, &size);
@@ -199,6 +202,14 @@ static int apply_control(const char *line)
     return EOK;
 }
 
+static int reload_alerts(resmgr_context_t *ctp)
+{
+    struct _client_info peer;
+    if (ConnectClientInfo(ctp->info.scoid, &peer, 0) == -1 || peer.cred.euid != geteuid())
+        return EACCES;
+    return qv_reload_alerts(alert_path);
+}
+
 static int ctl_write(resmgr_context_t *ctp, io_write_t *msg, iofunc_ocb_t *ocb)
 {
     char line[QS_TEXT_MAX + 1];
@@ -206,9 +217,13 @@ static int ctl_write(resmgr_context_t *ctp, io_write_t *msg, iofunc_ocb_t *ocb)
     int status = read_line(ctp, msg, ocb, line, &bytes, true);
     if (status != EOK)
         return status;
-    pthread_mutex_lock(&speech.lock);
-    status = apply_control(line);
-    pthread_mutex_unlock(&speech.lock);
+    if (strcmp(line, "reload alerts") == 0) {
+        status = reload_alerts(ctp);
+    } else {
+        pthread_mutex_lock(&speech.lock);
+        status = apply_control(line);
+        pthread_mutex_unlock(&speech.lock);
+    }
     if (status != EOK)
         return status;
     ocb->offset = 0;
@@ -374,6 +389,8 @@ static int attach(dispatch_t *dispatch, const char *path, mode_t mode,
                   resmgr_io_funcs_t *io, iofunc_attr_t *attr)
 {
     iofunc_attr_init(attr, S_IFCHR | mode, NULL, NULL);
+    if (attr == &alert_attr)
+        attr->uid = geteuid();
     attr->mount = &speech_mount;
     return resmgr_attach(dispatch, NULL, path, _FTYPE_ANY, 0, &connect_funcs, io, attr);
 }
@@ -428,6 +445,15 @@ int main(int argc, char **argv)
         return EXIT_FAILURE;
     }
     qv_queue_init(&speech.queue);
+    alert_path = getenv("QV_ALERT_BANK");
+    if (alert_path && *alert_path) {
+        int status = qv_reload_alerts(alert_path);
+        if (status != EOK) {
+            fprintf(stderr, "Load alert bank: %s\n", strerror(status));
+            qv_output_close(&speech.output);
+            return EXIT_FAILURE;
+        }
+    }
     if (speech.log_only && start_log() == -1) {
         perror("slog2_register");
         return EXIT_FAILURE;
@@ -440,8 +466,8 @@ int main(int argc, char **argv)
     resmgr_io_funcs_t say_io, ctl_io, events_io;
     iofunc_func_init(_RESMGR_CONNECT_NFUNCS, &connect_funcs, _RESMGR_IO_NFUNCS, &say_io);
     ctl_io = events_io = say_io;
-    say_io.write = say_write;
-    say_io.read = say_read;
+    say_io.write = speech_write;
+    say_io.read = speech_read;
     ctl_io.write = ctl_write;
     ctl_io.read = ctl_read;
     ctl_io.lseek = ctl_seek;
@@ -451,6 +477,7 @@ int main(int argc, char **argv)
     events_io.unblock = events_unblock;
     if (attach(dispatch, QS_CTL_PATH, 0666, &ctl_io, &ctl_attr) == -1 ||
         attach(dispatch, QS_EVENTS_PATH, 0444, &events_io, &events_attr) == -1 ||
+        attach(dispatch, QS_ALERT_PATH, 0600, &say_io, &alert_attr) == -1 ||
         attach(dispatch, QS_SAY_PATH, 0666, &say_io, &say_attr) == -1) {
         perror("attach speech devices");
         return EXIT_FAILURE;

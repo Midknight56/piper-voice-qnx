@@ -12,6 +12,7 @@
 #include <sys/neutrino.h>
 #include <time.h>
 #include <unistd.h>
+#include "alert.h"
 #include "lanes.h"
 #include "service.h"
 
@@ -43,6 +44,29 @@ static struct {
     struct qv_result result;
 } engine;
 static uint32_t generation;
+static struct qv_alert_bank *alert_bank;
+static const struct qv_alert_clip *queued_alerts[QV_ALERT_CAP];
+static const struct qv_alert_clip *active_alert;
+static size_t alert_read;
+static bool fade_alert;
+
+static unsigned alert_rate(void)
+{
+    return speech.output.file_rate ? speech.output.file_rate : QV_DEFAULT_RATE;
+}
+
+int qv_reload_alerts(const char *path)
+{
+    struct qv_alert_bank *replacement;
+    int status = qv_alert_load(path, alert_rate(), &replacement);
+    if (status)
+        return status;
+    pthread_mutex_lock(&speech.lock);
+    qv_alert_put(alert_bank);
+    alert_bank = replacement;
+    pthread_mutex_unlock(&speech.lock);
+    return 0;
+}
 
 static uint64_t now_ns(void)
 {
@@ -60,6 +84,7 @@ static void publish_idle_locked(void)
 {
     if (speech.busy && qv_idle_locked()) {
         speech.busy = false;
+        fade_alert = false;
         qv_emit_locked(QS_EMPTY, 0, QS_NONE);
     }
 }
@@ -68,52 +93,86 @@ void qv_end_active_locked(enum qs_end_reason reason)
 {
     if (!speech.active.id)
         return;
+    bool keep_stream = reason == QS_CUT && queued_alerts[speech.queue.head[QV_ALERT]];
+    if (reason == QS_CUT)
+        speech.end_at_boundary = QS_CUT;
     pthread_mutex_unlock(&speech.lock);
-    int status = qv_output_finish(&speech.output, reason == QS_COMPLETE);
+    int status = qv_output_finish(&speech.output, reason, keep_stream);
     pthread_mutex_lock(&speech.lock);
-    if (speech.end_at_boundary != QS_NONE)
+    if (keep_stream && speech.end_at_boundary != QS_CUT) {
+        pthread_mutex_unlock(&speech.lock);
+        qv_output_finish(&speech.output, QS_STOPPED, false);
+        pthread_mutex_lock(&speech.lock);
+    }
+    if (speech.end_at_boundary != QS_NONE && speech.end_at_boundary != QS_CUT)
         reason = speech.end_at_boundary;
     else if (status < 0)
         reason = QS_FAILED;
     qv_emit_locked(QS_ENDED, speech.active.id, reason);
+    if (active_alert) {
+        qv_alert_put(active_alert->bank);
+        active_alert = NULL;
+    }
+    fade_alert = reason == QS_CUT && speech.started;
     speech.active.id = 0;
     speech.started = false;
     speech.end_at_boundary = QS_NONE;
     publish_idle_locked();
 }
 
-static void end_lane_locked(enum qv_lane lane, enum qs_end_reason reason)
+static const struct qv_alert_clip *pop_alert_locked(struct qv_request *request)
 {
-    struct qv_request request;
-    while (qv_queue_pop(&speech.queue, lane, &request) == QS_OK)
-        qv_emit_locked(QS_ENDED, request.id, reason);
+    unsigned slot = speech.queue.head[QV_ALERT];
+    qv_queue_pop(&speech.queue, QV_ALERT, request);
+    const struct qv_alert_clip *clip = queued_alerts[slot];
+    queued_alerts[slot] = NULL;
+    return clip;
 }
 
 int qv_admit_locked(const char *line, enum qv_lane lane, qs_id *id)
 {
-    if (!speech.log_only && !speech.engine_up)
+    const struct qv_alert_clip *clip = lane == QV_ALERT ? qv_alert_find(alert_bank, line) : NULL;
+    if (!speech.log_only && !speech.engine_up && !clip)
         return ENODEV;
     if (!speech.queue.next_id)
         return EOVERFLOW;
     struct qv_request request = speech.settings;
     request.lane = lane;
     memcpy(request.text, line, strlen(line) + 1);
+    unsigned slot = (speech.queue.head[QV_ALERT] + speech.queue.count[QV_ALERT]) % QV_ALERT_CAP;
     int status = qv_queue_push(&speech.queue, &request, id);
     if (status != QS_OK)
         return status == QS_FULL ? ENOSPC : EINVAL;
     if (speech.log_only) {
         qv_queue_pop(&speech.queue, lane, &request);
     } else {
+        if (lane == QV_ALERT) {
+            qv_alert_keep(clip);
+            queued_alerts[slot] = clip;
+        }
         speech.busy = true;
         pthread_cond_signal(&speech.work);
     }
     return 0;
 }
 
+static void end_say_locked(enum qs_end_reason reason)
+{
+    struct qv_request request;
+    while (qv_queue_pop(&speech.queue, QV_SAY, &request) == QS_OK)
+        qv_emit_locked(QS_ENDED, request.id, reason);
+}
+
 void qv_stop_locked(void)
 {
-    end_lane_locked(QV_ALERT, QS_STOPPED);
-    end_lane_locked(QV_SAY, QS_STOPPED);
+    while (speech.queue.count[QV_ALERT]) {
+        struct qv_request request;
+        const struct qv_alert_clip *clip = pop_alert_locked(&request);
+        if (clip)
+            qv_alert_put(clip->bank);
+        qv_emit_locked(QS_ENDED, request.id, QS_STOPPED);
+    }
+    end_say_locked(QS_STOPPED);
     if (speech.active.id)
         speech.end_at_boundary = QS_STOPPED;
     publish_idle_locked();
@@ -140,7 +199,7 @@ static void engine_down_locked(void)
     if (engine.job && speech.active.id == engine.job && speech.end_at_boundary == QS_NONE)
         speech.end_at_boundary = QS_FAILED;
     engine.job = 0;
-    end_lane_locked(QV_SAY, QS_FAILED);
+    end_say_locked(QS_FAILED);
     publish_idle_locked();
     pthread_cond_signal(&speech.work);
 }
@@ -371,16 +430,31 @@ static void finish_synth_locked(void)
 
 void qv_play_block_locked(const struct qv_block *block, unsigned rate)
 {
+    bool fade = false;
     if (!speech.started) {
         speech.started = true;
+        fade = fade_alert && speech.active.lane == QV_ALERT;
+        fade_alert = false;
         qv_emit_locked(QS_STARTED, speech.active.id, QS_NONE);
     }
     unsigned volume = speech.active.volume;
     pthread_mutex_unlock(&speech.lock);
-    int status = qv_output_write(&speech.output, block, rate, volume);
+    int status = qv_output_write(&speech.output, block, rate, volume, fade);
     pthread_mutex_lock(&speech.lock);
     if (status != 0 && speech.end_at_boundary == QS_NONE)
         speech.end_at_boundary = QS_FAILED;
+}
+
+static void play_alert_locked(void)
+{
+    size_t left = active_alert->count - alert_read;
+    struct qv_block block = {.id = speech.active.id,
+                             .count = left < QV_BLOCK_SAMPLES ? left : QV_BLOCK_SAMPLES};
+    memcpy(block.samples, active_alert->samples + alert_read, block.count * sizeof(int16_t));
+    alert_read += block.count;
+    qv_play_block_locked(&block, alert_rate());
+    if (speech.end_at_boundary == QS_NONE && alert_read == active_alert->count)
+        qv_end_active_locked(QS_COMPLETE);
 }
 
 static void wait_for_work_locked(void)
@@ -413,6 +487,22 @@ static void *playback(void *unused)
         /* This is the output block boundary. Select the next source here. */
         enum qv_action action = qv_lane_next(&speech.queue,
                                             speech.active.id ? &speech.active : NULL);
+        if (action == QV_CUT_TO_ALERT) {
+            qv_end_active_locked(QS_CUT);
+            continue;
+        }
+        if (action == QV_START_ALERT &&
+            (queued_alerts[speech.queue.head[QV_ALERT]] || !engine.job)) {
+            active_alert = pop_alert_locked(&speech.active);
+            alert_read = 0;
+            if (!active_alert) {
+                if (speech.engine_up)
+                    start_synth_locked();
+                else
+                    qv_end_active_locked(QS_FAILED);
+            }
+            continue;
+        }
         if (speech.engine_up && !engine.job && action == QV_START_SAY) {
             qv_queue_pop(&speech.queue, QV_SAY, &speech.active);
             start_synth_locked();
@@ -430,6 +520,10 @@ static void *playback(void *unused)
                 finish_synth_locked();
                 continue;
             }
+        }
+        if (active_alert) {
+            play_alert_locked();
+            continue;
         }
         wait_for_work_locked();
     }

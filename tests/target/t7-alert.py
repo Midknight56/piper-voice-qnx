@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2026 Adrian Ferguson
+from array import array
 import errno
 import hashlib
 import os
@@ -9,6 +10,7 @@ import struct
 import subprocess
 import sys
 import time
+import traceback
 import wave
 
 ROOT = "/dev/speech"
@@ -83,11 +85,11 @@ def must_error(expected, action):
         raise AssertionError(f"expected error {expected}")
 
 
-def bank(sample, corrupt=False):
+def bank(sample, corrupt=False, blocks=1, rate=RATE):
     audio = Path(f"entry{sample}.wav")
     with wave.open(str(audio), "wb") as wav:
-        wav.setparams((1, 2, RATE, 0, "NONE", "not compressed"))
-        wav.writeframes(struct.pack("<h", sample) * BLOCK)
+        wav.setparams((1, 2, rate, 0, "NONE", "not compressed"))
+        wav.writeframes(struct.pack("<h", sample) * (BLOCK * blocks))
     digest = "0" * 64 if corrupt else hashlib.sha256(audio.read_bytes()).hexdigest()
     stage = BANK.with_suffix(".new")
     stage.write_text(f"{digest}\t{audio}\t{ALERT}\n", encoding="utf-8")
@@ -131,6 +133,8 @@ def check_alert(fd, start, value):
 
 
 def check_cut(engine, fd, count):
+    fade = tuple(12000 + 1000 * (63 - i) // 63 for i in range(64))
+    expected = fade + (12000,) * (BLOCK - len(fade))
     for attempt in range(count):
         before = frames()
         interrupted = submit("say", NORMAL)
@@ -151,7 +155,7 @@ def check_cut(engine, fd, count):
         event(fd, 3, 0, 0)
         assert frames() == edge + BLOCK
         block = samples(edge)
-        assert 12000 <= block[0] <= 13000 and block[64:] == (12000,) * (BLOCK - 64), block[:64]
+        assert block == expected, block[:64]
         if not attempt:
             print(f"PASS first alert sample {edge}, value {block[0]}, cut ID {interrupted}", flush=True)
         engine.stdin.write(b"x")
@@ -159,11 +163,12 @@ def check_cut(engine, fd, count):
     print(f"PASS next block starts the cached alert in {count} of {count} attempts", flush=True)
 
 
-def run(count):
+def run(count, direct):
     bank(12000)
     env = dict(os.environ, QV_ALERT_BANK=str(BANK.resolve()))
     with open("service.log", "wb") as log:
-        service = subprocess.Popen(["./qvoice", "--wav", str(OUTPUT)], env=env, stderr=log)
+        output = ["--pcm", "hw:0,0"] if direct else ["--wav", str(OUTPUT)]
+        service = subprocess.Popen(["./qvoice", *output], env=env, stderr=log)
         engine = None
         try:
             until(lambda: state().get("engine") == "0", "speech control")
@@ -172,6 +177,9 @@ def run(count):
             until(lambda: state().get("engine") == "1", "running speech engine")
             fd = os.open(f"{ROOT}/events", os.O_RDONLY | os.O_NONBLOCK)
             try:
+                if direct:
+                    check_direct(engine, fd, count)
+                    return
                 check_cut(engine, fd, count)
                 start = frames()
                 miss = submit("alert", MISS)
@@ -189,8 +197,12 @@ def run(count):
                 print(f"PASS engine stopped, alert ID {alert}, first sample {start}", flush=True)
                 bank(14000)
                 reload_alerts()
+                Path("entry14000.wav").unlink()
                 check_alert(fd, frames(), 14000)
                 bank(16000, corrupt=True)
+                must_error(errno.EINVAL, reload_alerts)
+                check_alert(fd, frames(), 14000)
+                bank(16000, rate=48000)
                 must_error(errno.EINVAL, reload_alerts)
                 check_alert(fd, frames(), 14000)
                 print("PASS invalid replacement keeps the verified bank", flush=True)
@@ -205,9 +217,94 @@ def run(count):
                     process.wait(timeout=3)
 
 
+def check_direct(engine, fd, count):
+    for _ in range(count):
+        interrupted = submit("say", NORMAL)
+        event(fd, 1, interrupted, 0)
+        alert = submit("alert", ALERT)
+        event(fd, 2, interrupted, 2)
+        event(fd, 1, alert, 0)
+        event(fd, 2, alert, 1)
+        event(fd, 3, 0, 0)
+        engine.stdin.write(b"x")
+        engine.stdin.flush()
+    engine.terminate()
+    engine.wait()
+    event(fd, 4, 0, 0)
+    other_rate = subprocess.Popen(["./t7-engine", "48000"])
+    try:
+        until(lambda: state().get("engine") == "1", "engine at the new rate")
+        miss = submit("alert", MISS)
+        event(fd, 1, miss, 0)
+        event(fd, 2, miss, 1)
+        event(fd, 3, 0, 0)
+    finally:
+        other_rate.terminate()
+        other_rate.wait(timeout=3)
+    event(fd, 4, 0, 0)
+    bank(18000, blocks=24)
+    reload_alerts()
+    alert = submit("alert", ALERT)
+    event(fd, 1, alert, 0)
+    event(fd, 2, alert, 1)
+    event(fd, 3, 0, 0)
+
+
+def check_capture(path, count):
+    with wave.open(path, "rb") as wav:
+        assert wav.getsampwidth() == 2
+        channels = wav.getnchannels()
+        rate = wav.getframerate()
+        samples = array("h")
+        samples.frombytes(wav.readframes(wav.getnframes()))
+    if sys.byteorder != "little":
+        samples.byteswap()
+    block = round(BLOCK * rate / RATE)
+    old = None
+    pairs = 0
+    offline = False
+    other_rate = False
+    previous = run = 0
+    for position, value in enumerate(samples[::channels]):
+        band = 1 if 900 <= value <= 1100 else 0
+        if 11700 <= value <= 13100:
+            band = 2
+        elif 17500 <= value <= 18500:
+            band = 3
+        elif 2900 <= value <= 3100:
+            band = 4
+        run = run + 1 if previous == band else 1
+        previous = band
+        if run != 8:
+            continue
+        if band == 1 and old is None:
+            old = position
+        elif band == 2 and old is not None:
+            assert abs(position - old - block) <= 8, (pairs + 1, old, position, block)
+            old = None
+            pairs += 1
+        elif band == 3:
+            offline = True
+        elif band == 4 and pairs == count:
+            other_rate = True
+    assert pairs == count, f"{pairs} of {count} direct speech and alert pairs in capture"
+    assert other_rate, "no direct capture signal at the new rate"
+    assert offline, "no direct capture signal for the alert with the engine stopped"
+    print(f"PASS direct capture starts the alert at the next speech block in {pairs} of {count} attempts")
+    print("PASS direct capture includes speech after a rate change")
+    print("PASS direct capture includes the cached alert with the engine stopped")
+
+
 if __name__ == "__main__":
     assert sys.flags.optimize == 0, "T7 needs assertions enabled"
     try:
-        run(int(sys.argv[1]))
+        if sys.argv[1] == "capture":
+            check_capture(sys.argv[2], int(sys.argv[3]))
+        else:
+            run(int(sys.argv[1]), sys.argv[2:] == ["direct"])
     except (AssertionError, OSError) as error:
+        log = Path("service.log")
+        if sys.argv[1] != "capture" and log.is_file():
+            print(log.read_text(errors="replace"), end="", file=sys.stderr)
+            traceback.print_exc()
         raise SystemExit(f"FAIL T7 {error}") from None
