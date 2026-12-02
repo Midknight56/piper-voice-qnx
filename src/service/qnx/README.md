@@ -4,15 +4,10 @@ Build the service with the QNX kit from the project root in WSL.
 
 ```bash
 source ~/qnx800/qnxsdp-env.sh
-mkdir -p build/qnx-x86_64
-qcc -Vgcc_ntox86_64 -D_QNX_SOURCE -std=c11 -Wall -Wextra -Werror \
-    -Iinclude -Isrc/ipc -Isrc/service/core \
-    src/service/qnx/{qvoice,service,output}.c src/service/core/*.c \
-    -lslog2 -lasound -o build/qnx-x86_64/qvoice
+make build/qnx-x86_64/qvoice
 ```
 
-The root build must add `service.c`, `output.c`, their headers, and `-lasound`.
-Use `-Vgcc_ntoaarch64le` and `build/qnx-aarch64/qvoice` for ARM.
+Use `make build/qnx-aarch64/qvoice` for ARM.
 
 Start `qvoice --wav /tmp/speech.wav` and then start the engine as the same user.
 The file contains mono 16 bit samples at 22050 Hz. `--rate HZ` selects another
@@ -37,21 +32,34 @@ driver files are missing.
 The sound device chooses its minimum write period. The service joins samples
 from engine blocks to fill that period. The device buffer controls when the
 service can submit another period. On completion the service fills the last
-partial period with silence and waits for the device to drain. On stop or cut
-it discards both the partial period and queued samples. The service releases
-the device when the request ends.
+partial period with silence and waits for the device to drain. On stop it
+discards both the partial period and queued samples. The service normally
+releases the device when the request ends. The direct mode on `hw:0,0` keeps
+the device open between requests and uses 32 bit stereo samples. When a
+saved alert cuts speech there, it can continue in the same period.
 
-## For 10 G
+## Alerts
 
-`playback` in `service.c` owns block selection. The call to `qv_lane_next` is
-the boundary between engine blocks. Add cached alert selection there.
-Keep the engine job alive after a cut so its later blocks can be discarded.
-Use `qv_end_active_locked(QS_CUT)` for the cut and `qv_play_block_locked` for
-the selected block. Save any samples needed for the fade before releasing its
-ring slot.
+The service user can write to `/dev/speech/alert` and read a request ID with the
+same rules as `say`. An alert can cut normal speech at the next output block.
+An alert already playing runs before the next one starts. An exact match in
+the bank plays from memory, even if the speech engine is down. Other alerts
+need the engine. The saved sound keeps its original voice and speed. The
+request sets its volume.
 
-`qv_admit_locked` currently requires an engine. Admit a verified cached alert
-without the engine at that hook. `qv_emit_locked` delivers events to readers.
-Use `speech.lock` for these calls. The end and block calls release it during
-output and take it again before they return. Attach the protected alert
-device alongside the other devices in `qvoice.c`.
+Set `QV_ALERT_BANK` to the bank file before starting `qvoice`. Each line has
+the full WAV file SHA256 digest in hex, the WAV path, and the exact alert text.
+Separate the three fields with tabs and end each line with LF. Relative WAV
+paths start at the bank file's directory. The bank holds up to 32 entries and
+8 MiB of WAV files. Use mono signed 16 bit PCM at 22050 Hz, or at the file
+rate set by `--wav` and `--rate`. The service checks the entire bank before
+using it. A configured bank requires the system `libcrypto.so.3`.
+
+Write `reload alerts` and a final LF to `/dev/speech/ctl` as the service user.
+Replace the manifest after its WAV files are ready. A bad replacement leaves
+the current bank in use. Requests already accepted keep their saved sound.
+
+```bash
+bash tests/target/t7-alert.sh "$VM"
+QV_T7_DIRECT=1 bash tests/target/t7-alert.sh "$VM"
+```

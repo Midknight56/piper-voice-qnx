@@ -1,0 +1,63 @@
+Readback model ggml-small.en.bin
+Captured 10 speech requests
+Captured 20 speech requests
+Captured 30 speech requests
+Captured 40 speech requests
+Captured 50 speech requests
+T6 capture folder: /mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-10-G/build/qvoice-sound.hUfqMcUp
+PASS playback and idle signals for captured sentences
+Readback matched 'The quick brown fox jumps over the lazy dog.'.
+Readback matched 'The weather is sunny today.'.
+Readback matched 'The kitchen door is closed.'.
+Readback matched 'A small bird landed on the fence.'.
+Readback matched 'We will meet by the river.'.
+Readback matched 'The quick brown fox jumps over the lazy dog.'.
+Readback matched 'The weather is sunny today.'.
+Readback matched 'The kitchen door is closed.'.
+Readback matched 'A small bird landed on the fence.'.
+Readback matched 'We will meet by the river.'.
+Readback matched 'The quick brown fox jumps over the lazy dog.'.
+Readback matched 'The weather is sunny today.'.
+Readback matched 'The kitchen door is closed.'.
+Readback matched 'A small bird landed on the fence.'.
+Readback matched 'We will meet by the river.'.
+Readback matched 'The quick brown fox jumps over the lazy dog.'.
+Readback matched 'The weather is sunny today.'.
+Readback matched 'The kitchen door is closed.'.
+Readback matched 'A small bird landed on the fence.'.
+Readback matched 'We will meet by the river.'.
+Readback matched 'The quick brown fox jumps over the lazy dog.'.
+Readback matched 'The weather is sunny today.'.
+Readback matched 'The kitchen door is closed.'.
+Readback matched 'A small bird landed on the fence.'.
+Readback matched 'We will meet by the river.'.
+Readback matched 'The quick brown fox jumps over the lazy dog.'.
+Readback matched 'The weather is sunny today.'.
+Readback matched 'The kitchen door is closed.'.
+Readback matched 'A small bird landed on the fence.'.
+Readback matched 'We will meet by the river.'.
+Readback matched 'The quick brown fox jumps over the lazy dog.'.
+Readback matched 'The weather is sunny today.'.
+Readback matched 'The kitchen door is closed.'.
+Readback matched 'A small bird landed on the fence.'.
+Readback matched 'We will meet by the river.'.
+Readback matched 'The quick brown fox jumps over the lazy dog.'.
+Readback matched 'The weather is sunny today.'.
+Readback matched 'The kitchen door is closed.'.
+Readback matched 'A small bird landed on the fence.'.
+Readback matched 'We will meet by the river.'.
+Readback mismatch. Expected 'The quick brown fox jumps over the lazy dog.'. Heard 'The quit brown fox jumps over the lazy dog.'.
+Readback matched 'The weather is sunny today.'.
+Readback matched 'The kitchen door is closed.'.
+Readback matched 'A small bird landed on the fence.'.
+Readback matched 'We will meet by the river.'.
+Readback matched 'The quick brown fox jumps over the lazy dog.'.
+Readback matched 'The weather is sunny today.'.
+Readback matched 'The kitchen door is closed.'.
+Readback matched 'A small bird landed on the fence.'.
+Readback matched 'We will meet by the river.'.
+
+T6 exited 1 with 49 of 50 matches using one model.
+Same T6 recording, clip 41, readback model ggml-base.en.bin
+Readback matched 'The quick brown fox jumps over the lazy dog.'.
+All 50 recorded clips matched across both models.

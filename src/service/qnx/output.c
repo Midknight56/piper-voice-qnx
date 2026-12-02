@@ -9,6 +9,11 @@
 #include <unistd.h>
 #include "output.h"
 
+static bool direct_pcm(const struct qv_output *output)
+{
+    return output->device && strcmp(output->device, "hw:0,0") == 0;
+}
+
 static void put32(uint8_t *dest, uint32_t value)
 {
     for (unsigned byte = 0; byte < 4; ++byte)
@@ -99,27 +104,45 @@ static int open_pcm(struct qv_output *output, unsigned rate)
 {
     if (output->pcm && output->pcm_rate == rate)
         return 0;
-    close_pcm(output);
-    snd_pcm_t *pcm;
-    int status = snd_pcm_open(&pcm, output->device, SND_PCM_STREAM_PLAYBACK, SND_PCM_NONBLOCK);
-    if (status < 0)
-        return pcm_status("open", status);
+    bool direct = direct_pcm(output);
+    if (output->pcm && direct) {
+        int status = snd_pcm_drop(output->pcm);
+        if (status == 0)
+            status = snd_pcm_hw_free(output->pcm);
+        if (status < 0)
+            close_pcm(output);
+        else {
+            free(output->pcm_samples);
+            output->pcm_samples = NULL;
+            output->pcm_pending = 0;
+        }
+    } else {
+        close_pcm(output);
+    }
+    snd_pcm_t *pcm = output->pcm;
+    if (!pcm) {
+        int status = snd_pcm_open(&pcm, output->device, SND_PCM_STREAM_PLAYBACK, SND_PCM_NONBLOCK);
+        if (status < 0)
+            return pcm_status("open", status);
+        output->pcm = pcm;
+    }
     unsigned latency = 2 * QV_BLOCK_SAMPLES * 1000000u / rate;
-    status = snd_pcm_nonblock(pcm, 1);
+    size_t frame_bytes = direct ? 2 * sizeof(int32_t) : sizeof(int16_t);
+    int status = snd_pcm_nonblock(pcm, 1);
     if (status == 0)
-        status = snd_pcm_set_params(pcm, SND_PCM_FORMAT_S16_LE,
-                                    SND_PCM_ACCESS_RW_INTERLEAVED, 1, rate, 1, latency);
+        status = snd_pcm_set_params(pcm, direct ? SND_PCM_FORMAT_S32_LE : SND_PCM_FORMAT_S16_LE,
+                                    SND_PCM_ACCESS_RW_INTERLEAVED, direct ? 2 : 1, rate,
+                                    !direct, latency);
     snd_pcm_uframes_t buffer, period;
     if (status == 0)
         status = snd_pcm_get_params(pcm, &buffer, &period);
     if (status == 0 && (!period || period > rate / 10 || period > buffer))
         status = -EINVAL;
     if (status == 0) {
-        output->pcm_samples = calloc(period, sizeof *output->pcm_samples);
+        output->pcm_samples = calloc(period, frame_bytes);
         if (!output->pcm_samples)
             status = -ENOMEM;
     }
-    output->pcm = pcm;
     if (status < 0) {
         close_pcm(output);
         return pcm_status("format", status);
@@ -127,6 +150,7 @@ static int open_pcm(struct qv_output *output, unsigned rate)
     output->pcm_rate = rate;
     output->pcm_buffer = buffer;
     output->pcm_period = period;
+    output->pcm_frame_bytes = frame_bytes;
     return 0;
 }
 
@@ -155,7 +179,8 @@ static int write_period(struct qv_output *output)
             nanosleep(&wait, NULL);
             continue;
         }
-        snd_pcm_sframes_t wrote = snd_pcm_writei(pcm, output->pcm_samples + sent, count - sent);
+        snd_pcm_sframes_t wrote = snd_pcm_writei(pcm,
+            output->pcm_samples + sent * output->pcm_frame_bytes, count - sent);
         if (wrote > 0)
             sent += (size_t)wrote;
         else if (wrote == 0 || wrote == -EAGAIN || wrote == -EINTR || (wrote == -EPIPE && !sent))
@@ -175,10 +200,20 @@ static int write_pcm(struct qv_output *output, const int16_t *samples, size_t co
                      unsigned rate)
 {
     int status = open_pcm(output, rate);
+    bool direct = direct_pcm(output);
     while (status == 0 && count) {
         size_t room = output->pcm_period - output->pcm_pending;
         size_t copy = count < room ? count : room;
-        memcpy(output->pcm_samples + output->pcm_pending, samples, copy * sizeof *samples);
+        uint8_t *dest = output->pcm_samples + output->pcm_pending * output->pcm_frame_bytes;
+        if (direct) {
+            int32_t *stereo = (int32_t *)dest;
+            for (size_t i = 0; i < copy; ++i) {
+                int32_t sample = (int32_t)samples[i] * 65536;
+                stereo[2 * i] = stereo[2 * i + 1] = sample;
+            }
+        } else {
+            memcpy(dest, samples, copy * sizeof *samples);
+        }
         output->pcm_pending += copy;
         samples += copy;
         count -= copy;
@@ -195,7 +230,7 @@ static int drain_pcm(struct qv_output *output)
     snd_pcm_t *pcm = output->pcm;
     if (snd_pcm_state(pcm) == SND_PCM_STATE_PREPARED) {
         /* A short utterance may not fill the device's start threshold. */
-        memset(output->pcm_samples, 0, output->pcm_period * sizeof *output->pcm_samples);
+        memset(output->pcm_samples, 0, output->pcm_period * output->pcm_frame_bytes);
         size_t periods = output->pcm_buffer / output->pcm_period;
         for (size_t i = 0; i < periods && snd_pcm_state(pcm) == SND_PCM_STATE_PREPARED; ++i) {
             int status = write_period(output);
@@ -224,30 +259,61 @@ static int drain_pcm(struct qv_output *output)
     return -ETIMEDOUT;
 }
 
-int qv_output_finish(struct qv_output *output, bool complete)
+int qv_output_finish(struct qv_output *output, enum qs_end_reason reason, bool keep_stream)
 {
+    if (reason != QS_CUT)
+        output->tail_count = 0;
     if (!output->pcm)
         return 0;
+    /* On the direct stream, the alert can fill the same period as the
+     * preceding speech block. No further blocks from the cut job are sent. */
+    if (keep_stream && direct_pcm(output))
+        return 0;
+    bool complete = reason == QS_COMPLETE;
     int status = 0;
     if (complete && output->pcm_pending) {
         size_t left = output->pcm_period - output->pcm_pending;
-        memset(output->pcm_samples + output->pcm_pending, 0, left * sizeof *output->pcm_samples);
+        memset(output->pcm_samples + output->pcm_pending * output->pcm_frame_bytes,
+               0, left * output->pcm_frame_bytes);
         status = write_period(output);
     }
     output->pcm_pending = 0;
-    if (status == 0)
-        status = complete ? drain_pcm(output) : snd_pcm_drop(output->pcm);
+    if (status == 0 && complete)
+        status = drain_pcm(output);
+    bool direct = direct_pcm(output);
+    if (status == 0 && (!complete || direct))
+        status = snd_pcm_drop(output->pcm);
+    if (status == 0 && direct)
+        return 0;
     close_pcm(output);
     return pcm_status(complete ? "drain" : "drop", status);
 }
 
 int qv_output_write(struct qv_output *output, const struct qv_block *block,
-                    unsigned rate, unsigned volume)
+                    unsigned rate, unsigned volume, bool fade)
 {
     int16_t samples[QV_BLOCK_SAMPLES];
     for (unsigned i = 0; i < block->count; ++i)
         samples[i] = (int16_t)((int32_t)block->samples[i] * (int)volume / 100);
-    if (output->file != -1)
-        return rate == output->file_rate ? write_wav(output, samples, block->count) : -1;
-    return write_pcm(output, samples, block->count, rate);
+    if (fade) {
+        qv_fade_out(output->tail, output->tail_count);
+        size_t count = block->count < output->tail_count ? block->count : output->tail_count;
+        for (size_t i = 0; i < count; ++i) {
+            int32_t sum = (int32_t)samples[i] + output->tail[i];
+            if (sum > INT16_MAX)
+                sum = INT16_MAX;
+            if (sum < INT16_MIN)
+                sum = INT16_MIN;
+            samples[i] = (int16_t)sum;
+        }
+    }
+    int status = output->file != -1 ?
+        (rate == output->file_rate ? write_wav(output, samples, block->count) : -EINVAL) :
+        write_pcm(output, samples, block->count, rate);
+    if (!status) {
+        output->tail_count = block->count < QV_FADE_SAMPLES ? block->count : QV_FADE_SAMPLES;
+        memcpy(output->tail, samples + block->count - output->tail_count,
+               output->tail_count * sizeof *samples);
+    }
+    return status;
 }

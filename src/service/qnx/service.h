@@ -25,6 +25,8 @@ struct qv_service {
 extern struct qv_service speech;
 
 int qv_service_start(void);
+/* Verify a replacement before taking the service lock to swap it in. */
+int qv_reload_alerts(const char *path);
 /* Call with speech.lock held. Ending active speech and playing a block both
  * release it during output and take it again before returning. The playback
  * worker owns output. */
