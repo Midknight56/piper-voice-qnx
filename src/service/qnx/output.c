@@ -1,0 +1,253 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* Copyright 2026 Adrian Ferguson */
+#include <errno.h>
+#include <fcntl.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+#include <unistd.h>
+#include "output.h"
+
+static void put32(uint8_t *dest, uint32_t value)
+{
+    for (unsigned byte = 0; byte < 4; ++byte)
+        dest[byte] = (uint8_t)(value >> (byte * 8));
+}
+
+static int write_at(int file, const void *data, size_t size, off_t offset)
+{
+    const uint8_t *next = data;
+    while (size) {
+        ssize_t count = pwrite(file, next, size, offset);
+        if (count < 0 && errno == EINTR)
+            continue;
+        if (count <= 0)
+            return -1;
+        next += count;
+        size -= (size_t)count;
+        offset += count;
+    }
+    return 0;
+}
+
+static int wav_header(const struct qv_output *output, uint32_t bytes)
+{
+    uint8_t header[44] = {
+        'R', 'I', 'F', 'F', 0, 0, 0, 0, 'W', 'A', 'V', 'E',
+        'f', 'm', 't', ' ', 16, 0, 0, 0, 1, 0, 1, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 16, 0,
+        'd', 'a', 't', 'a', 0, 0, 0, 0
+    };
+    put32(header + 4, 36 + bytes);
+    put32(header + 24, output->file_rate);
+    put32(header + 28, 2 * output->file_rate);
+    put32(header + 40, bytes);
+    return write_at(output->file, header, sizeof header, 0);
+}
+
+int qv_output_open(struct qv_output *output, const char *path, unsigned rate)
+{
+    output->file = open(path, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
+    if (output->file == -1)
+        return -1;
+    output->file_rate = rate;
+    return wav_header(output, 0);
+}
+
+static void close_pcm(struct qv_output *output)
+{
+    if (output->pcm) {
+        snd_pcm_close(output->pcm);
+        output->pcm = NULL;
+    }
+    free(output->pcm_samples);
+    output->pcm_samples = NULL;
+    output->pcm_pending = 0;
+}
+
+void qv_output_close(struct qv_output *output)
+{
+    close_pcm(output);
+    if (output->file != -1) {
+        close(output->file);
+        output->file = -1;
+    }
+}
+
+static int write_wav(struct qv_output *output, const int16_t *samples, size_t count)
+{
+    uint32_t bytes = (uint32_t)(count * sizeof *samples);
+    if (bytes > UINT32_MAX - 36 - output->file_bytes)
+        return -1;
+    uint32_t total = output->file_bytes + bytes;
+    if (write_at(output->file, samples, bytes, 44 + (off_t)output->file_bytes) ||
+        wav_header(output, total))
+        return -1;
+    output->file_bytes = total;
+    return 0;
+}
+
+static int pcm_status(const char *step, int status)
+{
+    if (status < 0)
+        fprintf(stderr, "Speech output %s: %s (%d)\n", step, snd_strerror(status), status);
+    return status;
+}
+
+static int open_pcm(struct qv_output *output, unsigned rate)
+{
+    if (output->pcm && output->pcm_rate == rate)
+        return 0;
+    close_pcm(output);
+    snd_pcm_t *pcm;
+    int status = snd_pcm_open(&pcm, output->device, SND_PCM_STREAM_PLAYBACK, SND_PCM_NONBLOCK);
+    if (status < 0)
+        return pcm_status("open", status);
+    unsigned latency = 2 * QV_BLOCK_SAMPLES * 1000000u / rate;
+    status = snd_pcm_nonblock(pcm, 1);
+    if (status == 0)
+        status = snd_pcm_set_params(pcm, SND_PCM_FORMAT_S16_LE,
+                                    SND_PCM_ACCESS_RW_INTERLEAVED, 1, rate, 1, latency);
+    snd_pcm_uframes_t buffer, period;
+    if (status == 0)
+        status = snd_pcm_get_params(pcm, &buffer, &period);
+    if (status == 0 && (!period || period > rate / 10 || period > buffer))
+        status = -EINVAL;
+    if (status == 0) {
+        output->pcm_samples = calloc(period, sizeof *output->pcm_samples);
+        if (!output->pcm_samples)
+            status = -ENOMEM;
+    }
+    output->pcm = pcm;
+    if (status < 0) {
+        close_pcm(output);
+        return pcm_status("format", status);
+    }
+    output->pcm_rate = rate;
+    output->pcm_buffer = buffer;
+    output->pcm_period = period;
+    return 0;
+}
+
+static int write_period(struct qv_output *output)
+{
+    snd_pcm_t *pcm = output->pcm;
+    const struct timespec wait = {.tv_nsec = 1000000};
+    size_t count = output->pcm_period;
+    size_t sent = 0;
+    snd_pcm_sframes_t available = 0;
+    for (unsigned attempt = 0; sent < count && attempt < 200; ++attempt) {
+        snd_pcm_state_t state = snd_pcm_state(pcm);
+        if (state == SND_PCM_STATE_XRUN || state == SND_PCM_STATE_SETUP) {
+            if (sent)
+                return pcm_status("write", -EPIPE);
+            int status = snd_pcm_prepare(pcm);
+            if (status < 0)
+                return pcm_status("prepare", status);
+        }
+        /* Some devices wait inside write even in nonblocking mode. Only
+         * submit when the ring has room for the entire remaining period. */
+        available = snd_pcm_avail_update(pcm);
+        if (available < (snd_pcm_sframes_t)(count - sent)) {
+            if (available < 0 && available != -EAGAIN && available != -EPIPE)
+                return pcm_status("available", (int)available);
+            nanosleep(&wait, NULL);
+            continue;
+        }
+        snd_pcm_sframes_t wrote = snd_pcm_writei(pcm, output->pcm_samples + sent, count - sent);
+        if (wrote > 0)
+            sent += (size_t)wrote;
+        else if (wrote == 0 || wrote == -EAGAIN || wrote == -EINTR || (wrote == -EPIPE && !sent))
+            nanosleep(&wait, NULL);
+        else
+            return pcm_status("write", (int)wrote);
+    }
+    output->pcm_pending = 0;
+    if (sent == count)
+        return 0;
+    fprintf(stderr, "Speech output write has %ld of %zu frames free in state %s\n",
+            (long)available, output->pcm_buffer, snd_pcm_state_name(snd_pcm_state(pcm)));
+    return pcm_status("write", -ETIMEDOUT);
+}
+
+static int write_pcm(struct qv_output *output, const int16_t *samples, size_t count,
+                     unsigned rate)
+{
+    int status = open_pcm(output, rate);
+    while (status == 0 && count) {
+        size_t room = output->pcm_period - output->pcm_pending;
+        size_t copy = count < room ? count : room;
+        memcpy(output->pcm_samples + output->pcm_pending, samples, copy * sizeof *samples);
+        output->pcm_pending += copy;
+        samples += copy;
+        count -= copy;
+        if (output->pcm_pending == output->pcm_period)
+            status = write_period(output);
+    }
+    if (status < 0)
+        close_pcm(output);
+    return status;
+}
+
+static int drain_pcm(struct qv_output *output)
+{
+    snd_pcm_t *pcm = output->pcm;
+    if (snd_pcm_state(pcm) == SND_PCM_STATE_PREPARED) {
+        /* A short utterance may not fill the device's start threshold. */
+        memset(output->pcm_samples, 0, output->pcm_period * sizeof *output->pcm_samples);
+        size_t periods = output->pcm_buffer / output->pcm_period;
+        for (size_t i = 0; i < periods && snd_pcm_state(pcm) == SND_PCM_STATE_PREPARED; ++i) {
+            int status = write_period(output);
+            if (status < 0)
+                return status;
+        }
+        if (snd_pcm_state(pcm) == SND_PCM_STATE_PREPARED)
+            return -EIO;
+    }
+
+    const struct timespec wait = {.tv_nsec = 1000000};
+    snd_pcm_sframes_t available = 0;
+    for (unsigned attempt = 0; attempt < 200; ++attempt) {
+        available = snd_pcm_avail_update(pcm);
+        /* A playback underrun means the device consumed its queued samples.
+         * Some devices report it as a state while availability reads zero. */
+        if (available == -EPIPE || snd_pcm_state(pcm) == SND_PCM_STATE_XRUN ||
+            available >= (snd_pcm_sframes_t)output->pcm_buffer)
+            return 0;
+        if (available < 0 && available != -EAGAIN)
+            return (int)available;
+        nanosleep(&wait, NULL);
+    }
+    fprintf(stderr, "Speech output has %ld of %zu frames free in state %s\n",
+            (long)available, output->pcm_buffer, snd_pcm_state_name(snd_pcm_state(pcm)));
+    return -ETIMEDOUT;
+}
+
+int qv_output_finish(struct qv_output *output, bool complete)
+{
+    if (!output->pcm)
+        return 0;
+    int status = 0;
+    if (complete && output->pcm_pending) {
+        size_t left = output->pcm_period - output->pcm_pending;
+        memset(output->pcm_samples + output->pcm_pending, 0, left * sizeof *output->pcm_samples);
+        status = write_period(output);
+    }
+    output->pcm_pending = 0;
+    if (status == 0)
+        status = complete ? drain_pcm(output) : snd_pcm_drop(output->pcm);
+    close_pcm(output);
+    return pcm_status(complete ? "drain" : "drop", status);
+}
+
+int qv_output_write(struct qv_output *output, const struct qv_block *block,
+                    unsigned rate, unsigned volume)
+{
+    int16_t samples[QV_BLOCK_SAMPLES];
+    for (unsigned i = 0; i < block->count; ++i)
+        samples[i] = (int16_t)((int32_t)block->samples[i] * (int)volume / 100);
+    if (output->file != -1)
+        return rate == output->file_rate ? write_wav(output, samples, block->count) : -1;
+    return write_pcm(output, samples, block->count, rate);
+}

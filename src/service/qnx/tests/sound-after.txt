@@ -1,0 +1,57 @@
+Captured 10 speech requests
+Captured 20 speech requests
+Captured 30 speech requests
+Captured 40 speech requests
+Captured 50 speech requests
+PASS playback and idle signals for captured sentences
+Readback matched 'The quick brown fox jumps over the lazy dog.'.
+Readback matched 'The weather is sunny today.'.
+Readback matched 'The kitchen door is closed.'.
+Readback matched 'a small bird landed on the fence.'.
+Readback matched 'We will meet by the river.'.
+Readback matched 'The quick brown fox jumps over the lazy dog.'.
+Readback matched 'The weather is sunny today.'.
+Readback matched 'The kitchen door is closed.'.
+Readback matched 'A small bird landed on the fence.'.
+Readback matched 'We will meet by the river.'.
+Readback matched 'The quick brown fox jumps over the lazy dog.'.
+Readback matched 'The weather is sunny today.'.
+Readback matched 'The kitchen door is closed.'.
+Readback matched 'A small bird landed on the fence.'.
+Readback matched 'We will meet by the river.'.
+Readback matched 'The quick brown fox jumps over the lazy dog.'.
+Readback matched 'The weather is sunny today.'.
+Readback matched 'The kitchen door is closed.'.
+Readback matched 'A small bird landed on the fence.'.
+Readback matched 'We will meet by the river.'.
+Readback matched 'The quick brown fox jumps over the lazy dog.'.
+Readback matched 'The weather is sunny today.'.
+Readback matched 'The kitchen door is closed.'.
+Readback matched 'a small bird landed on the fence.'.
+Readback matched 'We will meet by the river.'.
+Readback matched 'The quick brown fox jumps over the lazy dog.'.
+Readback matched 'The weather is sunny today.'.
+Readback matched 'The kitchen door is closed.'.
+Readback matched 'a small bird landed on the fence.'.
+Readback matched 'We will meet by the river.'.
+Readback matched 'The quick brown fox jumps over the lazy dog.'.
+Readback matched 'The weather is sunny today.'.
+Readback matched 'The kitchen door is closed.'.
+Readback matched 'a small bird landed on the fence.'.
+Readback matched 'We will meet by the river.'.
+Readback matched 'The quick brown fox jumps over the lazy dog.'.
+Readback matched 'The weather is sunny today.'.
+Readback matched 'The kitchen door is closed.'.
+Readback matched 'A small bird landed on the fence.'.
+Readback matched 'We will meet by the river.'.
+Readback matched 'The quick brown fox jumps over the lazy dog.'.
+Readback matched 'The weather is sunny today.'.
+Readback matched 'The kitchen door is closed.'.
+Readback matched 'a small bird landed on the fence.'.
+Readback matched 'We will meet by the river.'.
+Readback matched 'The quick brown fox jumps over the lazy dog.'.
+Readback matched 'The weather is sunny today.'.
+Readback matched 'The kitchen door is closed.'.
+Readback matched 'a small bird landed on the fence.'.
+Readback matched 'We will meet by the river.'.
+PASS T6 read back 50 captured sentences

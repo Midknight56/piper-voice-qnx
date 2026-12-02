@@ -1,0 +1,5 @@
+FAIL T6 playback [b'1 1 0\n', b'2 1 4\n']
+FAIL T6 playback request 1, waiting for end, queued=None, {'idle': 0, 'say': 0, 'alert': 0, 'active': 1, 'engine': 1}
+Speech output drain: Connection timed out (-260)
+Readback mismatch. Expected 'Please close the kitchen door.'. Heard 'Place close the kitchen door.'.
+The test audio marker did not finish.
