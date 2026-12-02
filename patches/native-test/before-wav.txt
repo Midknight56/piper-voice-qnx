@@ -1,0 +1,5 @@
+Joe model and settings checksums matched
+Piper input: Hello
+hello.wav
+RIFF size 2147479588 does not match file size 84004
+T2 exit: 1

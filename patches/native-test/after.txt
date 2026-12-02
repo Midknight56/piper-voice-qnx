@@ -1,0 +1,5 @@
+Joe model and settings checksums matched
+Piper input: Hello
+hello.wav
+T2 PASS: mono 32-bit WAV, 22050 Hz, 20992 frames, peak 0.447023
+T2 exit: 0

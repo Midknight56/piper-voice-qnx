@@ -6,6 +6,7 @@ cd "$(dirname "$0")/.."
 vm=${1:?usage: build-native.sh MACHINE [--unpatched]}
 mode=${2:-patched}
 case "$mode" in patched|--unpatched) ;; *) exit 2;; esac
+[[ $vm =~ ^[a-z0-9][a-z0-9-]{0,30}$ ]] || { echo 'Invalid machine name' >&2; exit 2; }
 commit=$(scripts/fetch-upstream.sh)
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
@@ -44,12 +45,18 @@ if [ -f "$1" ]; then
 else
     cmake -S libpiper -B build -DCMAKE_BUILD_TYPE=Release
 fi
-cmake --build build --target piper --parallel 2
+cmake --build build --target piper_exe --parallel 2
+data=build/espeak_ng-install/share
+test -s "$data/espeak-ng-data/phontab"
+test -s "$data/espeak-ng-data/en_dict"
+test -s "$data/espeak-ng-data/lang/gmw/en-US"
+tar czf espeak-ng-data.tgz -C "$data" espeak-ng-data
 GUEST
 qvm put "$vm" "$scratch/source.tgz" "$scratch/build-guest.sh" "${patches[@]}" "$remote/"
-mkdir -p evidence
 log=evidence/native.txt
 if [[ $mode == --unpatched ]]; then log=evidence/before.txt; fi
+log=${PIPER_NATIVE_LOG:-$log}
+mkdir -p "$(dirname -- "$log")"
 # Keep the guest log even when the compiler exits with a diagnostic.
 set +e
 (
@@ -57,7 +64,8 @@ set +e
     echo "Piper $commit"
     echo "Patches: ${#patches[@]}"
     echo "Guest work directory: $remote"
-    qvm sudo "$vm" 'apk add onnxruntime-dev cmake make'
+    qvm sudo "$vm" 'apk add onnxruntime=1.24.4-r0 onnxruntime-dev=1.24.4-r0 cmake make'
+    qvm ssh "$vm" "apk info -v | grep '^onnxruntime-'"
     if ! qvm ssh "$vm" 'command -v c++ || command -v g++'; then
         qvm sudo "$vm" 'apk add g++'
     fi
@@ -69,6 +77,16 @@ cat "$scratch/driver.txt" >"$log"
 if (( rc == 0 )) || qvm ssh "$vm" "test -f '$remote/build.txt'"; then
     qvm get "$vm" "$remote/build.txt" "$scratch/" || exit 1
     cat "$scratch/build.txt" >>"$log"
+fi
+if (( rc == 0 )); then
+    artifacts=build/native/$vm
+    mkdir -p "$artifacts"
+    qvm get "$vm" "$remote/espeak-ng-data.tgz" "$scratch/" || rc=$?
+    if (( rc == 0 )); then
+        mv -- "$scratch/espeak-ng-data.tgz" "$artifacts/"
+        echo "Language data archive: $artifacts/espeak-ng-data.tgz" | tee -a "$log"
+        echo "Guest work directory: $remote"
+    fi
 fi
 echo "Build exit: $rc" >>"$log"
 echo "Saved $log (exit $rc)"
