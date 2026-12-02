@@ -1,0 +1,10 @@
+make: Entering directory '/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-10-D/tests/host'
+make -C ../.. host-test
+make[1]: Entering directory '/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-10-D'
+mkdir -p build/host
+cc -Iinclude -Isrc/service/core -Isrc/ipc -std=c11 -Wall -Wextra -Werror tests/host/test_foundation.c src/service/core/admission.c src/service/core/fade.c src/service/core/lanes.c -o build/host/test_foundation
+./build/host/test_foundation
+PASS ring layout
+PASS T4 queue, lanes, cache and fade
+make[1]: Leaving directory '/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-10-D'
+make: Leaving directory '/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-10-D/tests/host'
