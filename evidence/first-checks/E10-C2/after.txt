@@ -1,0 +1,5 @@
+2026-12-02 15:42:57.155120 [W:onnxruntime:ort_probe, cpuid_info.cc:95 LogEarlyWarning] Unknown CPU vendor. cpuinfo_vendor value: 0
+ORT_API_VERSION=24
+runtime_version=1.24.4
+environment_and_session_options=ok
+test_exit=0

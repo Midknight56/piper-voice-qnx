@@ -1,0 +1,32 @@
+Name: onnxruntime
+Version: 1.24.4-r0
+Contents:
+  usr/bin/onnx_test_runner
+  usr/bin/onnxruntime_test
+  usr/lib/libonnxruntime.so.1
+  usr/lib/libonnxruntime.so.1.24.4
+  usr/lib/libonnxruntime_providers_shared.so
+
+Name: onnxruntime-dev
+Version: 1.24.4-r0
+Contents:
+  usr/include/onnxruntime/cpu_provider_factory.h
+  usr/include/onnxruntime/onnxruntime_c_api.h
+  usr/include/onnxruntime/onnxruntime_cxx_api.h
+  usr/include/onnxruntime/onnxruntime_cxx_inline.h
+  usr/include/onnxruntime/onnxruntime_env_config_keys.h
+  usr/include/onnxruntime/onnxruntime_ep_c_api.h
+  usr/include/onnxruntime/onnxruntime_ep_device_ep_metadata_keys.h
+  usr/include/onnxruntime/onnxruntime_float16.h
+  usr/include/onnxruntime/onnxruntime_lite_custom_op.h
+  usr/include/onnxruntime/onnxruntime_run_options_config_keys.h
+  usr/include/onnxruntime/onnxruntime_session_options_config_keys.h
+  usr/include/onnxruntime/provider_options.h
+  usr/include/onnxruntime/core/providers/custom_op_context.h
+  usr/include/onnxruntime/core/providers/resource.h
+  usr/lib/libonnxruntime.so
+  usr/lib/cmake/onnxruntime/onnxruntimeConfig.cmake
+  usr/lib/cmake/onnxruntime/onnxruntimeConfigVersion.cmake
+  usr/lib/cmake/onnxruntime/onnxruntimeTargets-release.cmake
+  usr/lib/cmake/onnxruntime/onnxruntimeTargets.cmake
+  usr/lib/pkgconfig/libonnxruntime.pc
