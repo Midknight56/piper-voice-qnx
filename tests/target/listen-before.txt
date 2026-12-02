@@ -1,0 +1,5 @@
+tests/target/listen-test.sh: line 19: ./listen.sh: No such file or directory
+FAIL silence.wav returned 127, expected speech rejection (1)
+Readback exit: 1
+bash: line 1: ./scripts/run-upstream-tests.sh: No such file or directory
+T3 exit: 127

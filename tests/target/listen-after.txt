@@ -1,0 +1,11 @@
+Readback rejected silence.
+PASS rejected silence.wav
+Readback matched 'Hello.'.
+PASS accepted hello.wav
+Readback mismatch. Expected 'Hello'. Heard 'The weather is sunny today.'.
+PASS rejected unrelated.wav
+Readback matched 'The weather is sunny today.'.
+PASS accepted unrelated.wav with its own text
+Readback error. [Errno 2] No such file or directory: '/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-10-C/build/listen/missing-whisper-cli'
+PASS reported missing recognizer as a setup error
+Readback exit: 0

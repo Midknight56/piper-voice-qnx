@@ -1,0 +1,43 @@
+T3 logs in build/upstream-tests/l2-sol-b-1/run.U7Ke25s3
+PASS PiperTest.CreateNullModelPath
+PASS PiperTest.CreateNullConfigPath
+PASS PiperTest.PiperSynthesis
+PASS PiperTest.PiperSynthesisText
+PASS PiperTest.DeterministicSynthesis
+PASS PiperTest.DefaultSynthesizeOptions
+PASS PiperTest.CustomSynthesizeOptions
+PASS PiperTest.MultiSentence
+PASS PiperTest.EmptyText
+PASS PiperTest.CreateWithOptionsBasic
+PASS PiperTest.CreateWithOptionsNullModel
+PASS PiperTest.CreateWithOptionsNullOptions
+PASS PiperTest.CreateWithOptionsSmallStruct
+PASS PiperTest.CreateWithOptionsDataDir
+PASS PiperTest.CreateWithOptionsG2pwDirField
+PASS PiperTest.CreateLegacyVsOptionsParity
+PASS ChinesePhonemizerUnit.NormalizeG2pw
+PASS ChinesePhonemizerUnit.SplitInitialFinalTone
+PASS ChinesePhonemizerUnit.PhonemizePinyinText
+PASS ChinesePhonemizerUnit.PhonemesToIds
+PASS PinyinTest.DirectPinyin
+PASS PinyinTest.MissingG2pwFallback
+PASS MainUtilsTest.ParseArgsBasic
+PASS MainUtilsTest.ParseArgsNoOutputFile
+PASS MainUtilsTest.ParseArgsWithSpeaker
+PASS MainUtilsTest.ParseArgsAllParams
+PASS MainUtilsTest.ParseArgsMissingModel
+PASS MainUtilsTest.ParseArgsMissingArgument
+PASS MainUtilsTest.ParseArgsDataDir
+PASS MainUtilsTest.ParseArgsG2pwDir
+PASS MainUtilsTest.ParseArgsG2pwAlias
+PASS ProcessTest.ProcessInputStreamText
+PASS ProcessTest.ProcessInputStreamFileOutput
+PASS ProcessTest.ProcessInputStreamDirectoryOutput
+PASS ProcessTest.ProcessInputStreamJson
+PASS WavHeadersTest.WriteWavStreamHeader
+PASS WavFileTest.TextToWavFile
+SKIP PinyinTest.HanziMonoFallback. Needs Mandarin dictionaries. Piper v1.8.0 uses an unpinned branch for them.
+SKIP PinyinTest.PolyphonicKnownLimitation. Needs Mandarin dictionaries. Piper v1.8.0 uses an unpinned branch for them.
+SKIP PinyinTest.DataDirG2pwSubdir. Needs Mandarin dictionaries. Piper v1.8.0 uses an unpinned branch for them.
+SKIP PinyinTest.DataDirRootDicts. Needs Mandarin dictionaries. Piper v1.8.0 uses an unpinned branch for them.
+T3: 37 passed, 0 failed, 4 skipped.
