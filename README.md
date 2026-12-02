@@ -65,10 +65,9 @@ printf '%s  %s\n' c6138d6d58ecc8322097e0f987c32f1be8bb0a18532a3f88f734d1bbf9c41e
     build/listen/ggml-small.en.bin | sha256sum -c
 ```
 
-Export `QV_SOUND_DIR` with the path to the shared sound files as described in [BUILD.md](BUILD.md). Choose an unused machine name in `VM`, such as `speech-check`. Run the full test from a quiet host. It builds the service, runs the tests, writes sound to files and prints the results folder under `build/gate/`.
+Build the Virtio sound driver from its own repository (the companion Virtio Sound Driver entry). Export `QV_SOUND_DIR` with the folder that holds `x86_64/sndrv-ctrl-virtio_snd.so` and `io_snd_virtio.conf`, as described in [BUILD.md](BUILD.md). Choose an unused machine name in `VM`, such as `speech-check`. Run the full test from a quiet host. It builds the service, runs the tests, writes sound to files and prints the results folder under `build/gate/`.
 
 ```bash
-chmod +x tools/qvm
 test -s "$QV_SOUND_DIR/x86_64/sndrv-ctrl-virtio_snd.so"
 test -s "$QV_SOUND_DIR/io_snd_virtio.conf"
 : "${VM:=speech-check}"
@@ -93,7 +92,7 @@ test "$gate_status" -eq 0
 
 ## Honest limits
 
-- On a busy host with 7 or more test machines, a block of sound can go missing during a playback underrun. That means the sound queue runs empty. The trace points to the Virtio sound path below the service. The T6a sound check matched 48 of 50 clips with 11 guests and 49 of 50 with 9 guests. Three earlier runs with 5 to 6 guests matched all 50 clips each. The fresh clone retries matched 49 of 50 with 5 guests and 48 of 50 with 6 guests. [Busy host runs](evidence/playback-busy.txt), [playback trace](tests/target/t6-pcm-status.txt) and [fresh clone record](evidence/readme-checks.txt).
+- On a shared host that runs other test machines, a block of sound can go missing during a playback underrun. That means the sound queue runs empty. The trace points to the Virtio sound path below the service. The T6a sound check matched 48 of 50 clips with 11 guests, 49 of 50 with 9, 49 of 50 with 5 and 48 of 50 with 6. Three other runs with 5 to 6 guests matched all 50 clips each. Run the full test on a quiet host. [Busy host runs](evidence/playback-busy.txt), [playback trace](tests/target/t6-pcm-status.txt) and [fresh clone record](evidence/readme-checks.txt).
 - The word check uses the English model `small.en`. It found 2 wrong words in 300, or 0.67 %. [T6b word check](tests/target/t6-after.txt).
 - The speech file check requires every word to match. In the fresh clone, both models read “quick” as “quit” on one take. A new take passed. [Fresh clone record](evidence/readme-checks.txt).
 - The ARM build was checked by compiling it. The guest tests run on x86_64. [Build record](evidence/build-after.txt).
