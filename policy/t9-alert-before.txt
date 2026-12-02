@@ -1,0 +1,8 @@
+PASS C client with service absent
+PASS command with service absent
+PASS C client receipt, settings, events and wait
+PASS command receipt
+PASS C client with full queue
+PASS command with full queue
+PASS file mode startup and speech output
+FAIL T9: ordinary identity refused at open (errno 2)

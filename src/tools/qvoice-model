@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Adrian Ferguson
+set -euo pipefail
+
+usage() {
+    echo 'Usage: qvoice-model list | info VOICE | download [--force] VOICE MODELS_DIR' >&2
+    exit 2
+}
+
+action=${1:-}
+if [[ $action == list && $# == 1 ]]; then
+    printf '%s\n' en_US-joe-medium en_US-kristin-medium en_US-amy-medium
+    exit 0
+fi
+[[ $action == info || $action == download ]] || usage
+shift
+force=0
+if [[ $action == download && ${1:-} == --force ]]; then
+    force=1
+    shift
+fi
+if [[ $action == info && $# != 1 || $action == download && $# != 2 ]]; then
+    usage
+fi
+voice=$1
+revision=670c4b326e8dfbdbbe6c14a9c5f56d4bb93dcd05
+base=https://huggingface.co/rhasspy/piper-voices
+case "$voice" in
+    en_US-joe-medium)
+        name=joe
+        licence=CC0
+        source_url=https://github.com/OHF-Voice/voice-datasets
+        model_hash=abf4b998e34045cbd00eaf050de2de620f81ded6eb8b85a24b022a1c2b3f08d2
+        config_hash=9b91a652090ffa8a49e36569afa9acc8ead2b3a22a950e8e6ca11914f3e85d56
+        ;;
+    en_US-kristin-medium)
+        name=kristin
+        licence='public domain'
+        source_url=https://brycebeattie.com/files/tts/
+        model_hash=5849957f929cbf720c258f8458692d6103fff2f0e3d3b19c8259474bb06a18d4
+        config_hash=5681426d4aead22195de70531eeeeddb46493cfaffc5764b2ea3db73428b651c
+        ;;
+    en_US-amy-medium)
+        name=amy
+        licence=unclear
+        source_url=https://github.com/MycroftAI/mimic3-voices
+        model_hash=
+        config_hash=
+        ;;
+    *) echo "Unknown voice: $voice" >&2; exit 2 ;;
+esac
+path="en/en_US/$name/medium"
+url="$base/resolve/$revision/$path"
+printf 'Voice: %s\nLicence: %s\nSource: %s\nModel card: %s\nModel: %s\n' \
+    "$voice" "$licence" "$source_url" "$base/blob/$revision/$path/MODEL_CARD" "$url/$voice.onnx"
+[[ $action == download ]] || exit 0
+if [[ $licence == unclear && $force == 0 ]]; then
+    echo 'Read the model card and use --force to download this voice.' >&2
+    exit 3
+fi
+
+dest=$2
+mkdir -p -- "$dest"
+model="$dest/$voice.onnx"
+config="$model.json"
+if [[ -e $model || -L $model || -e $config || -L $config ]]; then
+    echo "Voice files already exist in $dest" >&2
+    exit 2
+fi
+stage=$(mktemp -d -- "$dest/.qvoice-model.XXXXXXXX")
+cleanup() {
+    if [[ $stage/$voice.onnx.json -ef $config && ! $stage/$voice.onnx -ef $model ]]; then
+        rm -f -- "$config"
+    fi
+    rm -f -- "$stage/$voice.onnx" "$stage/$voice.onnx.json"
+    rmdir -- "$stage"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+for file in "$voice.onnx" "$voice.onnx.json"; do
+    curl -fsSL --retry 2 -o "$stage/$file" "$url/$file"
+    [[ -s $stage/$file ]]
+done
+if [[ -n $model_hash ]]; then
+    (cd "$stage"; printf '%s  %s\n' "$model_hash" "$voice.onnx" \
+        "$config_hash" "$voice.onnx.json" | sha256sum --check --status)
+fi
+# Link the settings first, so the model becomes visible only with its settings.
+ln -T -- "$stage/$voice.onnx.json" "$config"
+ln -T -- "$stage/$voice.onnx" "$model"
+printf 'Saved %s and %s\n' "$model" "$config"

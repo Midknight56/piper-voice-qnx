@@ -1,0 +1,9 @@
+make: 'build/qnx-x86_64/qvoice' is up to date.
+PASS C client with service absent
+PASS command with service absent
+PASS C client receipt, settings, events and wait
+PASS command receipt
+PASS C client with full queue
+PASS command with full queue
+PASS file mode startup and speech output
+PASS client checks. Alert access was skipped.
