@@ -14,9 +14,11 @@ make -C tests/host test
 
 The service binaries go in `build/qnx-x86_64/` and `build/qnx-aarch64/`. The plain C test goes in `build/host/`. These files stay local.
 
-## Test on the shared runner
+## Run the full test
 
-With the supplied `qvm` command, run `./scripts/gate.sh helper-lane2-2`. T0 boots a fresh named machine, installs the service, writes hello, checks standard output and the system log, then shuts the machine down. T1 through T9 are planned checks. The gate returns 1 while any row is red. To run T0 alone use `./tests/target/t0-skeleton.sh helper-lane2-2`.
+Follow [Run it](README.md#run-it) for the full test, the voice files and the word checker. The guest needs network access for packages and source files.
+
+Set `QV_SOUND_DIR` to the folder on the host that holds the built driver files. Build `x86_64/sndrv-ctrl-virtio_snd.so` and `io_snd_virtio.conf` from the Virtio Sound Driver repository. The test copies them into the guest and writes its playback capture to a file.
 
 ## Boot the judge image directly
 

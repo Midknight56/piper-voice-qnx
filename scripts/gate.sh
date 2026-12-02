@@ -21,10 +21,11 @@ else
     exit 2
 fi
 [[ $vm =~ ^[a-z0-9][a-z0-9-]{0,30}$ ]] || exit 2
-if [[ -z $requested ]]; then
-    gaming=$(powershell.exe -NoProfile -File 'D:\Projects\qnx-hackathon\tools\is-gaming.ps1' | tr -d '\r')
+# GATE_PC_CHECK may name a host script that prints "free" when the PC can take a full run.
+if [[ -z $requested && -n ${GATE_PC_CHECK:-} ]]; then
+    gaming=$(powershell.exe -NoProfile -File "$GATE_PC_CHECK" | tr -d '\r')
     if [[ $gaming != free ]]; then
-        echo 'Start the full gate when the owner is free.' >&2
+        echo 'Start the full gate when the PC is free.' >&2
         exit 2
     fi
 fi
