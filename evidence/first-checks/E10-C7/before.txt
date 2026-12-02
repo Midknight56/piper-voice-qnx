@@ -1,0 +1,13 @@
+F
+======================================================================
+FAIL: test_inventory_and_selection (__main__.VoiceEvidence.test_inventory_and_selection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-fc-e10-c7/evidence/first-checks/E10-C7/test_evidence.py", line 11, in test_inventory_and_selection
+    self.assertTrue(REPORT.is_file(), "Voice evidence report is missing")
+AssertionError: False is not true : Voice evidence report is missing
+
+----------------------------------------------------------------------
+Ran 1 test in 0.003s
+
+FAILED (failures=1)
