@@ -6,8 +6,19 @@ CORE := $(wildcard src/service/core/*.c)
 HEADERS := $(wildcard include/*.h src/service/core/*.h src/ipc/*.h src/service/qnx/*.h)
 HOST_SRC := $(wildcard tests/host/*.c) $(CORE)
 SERVICE_SRC := src/service/qnx/qvoice.c src/service/qnx/service.c src/service/qnx/output.c src/service/qnx/alert.c $(CORE)
-.PHONY: all host-test
-all: build/host/test_foundation build/qnx-x86_64/qvoice build/qnx-aarch64/qvoice
+TOOL_SRC := src/tools/build.sh src/tools/qspeech.c src/tools/speechctl.c include/qspeech.h Makefile
+TOOL_ARCHES := x86_64 aarch64
+TOOLS := $(foreach arch,$(TOOL_ARCHES),build/qnx-$(arch)/libqspeech.a build/qnx-$(arch)/speechctl)
+.PHONY: all host-test tools
+all: build/host/test_foundation build/qnx-x86_64/qvoice build/qnx-aarch64/qvoice tools
+
+tools: $(TOOLS)
+
+build/qnx-x86_64/libqspeech.a build/qnx-x86_64/speechctl &: $(TOOL_SRC)
+	bash src/tools/build.sh $(@D) x86_64
+
+build/qnx-aarch64/libqspeech.a build/qnx-aarch64/speechctl &: $(TOOL_SRC)
+	bash src/tools/build.sh $(@D) aarch64
 
 build/host/test_foundation: $(HOST_SRC) $(HEADERS) Makefile
 	mkdir -p $(@D)

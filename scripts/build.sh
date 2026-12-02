@@ -5,3 +5,8 @@ set -eu
 cd "$(dirname "$0")/.."
 : "${QNX_TARGET:?source ~/qnx800/qnxsdp-env.sh first}"
 make all
+for arch in x86_64 aarch64; do
+    for artifact in qvoice speechctl libqspeech.a; do
+        test -s "build/qnx-$arch/$artifact"
+    done
+done
