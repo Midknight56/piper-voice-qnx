@@ -1,0 +1,26 @@
+Selected lines from the build with one patch.
+Piper 639388b6317fc4731e91d53da42aea68fd4166ff
+Patches: 1
+[-150%] Built target espeak_ng_external-download
+[-27%] Built target espeak_ng_external-download
+[-27%] Built target espeak_ng_external
+/data/home/qnxuser/piper-build.FGPr3vks/libpiper/include/uni_algo.h:64287:19: error: expected member name or ';' after declaration specifiers
+/usr/include/sys/types.h:271:43: note: expanded from macro 'major'
+/data/home/qnxuser/piper-build.FGPr3vks/libpiper/include/uni_algo.h:64287:19: error: expected ')'
+/usr/include/sys/types.h:271:42: note: expanded from macro 'major'
+/usr/include/sys/types.h:271:58: note: expanded from macro 'major'
+/usr/include/sys/types.h:271:48: note: expanded from macro 'major'
+/data/home/qnxuser/piper-build.FGPr3vks/libpiper/include/uni_algo.h:64287:19: error: a type specifier is required for all declarations
+/usr/include/sys/types.h:271:56: note: expanded from macro 'major'
+/usr/include/sys/types.h:271:65: note: expanded from macro 'major'
+/usr/include/sys/types.h:271:47: note: expanded from macro 'major'
+/data/home/qnxuser/piper-build.FGPr3vks/libpiper/include/uni_algo.h:64320:/usr/include/sys/types.h19:271:: error: 43expected member name or ';' after declaration specifiers:
+  note: expanded from macro 'major'
+: note: expanded from macro 'major'
+/usr/include/sys/types.h(:dev271ic:43: enote: expanded from macro 'major'
+note: expanded from macro 'major'
+/usr/include/sys/types.h: 271:note: 48:expanded from macro 'major' note: expanded from macro 'major'
+/data/home/qnxuser/piper-build.FGPr3vks/libpiper/include/uni_algo.h:64320:19: error: expected member name or ';' after declaration specifiers
+/data/home/qnxuser/piper-build.FGPr3vks/libpiper/include/uni_algo.h:64320:19: error: expected ')'
+/data/home/qnxuser/piper-build.FGPr3vks/libpiper/include/uni_algo.h:64320:19: error: a type specifier is required for all declarations
+Build exit: 2

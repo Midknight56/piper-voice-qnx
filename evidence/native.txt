@@ -1,0 +1,1846 @@
+Piper 639388b6317fc4731e91d53da42aea68fd4166ff
+Patches: 2
+Guest work directory: /data/home/qnxuser/piper-build.JcQU8tFg
+(  1/131) Upgrading python3 (3.14.0-r4 -> 3.14.0-r5)
+(  2/131) Upgrading lz4-libs (1.10.0-r0 -> 1.10.0-r1)
+(  3/131) Upgrading python3-doc (3.14.0-r4 -> 3.14.0-r5)
+(  4/131) Replacing zlib-ng-dev (2.2.5-r0 -> 2.2.5-r0)
+(  5/131) Installing abseil-cpp-base (20250814.1-r0)
+(  6/131) Installing abseil-cpp-city (20250814.1-r0)
+(  7/131) Installing abseil-cpp-civil-time (20250814.1-r0)
+(  8/131) Installing abseil-cpp-cord-internal (20250814.1-r0)
+(  9/131) Installing abseil-cpp-cord (20250814.1-r0)
+( 10/131) Installing abseil-cpp-cordz-functions (20250814.1-r0)
+( 11/131) Installing abseil-cpp-cordz-handle (20250814.1-r0)
+( 12/131) Installing abseil-cpp-cordz-info (20250814.1-r0)
+( 13/131) Installing abseil-cpp-cordz-sample-token (20250814.1-r0)
+( 14/131) Installing abseil-cpp-crc-cord-state (20250814.1-r0)
+( 15/131) Installing abseil-cpp-crc-cpu-detect (20250814.1-r0)
+( 16/131) Installing abseil-cpp-crc-internal (20250814.1-r0)
+( 17/131) Installing abseil-cpp-crc32c (20250814.1-r0)
+( 18/131) Installing abseil-cpp-debugging-internal (20250814.1-r0)
+( 19/131) Installing abseil-cpp-decode-rust-punycode (20250814.1-r0)
+( 20/131) Installing abseil-cpp-demangle-internal (20250814.1-r0)
+( 21/131) Installing abseil-cpp-demangle-rust (20250814.1-r0)
+( 22/131) Installing abseil-cpp-die-if-null (20250814.1-r0)
+( 23/131) Installing abseil-cpp-examine-stack (20250814.1-r0)
+( 24/131) Installing abseil-cpp-exponential-biased (20250814.1-r0)
+( 25/131) Installing abseil-cpp-failure-signal-handler (20250814.1-r0)
+( 26/131) Installing abseil-cpp-flags-commandlineflag-internal (20250814.1-r0)
+( 27/131) Installing abseil-cpp-flags-commandlineflag (20250814.1-r0)
+( 28/131) Installing abseil-cpp-flags-config (20250814.1-r0)
+( 29/131) Installing abseil-cpp-flags-internal (20250814.1-r0)
+( 30/131) Installing abseil-cpp-flags-marshalling (20250814.1-r0)
+( 31/131) Installing abseil-cpp-flags-parse (20250814.1-r0)
+( 32/131) Installing abseil-cpp-flags-private-handle-accessor (20250814.1-r0)
+( 33/131) Installing abseil-cpp-flags-program-name (20250814.1-r0)
+( 34/131) Installing abseil-cpp-flags-reflection (20250814.1-r0)
+( 35/131) Installing abseil-cpp-flags-usage-internal (20250814.1-r0)
+( 36/131) Installing abseil-cpp-flags-usage (20250814.1-r0)
+( 37/131) Installing abseil-cpp-graphcycles-internal (20250814.1-r0)
+( 38/131) Installing abseil-cpp-hash (20250814.1-r0)
+( 39/131) Installing abseil-cpp-hashtable-profiler (20250814.1-r0)
+( 40/131) Installing abseil-cpp-hashtablez-sampler (20250814.1-r0)
+( 41/131) Installing abseil-cpp-int128 (20250814.1-r0)
+( 42/131) Installing abseil-cpp-kernel-timeout-internal (20250814.1-r0)
+( 43/131) Installing abseil-cpp-leak-check (20250814.1-r0)
+( 44/131) Installing abseil-cpp-log-entry (20250814.1-r0)
+( 45/131) Installing abseil-cpp-log-flags (20250814.1-r0)
+( 46/131) Installing abseil-cpp-log-globals (20250814.1-r0)
+( 47/131) Installing abseil-cpp-log-initialize (20250814.1-r0)
+( 48/131) Installing abseil-cpp-log-internal-check-op (20250814.1-r0)
+( 49/131) Installing abseil-cpp-log-internal-conditions (20250814.1-r0)
+( 50/131) Installing abseil-cpp-log-internal-fnmatch (20250814.1-r0)
+( 51/131) Installing abseil-cpp-log-internal-format (20250814.1-r0)
+( 52/131) Installing abseil-cpp-log-internal-globals (20250814.1-r0)
+( 53/131) Installing abseil-cpp-log-internal-log-sink-set (20250814.1-r0)
+( 54/131) Installing abseil-cpp-log-internal-message (20250814.1-r0)
+( 55/131) Installing abseil-cpp-log-internal-nullguard (20250814.1-r0)
+( 56/131) Installing abseil-cpp-log-internal-proto (20250814.1-r0)
+( 57/131) Installing abseil-cpp-log-internal-structured-proto (20250814.1-r0)
+( 58/131) Installing abseil-cpp-log-severity (20250814.1-r0)
+( 59/131) Installing abseil-cpp-log-sink (20250814.1-r0)
+( 60/131) Installing abseil-cpp-malloc-internal (20250814.1-r0)
+( 61/131) Installing abseil-cpp-periodic-sampler (20250814.1-r0)
+( 62/131) Installing abseil-cpp-poison (20250814.1-r0)
+( 63/131) Installing abseil-cpp-profile-builder (20250814.1-r0)
+( 64/131) Installing abseil-cpp-random-distributions (20250814.1-r0)
+( 65/131) Installing abseil-cpp-random-internal-distribution-test-util (20250814.1-r0)
+( 66/131) Installing abseil-cpp-random-internal-entropy-pool (20250814.1-r0)
+( 67/131) Installing abseil-cpp-random-internal-platform (20250814.1-r0)
+( 68/131) Installing abseil-cpp-random-internal-randen-hwaes-impl (20250814.1-r0)
+( 69/131) Installing abseil-cpp-random-internal-randen-hwaes (20250814.1-r0)
+( 70/131) Installing abseil-cpp-random-internal-randen-slow (20250814.1-r0)
+( 71/131) Installing abseil-cpp-random-internal-randen (20250814.1-r0)
+( 72/131) Installing abseil-cpp-random-internal-seed-material (20250814.1-r0)
+( 73/131) Installing abseil-cpp-random-seed-gen-exception (20250814.1-r0)
+( 74/131) Installing abseil-cpp-random-seed-sequences (20250814.1-r0)
+( 75/131) Installing abseil-cpp-raw-hash-set (20250814.1-r0)
+( 76/131) Installing abseil-cpp-raw-logging-internal (20250814.1-r0)
+( 77/131) Installing gmock (1.17.0-r2)
+( 78/131) Installing gtest (1.17.0-r2)
+( 79/131) Installing abseil-cpp-scoped-mock-log (20250814.1-r0)
+( 80/131) Installing abseil-cpp-scoped-set-env (20250814.1-r0)
+( 81/131) Installing abseil-cpp-spinlock-wait (20250814.1-r0)
+( 82/131) Installing abseil-cpp-stacktrace (20250814.1-r0)
+( 83/131) Installing abseil-cpp-status (20250814.1-r0)
+( 84/131) Installing abseil-cpp-statusor (20250814.1-r0)
+( 85/131) Installing abseil-cpp-str-format-internal (20250814.1-r0)
+( 86/131) Installing abseil-cpp-strerror (20250814.1-r0)
+( 87/131) Installing abseil-cpp-string-view (20250814.1-r0)
+( 88/131) Installing abseil-cpp-strings-internal (20250814.1-r0)
+( 89/131) Installing abseil-cpp-strings (20250814.1-r0)
+( 90/131) Installing abseil-cpp-symbolize (20250814.1-r0)
+( 91/131) Installing abseil-cpp-synchronization (20250814.1-r0)
+( 92/131) Installing abseil-cpp-throw-delegate (20250814.1-r0)
+( 93/131) Installing abseil-cpp-time-zone (20250814.1-r0)
+( 94/131) Installing abseil-cpp-time (20250814.1-r0)
+( 95/131) Installing abseil-cpp-tracing-internal (20250814.1-r0)
+( 96/131) Installing abseil-cpp-utf8-for-code-point (20250814.1-r0)
+( 97/131) Installing abseil-cpp-vlog-config-internal (20250814.1-r0)
+( 98/131) Installing abseil-cpp (20250814.1-r0)
+( 99/131) Installing abseil-cpp-dev (20250814.1-r0)
+(100/131) Installing flatc (25.12.19-r0)
+(101/131) Installing flatbuffers (25.12.19-r0)
+(102/131) Installing flatbuffers-dev (25.12.19-r0)
+(103/131) Installing libutf8-range (31.1-r1)
+(104/131) Installing libprotobuf (31.1-r1)
+(105/131) Installing libprotoc (31.1-r1)
+(106/131) Installing protoc (31.1-r1)
+(107/131) Installing libprotobuf-lite (31.1-r1)
+(108/131) Installing protobuf-dev (31.1-r1)
+(109/131) Installing onnx-dev (1.20.1-r0)
+(110/131) Installing icu-dev (76.1-r7)
+(111/131) Installing re2 (2025.11.05-r0)
+(112/131) Installing python3-pybind11 (3.0.1-r0)
+(113/131) Installing python3-re2 (2025.11.05-r0)
+(114/131) Installing re2-dev (2025.11.05-r0)
+(115/131) Installing eigen-dev (5.0.1-r0)
+(116/131) Installing sqlite-dev (3.51.0-r1)
+(117/131) Installing readline-dev (8.3.001-r0)
+(118/131) Installing lz4-dev (1.10.0-r1)
+(119/131) Installing ncurses-dev (6.6-r1)
+(120/131) Installing qnx-fd-notify-dev (8.0.5-r0)
+(121/131) Installing python3-dev (3.14.0-r5)
+(122/131) Installing python3-numpy (2.4.1-r0)
+(123/131) Installing python3-numpy-tests (2.4.1-r0)
+(124/131) Installing python3-numpy-dev (2.4.1-r0)
+(125/131) Installing python3-pybind11-dev (3.0.1-r0)
+(126/131) Installing protobuf (31.1-r1)
+(127/131) Installing onnx (1.20.1-r0)
+(128/131) Installing eigen (5.0.1-r0)
+(129/131) Installing onnxruntime (1.24.4-r0)
+(130/131) Installing onnxruntime-dev (1.24.4-r0)
+(131/131) Installing protobuf-vim (31.1-r1)
+Executing busybox-1.36.1_p0-r1.trigger
+Executing man-db-2.13.1-r0.trigger
+OK: 3792.9 MiB in 759 packages
+/system/bin/c++
++ cd /data/home/qnxuser/piper-build.JcQU8tFg
++ tar xzf source.tgz
++ [ -f ./espeak-01-byte-order.patch ]
++ continue
++ [ -f ./piper-02-version-macros.patch ]
++ git apply ./piper-02-version-macros.patch
++ set -- ./espeak-01-byte-order.patch
++ [ -f ./espeak-01-byte-order.patch ]
++ echo set_property(DIRECTORY PROPERTY EP_STEP_TARGETS download)
++ > steps.cmake 
++ cmake -S libpiper -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PROJECT_INCLUDE=/data/home/qnxuser/piper-build.JcQU8tFg/steps.cmake
+Error: Could not run showmem:
+No such file or directory
+-- The C compiler identification is Clang 22.1.8
+-- The CXX compiler identification is Clang 22.1.8
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /system/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /system/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Parsed Piper Version: 1.8.0
+CMake Warning at CMakeLists.txt:245 (message):
+  clang-format not found.  The 'format' target will not be available.
+
+
+-- Configuring done (3.7s)
+-- Generating done (0.0s)
+-- Build files have been written to: /data/home/qnxuser/piper-build.JcQU8tFg/build
++ cmake --build build --target espeak_ng_external-download
+[-150%] Creating directories for 'espeak_ng_external'
+[-150%] Performing download step (git clone) for 'espeak_ng_external'
+Cloning into 'espeak_ng_external'...
+HEAD is now at 212928b3 Added some words in the ru_listx file. (#2150)
+[-150%] Built target espeak_ng_external-download
++ git -C build/espeak_ng/src/espeak_ng_external apply /data/home/qnxuser/piper-build.JcQU8tFg/./espeak-01-byte-order.patch
++ cmake --build build --target piper --parallel 2
+[-27%] Built target espeak_ng_external-download
+[-27%] Performing disconnected update step for 'espeak_ng_external'
+-- Already at requested ref: 212928b394a96e8fd2096616bfd54e17845c48f6
+[-27%] No patch_disconnected step for 'espeak_ng_external'
+[-27%] Performing configure step for 'espeak_ng_external'
+Error: Could not run showmem:
+No such file or directory
+CMake Warning (deprecated) at CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+to suppress it.
+
+-- The C compiler identification is Clang 22.1.8
+-- The CXX compiler identification is Clang 22.1.8
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /system/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /system/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+Error: Could not run showmem:
+No such file or directory
+-- Looking for mkstemp
+-- Looking for mkstemp - found
+-- Configuration:
+--   shared: OFF
+--   mbrola: OFF (MBROLA_BIN-NOTFOUND)
+--   libsonic: OFF (sonic /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/_deps/sonic-git-src)
+--   libpcaudio: OFF (PCAUDIO_LIB-NOTFOUND PCAUDIO_INC-NOTFOUND)
+--   klatt: OFF
+--   speech-player: OFF
+--   async: OFF
+-- Configuring done (19.7s)
+-- Generating done (0.3s)
+-- Build files have been written to: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build
+[-27%] Performing build step for 'espeak_ng_external'
+[ -3%] Building C object CMakeFiles/sonic.dir/_deps/sonic-git-src/sonic.c.o
+[ -3%] Building C object src/ucd-tools/CMakeFiles/ucd.dir/src/case.c.o
+[ -3%] Building C object src/ucd-tools/CMakeFiles/ucd.dir/src/categories.c.o
+[ -3%] Building C object src/ucd-tools/CMakeFiles/ucd.dir/src/ctype.c.o
+[ -3%] Building C object src/ucd-tools/CMakeFiles/ucd.dir/src/proplist.c.o
+[ -3%] Building C object src/ucd-tools/CMakeFiles/ucd.dir/src/scripts.c.o
+[ -3%] Built target sonic
+[ -3%] Building C object src/ucd-tools/CMakeFiles/ucd.dir/src/tostring.c.o
+[ -3%] Building CXX object src/speechPlayer/CMakeFiles/speechPlayer.dir/src/frame.cpp.o
+[ -3%] Building CXX object src/speechPlayer/CMakeFiles/speechPlayer.dir/src/speechPlayer.cpp.o
+[ -3%] Linking C static library libucd.a
+[ -3%] Built target ucd
+[ -3%] Building C object src/libespeak-ng/CMakeFiles/espeak-ng.dir/mnemonics.c.o
+[ -3%] Building C object src/libespeak-ng/CMakeFiles/espeak-ng.dir/common.c.o
+[ -3%] Building C object src/libespeak-ng/CMakeFiles/espeak-ng.dir/error.c.o
+[ -3%] Building C object src/libespeak-ng/CMakeFiles/espeak-ng.dir/ieee80.c.o
+[ -3%] Building C object src/libespeak-ng/CMakeFiles/espeak-ng.dir/compiledata.c.o
+[ -3%] Building C object src/libespeak-ng/CMakeFiles/espeak-ng.dir/compiledict.c.o
+[ -3%] Building C object src/libespeak-ng/CMakeFiles/espeak-ng.dir/dictionary.c.o
+[ -3%] Building C object src/libespeak-ng/CMakeFiles/espeak-ng.dir/encoding.c.o
+[ -3%] Building CXX object src/speechPlayer/CMakeFiles/speechPlayer.dir/src/speechWaveGenerator.cpp.o
+[ -3%] Building C object src/libespeak-ng/CMakeFiles/espeak-ng.dir/intonation.c.o
+[ -3%] Building C object src/libespeak-ng/CMakeFiles/espeak-ng.dir/langopts.c.o
+[ -3%] Building C object src/libespeak-ng/CMakeFiles/espeak-ng.dir/numbers.c.o
+[ -3%] Building C object src/libespeak-ng/CMakeFiles/espeak-ng.dir/phoneme.c.o
+[ -3%] Building C object src/libespeak-ng/CMakeFiles/espeak-ng.dir/phonemelist.c.o
+[ -3%] Building C object src/libespeak-ng/CMakeFiles/espeak-ng.dir/readclause.c.o
+[ -3%] Building C object src/libespeak-ng/CMakeFiles/espeak-ng.dir/setlengths.c.o
+[ -3%] Linking CXX static library libspeechPlayer.a
+[ -3%] Building C object src/libespeak-ng/CMakeFiles/espeak-ng.dir/soundicon.c.o
+[ -3%] Building C object src/libespeak-ng/CMakeFiles/espeak-ng.dir/spect.c.o
+[ -3%] Built target speechPlayer
+[ -3%] Building C object src/libespeak-ng/CMakeFiles/espeak-ng.dir/ssml.c.o
+[ -3%] Building C object src/libespeak-ng/CMakeFiles/espeak-ng.dir/synthdata.c.o
+[ -3%] Building C object src/libespeak-ng/CMakeFiles/espeak-ng.dir/synthesize.c.o
+[ -3%] Building C object src/libespeak-ng/CMakeFiles/espeak-ng.dir/tr_languages.c.o
+[ -3%] Building C object src/libespeak-ng/CMakeFiles/espeak-ng.dir/translate.c.o
+[ -3%] Building C object src/libespeak-ng/CMakeFiles/espeak-ng.dir/translateword.c.o
+[ -3%] Building C object src/libespeak-ng/CMakeFiles/espeak-ng.dir/voices.c.o
+[ -3%] Building C object src/libespeak-ng/CMakeFiles/espeak-ng.dir/wavegen.c.o
+[ -3%] Building C object src/libespeak-ng/CMakeFiles/espeak-ng.dir/speech.c.o
+[ -3%] Building C object src/libespeak-ng/CMakeFiles/espeak-ng.dir/espeak_api.c.o
+[ -3%] Linking C static library libespeak-ng.a
+[ -3%] Built target espeak-ng
+[ -3%] Building C object src/CMakeFiles/espeak-ng-bin.dir/espeak-ng.c.o
+[ -3%] Linking C executable espeak-ng
+[ -3%] Built target espeak-ng-bin
+[ -3%] Link espeak-ng to compat names
+[ -3%] Compile intonations
+[ -3%] Built target speak-ng
+Compiled 34 intonation tunes: 0 errors.
+[ -3%] Compile phonemes
+Compiling phoneme data: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/../phsource/phonemes
+
+Refs 4914,  Reused 3937
+Compiled phonemes: 0 errors.
+[ -3%] Generating espeak-ng-data/af_dict
+[ -3%] Generating espeak-ng-data/am_dict
+CCaann''tt re arde addi cdtiicotniaornya rfyi lfei:l e':/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/af_dict '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/am_dict'
+'
+UsUisnign g pphonheomneetmaebtlaeb:l e':am '
+'af'
+CompCoimlpiinlgi:n g':am_list ''
+af_list'
+	31 entries
+Compiling: 'am_emoji'
+	1639 entries
+	1584 entries
+Compiling: 'af_emoji'
+Compiling: 'am_rules'
+	345 rules, 7 groups (0)
+
+	1639 entries
+Compiling: 'af_rules'
+[ -3%] Generating espeak-ng-data/an_dict
+	5202 rules, 60 groups (0)
+
+[ -3%] Generating espeak-ng-data/ar_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/an_dict'
+Using phonemetable: 'an'
+Compiling: 'an_list'
+	484 entries
+Compiling: 'an_rules'
+	184 rules, 29 groups (0)
+
+[ -3%] Generating espeak-ng-data/as_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/ar_dict'
+Using phonemetable: 'ar'
+Compiling: 'ar_listx'
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/as_dict'
+Using phonemetable: 'as'
+Compiling: 'as_list'
+	209 entries
+Compiling: 'as_rules'
+	146 rules, 66 groups (66)
+
+	30089 entries
+Compiling: 'ar_list'
+	252 entries
+Compiling: 'ar_emoji'
+	1639 entries
+[ -3%] Generating espeak-ng-data/az_dict
+Compiling: 'ar_rules'
+	383 rules, 39 groups (37)
+
+[ -3%] Generating espeak-ng-data/ba_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/az_dict'
+Using phonemetable: 'az'
+Compiling: 'az_list'
+	84 entries
+Compiling: 'az_emoji'
+	1639 entries
+Compiling: 'az_rules'
+	58 rules, 34 groups (0)
+
+[ -3%] Generating espeak-ng-data/be_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/ba_dict'
+Using phonemetable: 'ba'
+Compiling: 'ba_list'
+	70 entries
+Compiling: 'ba_rules'
+	52 rules, 44 groups (0)
+
+[ -3%] Generating espeak-ng-data/bg_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/be_dict'
+Using phonemetable: 'be'
+Compiling: 'be_list'
+	77 entries
+Compiling: 'be_rules'
+	83 rules, 33 groups (32)
+
+[ -3%] Generating espeak-ng-data/bn_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/bg_dict'
+Using phonemetable: 'bg'
+Compiling: 'bg_listx'
+	2790 entries
+Compiling: 'bg_list'
+	231 entries
+Compiling: 'bg_emoji'
+	1639 entries
+Compiling: 'bg_rules'
+	118 rules, 31 groups (30)
+
+[ -3%] Generating espeak-ng-data/bpy_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/bn_dict'
+Using phonemetable: 'bn'
+Compiling: 'bn_list'
+	380 entries
+Compiling: 'bn_emoji'
+	1639 entries
+Compiling: 'bn_rules'
+	168 rules, 68 groups (67)
+
+[ -3%] Generating espeak-ng-data/bs_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/bpy_dict'
+Using phonemetable: 'bpy'
+Compiling: 'bpy_list'
+	179 entries
+Compiling: 'bpy_rules'
+	212 rules, 63 groups (63)
+
+[ -3%] Generating espeak-ng-data/ca_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/bs_dict'
+Using phonemetable: 'hr'
+Compiling: 'bs_list'
+	613 entries
+Compiling: 'bs_emoji'
+	1635 entries
+Compiling: 'bs_rules'
+	112 rules, 34 groups (0)
+
+[ -3%] Generating espeak-ng-data/chr_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/ca_dict'
+Using phonemetable: 'ca'
+Compiling: 'ca_list'
+	18455 entries
+Compiling: 'ca_emoji'
+	1639 entries
+Compiling: 'ca_rules'
+	965 rules, 32 groups (0)
+
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/chr_dict'
+Using phonemetable: 'chr'
+Compiling: 'chr_list'
+	0 entries
+Compiling: 'chr_rules'
+	198 rules, 27 groups (0)
+
+[ -3%] Generating espeak-ng-data/cmn_dict
+[ -3%] Generating espeak-ng-data/cs_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/cs_dict'
+Using phonemetable: 'cs'
+Compiling: 'cs_list'
+	357 entries
+Compiling: 'cs_emoji'
+	1689 entries
+Compiling: 'cs_rules'
+	506 rules, 48 groups (0)
+
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/cmn_dict'
+Using phonemetable: 'cmn'
+Compiling: 'cmn_list'
+	3860 entries
+Compiling: 'cmn_listx'
+[ -3%] Generating espeak-ng-data/cv_dict
+	77860 entries
+Compiling: 'cmn_emoji'
+	1639 entries
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/cv_dict'
+Using phonemetable: 'cv'
+Compiling: 'cv_list'
+	0 entries
+Compiling: 'cv_rules'
+	39 rules, 37 groups (0)
+
+Compiling: 'cmn_rules'
+	136 rules, 28 groups (0)
+
+[ -3%] Generating espeak-ng-data/cy_dict
+[ -3%] Generating espeak-ng-data/da_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/cy_dict'
+Using phonemetable: 'cy'
+Compiling: 'cy_list'
+	166 entries
+Compiling: 'cy_emoji'
+	1636 entries
+Compiling: 'cy_rules'
+	210 rules, 27 groups (0)
+
+[ -3%] Generating espeak-ng-data/de_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/da_dict'
+Using phonemetable: 'da'
+Compiling: 'da_list'
+	11152 entries
+Compiling: 'da_emoji'
+	1639 entries
+Compiling: 'da_rules'
+	9269 rules, 56 groups (0)
+
+[ -3%] Generating espeak-ng-data/el_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/de_dict'
+Using phonemetable: 'de'
+Compiling: 'de_list'
+	998 entries
+Compiling: 'de_emoji'
+	1688 entries
+Compiling: 'de_rules'
+	1330 rules, 34 groups (0)
+
+[ -3%] Generating espeak-ng-data/en_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/el_dict'
+Using phonemetable: 'el'
+Compiling: 'el_list'
+	379 entries
+Compiling: 'el_emoji'
+	1639 entries
+Compiling: 'el_rules'
+	182 rules, 27 groups (26)
+
+[ -3%] Generating espeak-ng-data/eo_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/en_dict'
+Using phonemetable: 'en'
+Compiling: 'en_list'
+	5560 entries
+Compiling: 'en_emoji'
+	1690 entries
+Compiling: 'en_rules'
+	6793 rules, 104 groups (0)
+
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/eo_dict'
+Using phonemetable: 'eo'
+Compiling: 'eo_list'
+	242 entries
+Compiling: 'eo_rules'
+	130 rules, 27 groups (0)
+
+[ -3%] Generating espeak-ng-data/es_dict
+[ -3%] Generating espeak-ng-data/et_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/es_dict'
+Using phonemetable: 'es'
+Compiling: 'es_list'
+	371 entries
+Compiling: 'es_emoji'
+	1639 entries
+Compiling: 'es_rules'
+	192 rules, 29 groups (0)
+
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/et_dict'
+Using phonemetable: 'et'
+Compiling: 'et_list'
+	303 entries
+Compiling: 'et_emoji'
+	1639 entries
+Compiling: 'et_rules'
+	221 rules, 31 groups (0)
+
+[ -3%] Generating espeak-ng-data/eu_dict
+[ -3%] Generating espeak-ng-data/fa_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/eu_dict'
+Using phonemetable: 'eu'
+Compiling: 'eu_list'
+	194 entries
+Compiling: 'eu_emoji'
+	1639 entries
+Compiling: 'eu_rules'
+	159 rules, 27 groups (0)
+
+[ -3%] Generating espeak-ng-data/fi_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/fa_dict'
+Using phonemetable: 'fa'
+Compiling: 'fa_list'
+	13233 entries
+Compiling: 'fa_emoji'
+	1649 entries
+Compiling: 'fa_rules'
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/fi_dict'
+Using phonemetable: 'fi'
+Compiling: 'fi_list'
+	332 entries
+Compiling: 'fi_emoji'
+	1639 entries
+Compiling: 'fi_rules'
+	144 rules, 29 groups (0)
+
+	3922 rules, 93 groups (45)
+
+[ -3%] Generating espeak-ng-data/ga_dict
+[ -3%] Generating espeak-ng-data/fr_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/ga_dict'
+Using phonemetable: 'ga'
+Compiling: 'ga_listC'
+an't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/fr_dict'
+Using phonemetable:	 250' efrn'
+tries
+CoCommppiilliinng: 'gfr_list:' 
+'ga_emoji'
+	885 entries
+Compiling: 'fr_emoji'
+	1636 entries
+Compiling: 'ga_rules'
+	1638 entries
+	481 rules, 34 groups (0)
+
+Compiling: 'fr_rules'
+	1207 rules, 33 groups (0)
+
+[ -3%] Generating espeak-ng-data/gd_dict
+[ -3%] Generating espeak-ng-data/gn_dict
+Can't reCaan'dt  driecatdi odniacrtyi ofnialrey:  f'i/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/gn_dictl'e
+: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/gd_dict'
+UsinUsig ngp hphoonneemmeettaabbllee::  ''gngd''
+
+CompilingCo:m pi'gn_listl'i
+ng: 'gd_list'
+		104 e150n ternitersi
+es
+Compiling: 'gd_emoji'
+Compiling: 'gn_rules'
+	58 rules, 48 groups (0)
+
+	1636 entries
+Compiling: 'gd_rules'
+	252 rules, 35 groups (0)
+
+[ -3%] Generating espeak-ng-data/grc_dict
+[ -3%] Generating espeak-ng-data/gu_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/grc_dict'
+Using phonemetable: 'grc'
+Compiling: 'grc_list'
+	22 entries
+Compiling: 'grc_rules'
+	136 rules, 55 groups (27)
+
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/gu_dict'
+Using phonemetable: 'gu'
+Compiling: 'gu_list'
+	174 entries
+Compiling: 'gu_emoji'
+	1639 entries
+Compiling: 'gu_rules'
+	269 rules, 79 groups (77)
+
+[ -3%] Generating espeak-ng-data/hak_dict
+[ -3%] Generating espeak-ng-data/haw_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/hak_dict'
+Using phonemetable: 'hak'
+Compiling: 'hak_list'
+	22 entries
+Compiling: 'hak_rules'
+	261 rules, 27 groups (0)
+
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/haw_dict'
+Using phonemetable: 'haw'
+Compiling: 'haw_list'
+	100 entries
+Compiling: 'haw_rules'
+	40 rules, 30 groups (0)
+
+[ -3%] Generating espeak-ng-data/he_dict
+[ -3%] Generating espeak-ng-data/hi_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/he_dict'
+Using phonemetable: 'he'
+Compiling: 'he_listx'
+	197 entries
+Compiling: 'he_list'
+	93 entries
+Compiling: 'he_rules'
+	723 rules, 65 groups (0)
+
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/hi_dict'
+Using phonemetable: 'hi'
+Compiling: 'hi_list'
+	316 entries
+Compiling: 'hi_emoji'
+[ -3%] Generating espeak-ng-data/hr_dict
+	1639 entries
+Compiling: 'hi_rules'
+	301 rules, 87 groups (86)
+
+[ -3%] Generating espeak-ng-data/ht_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/hr_dict'
+Using phonemetable: 'hr'
+Compiling: 'hr_list'
+	613 entries
+Compiling: 'hr_emoji'
+	1639 entries
+Compiling: 'hr_rules'
+	112 rules, 34 groups (0)
+
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/ht_dict'
+Using phonemetable: 'ht'
+Compiling: 'ht_list'
+	50 entries
+Compiling: 'ht_rules'
+	36 rules, 32 groups (0)
+
+[ -3%] Generating espeak-ng-data/hu_dict
+[ -3%] Generating espeak-ng-data/hy_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/hy_dict'
+UsinCga phno'nt ermeead tdable:i ct'iohyn'a
+ry file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/hu_dict'
+CompiUlsiinngg :ph o'nhy_listem'e
+table: 'hu'
+Compiling: 'hu_list'
+	170 entries
+Compiling: 'hy_emoji'
+	1639 entries
+Compiling: 'hy_rules'
+	96 rules, 38 groups (38)
+
+	5352 entries
+Compiling: 'hu_emoji'
+	1639 entries
+Compiling: 'hu_rules'
+[ -3%] Generating espeak-ng-data/ia_dict
+	5309 rules, 48 groups (0)
+
+[ -3%] Generating espeak-ng-data/id_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/ia_dict'
+Using phonemetable: 'ia'
+Compiling: 'ia_listx'
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/id_dict'
+Using phonemetable: 'id'
+Compiling: 'id_list'
+	132 entries
+Compiling: 'id_emoji'
+	1639 entries
+Compiling: 'id_rules'
+	78 rules, 27 groups (0)
+
+[ -3%] Generating espeak-ng-data/io_dict
+	15620 entries
+Compiling: 'ia_list'
+	90 entries
+Compiling: 'ia_rules'
+	79 rules, 26 groups (0)
+
+[ -3%] Generating espeak-ng-data/is_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/io_dict'
+Using phonemetable: 'eo'
+Compiling: 'io_list'
+	50 entries
+Compiling: 'io_rules'
+	78 rules, 26 groups (0)
+
+[ -3%] Generating espeak-ng-data/it_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/is_dict'
+Using phonemetable: 'is'
+Compiling: 'is_list'
+	327 entries
+Compiling: 'is_emoji'
+	1639 entries
+Compiling: 'is_rules'
+	205 rules, 37 groups (0)
+
+[ -3%] Generating espeak-ng-data/ja_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/it_dict'
+Using phonemetable: 'it'
+Compiling: 'it_listx'
+	4309 entries
+Compiling: 'it_list'
+	5230 entries
+Compiling: 'it_emoji'
+	1639 entries
+Compiling: 'it_rules'
+	714 rules, 30 groups (0)
+
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/ja_dict'
+Using phonemetable: 'ja'
+Compiling: 'ja_list'
+	23 entries
+Compiling: 'ja_emoji'
+	1639 entries
+[ -3%] Generating espeak-ng-data/jbo_dict
+Compiling: 'ja_rules'
+	457 rules, 53 groups (0)
+
+[ -3%] Generating espeak-ng-data/ka_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/jbo_dict'
+Using phonemetable: 'jbo'
+Compiling: 'jbo_list'
+	85 entries
+Compiling: 'jbo_rules'
+	64 rules, 27 groups (0)
+
+[ -3%] Generating espeak-ng-data/kk_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/ka_dict'
+Using phonemetable: 'ka'
+Compiling: 'ka_list'
+	148 entries
+Compiling: 'ka_emoji'
+	1639 entries
+Compiling: 'ka_rules'
+	50 rules, 44 groups (43)
+
+[ -3%] Generating espeak-ng-data/kl_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/kk_dict'
+Using phonemetable: 'kk'
+Compiling: 'kk_list'
+	51 entries
+Compiling: 'kk_emoji'
+	0 entries
+Compiling: 'kk_rules'
+	42 rules, 42 groups (36)
+
+[ -3%] Generating espeak-ng-data/kn_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/kl_dict'
+Using phonemetable: 'kl'
+Compiling: 'kl_list'
+	102 entries
+Compiling: 'kl_rules'
+	80 rules, 30 groups (0)
+
+[ -3%] Generating espeak-ng-data/kok_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/kn_dict'
+Using phonemetable: 'kn'
+Compiling: 'kn_list'
+	262 entries
+Compiling: 'kn_emoji'
+	1639 entries
+Compiling: 'kn_rules'
+	115 rules, 55 groups (50)
+
+[ -3%] Generating espeak-ng-data/ko_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/kok_dict'
+Using phonemetable: 'kok'
+Compiling: 'kok_list'
+	189 entries
+Compiling: 'kok_rules'
+	337 rules, 88 groups (0)
+
+[ -3%] Generating espeak-ng-data/ku_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/ko_dict'
+Using phonemetable: 'ko'
+Compiling: 'ko_list'
+	133 entries
+Compiling: 'ko_emoji'
+	1639 entries
+Compiling: 'ko_rules'
+	128 rules, 68 groups (40)
+
+[ -3%] Generating espeak-ng-data/ky_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/ku_dict'
+Using phonemetable: 'ku'
+Compiling: 'ku_list'
+	106 entries
+Compiling: 'ku_rules'
+	46 rules, 32 groups (0)
+
+[ -3%] Generating espeak-ng-data/la_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/ky_dict'
+Using phonemetable: 'ky'
+Compiling: 'ky_list'
+	131 entries
+Compiling: 'ky_emoji'
+	1636 entries
+Compiling: 'ky_rules'
+	113 rules, 33 groups (0)
+
+[ -3%] Generating espeak-ng-data/lb_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/la_dict'
+Using phonemetable: 'la'
+Compiling: 'la_list'
+	215 entries
+Compiling: 'la_rules'
+	113 rules, 31 groups (0)
+
+[ -3%] Generating espeak-ng-data/lfn_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/lb_dict'
+Using phonemetable: 'lb'
+Compiling: 'lb_list'
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/lfn_dict'
+Using phonemetable: 'base2'
+Compiling: 'lfn_list'
+	127 entries
+Compiling: 'lfn_rules'
+	76 rules, 27 groups (0)
+
+[ -3%] Generating espeak-ng-data/lt_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/lt_dict'
+Using phonemetable: 'lt'
+Compiling: 'lt_list'
+	167 entries
+Compiling: 'lt_emoji'
+	1639 entries
+Compiling: 'lt_rules'
+	210 rules, 38 groups (0)
+
+	35646 entries
+Compiling: 'lb_emoji'
+	25 entries
+[ -3%] Generating espeak-ng-data/lv_dict
+Compiling: 'lb_rules'
+	175 rules, 50 groups (0)
+
+[ -3%] Generating espeak-ng-data/mi_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/lv_dict'
+Using phonemetable: 'lv'
+Compiling: 'lv_list'
+	887 entries
+Compiling: 'lv_emoji'
+	1639 entries
+Compiling: 'lv_rules'
+	1523 rules, 62 groups (0)
+
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/mi_dict'
+Using phonemetable: 'mi'
+Compiling: 'mi_list'
+	14 entries
+Compiling: 'mi_rules'
+	27 rules, 18 groups (0)
+
+[ -3%] Generating espeak-ng-data/mk_dict
+[ -3%] Generating espeak-ng-data/ml_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/mk_dict'
+Using phonemetable: 'mk'
+Compiling: 'mk_list'
+	188 entries
+Compiling: 'mk_emoji'
+	1636 entries
+Compiling: 'mk_rules'
+	96 rules, 34 groups (31)
+
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/ml_dict'
+Using phonemetable: 'ml'
+Compiling: 'ml_list'
+	165 entries
+Compiling: 'ml_emoji'
+	1639 entries
+Compiling: 'ml_rules'
+	141 rules, 45 groups (42)
+
+[ -3%] Generating espeak-ng-data/mr_dict
+[ -3%] Generating espeak-ng-data/ms_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/mr_dict'
+Using phonemetable: 'mr'
+Compiling: 'mr_list'
+	235 entries
+Compiling: 'mr_emoji'
+	1639 entries
+Compiling: 'mr_rules'
+	298 rules, 87 groups (85)
+
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/ms_dict'
+Using phonemetable: 'id'
+Compiling: 'ms_list'
+	703 entries
+Compiling: 'ms_emoji'
+	1639 entries
+Compiling: 'ms_rules'
+	125 rules, 27 groups (0)
+
+[ -3%] Generating espeak-ng-data/mto_dict
+[ -3%] Generating espeak-ng-data/mt_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/mto_dict'
+Using phonemetable: 'mto'
+Compiling: 'mto_list'
+	185 entries
+Compiling: 'mto_rules'
+	56 rules, 23 groups (0)
+
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/mt_dict'
+Using phonemetable: 'mt'
+Compiling: 'mt_list'
+	232 entries
+Compiling: 'mt_rules'
+[ -3%] Generating espeak-ng-data/my_dict
+	99 rules, 31 groups (0)
+
+[ -3%] Generating espeak-ng-data/nci_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/my_dict'
+Using phonemetable: 'my'
+Compiling: 'my_list'
+	11 entries
+Compiling: 'my_emoji'
+	1644 entries
+Compiling: 'my_rules'
+	78 rules, 64 groups (0)
+
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/nci_dict'
+Using phonemetable: 'nci'
+Compiling: 'nci_list'
+	16 entries
+Compiling: 'nci_rules'
+	41 rules, 21 groups (0)
+
+[ -3%] Generating espeak-ng-data/ne_dict
+[ -3%] Generating espeak-ng-data/nl_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/ne_dict'
+Using phonemetable: 'ne'
+Compiling: 'ne_list'
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/nl_dict'
+	193 eUnsintgr ipehso
+nemetablCe: 'nl'
+ompiling: 'ne_emoji'
+Compiling: 'nl_list'
+	1797 entries
+Comp	1639i leinng: 'nl_emojit'rie
+s
+Compiling:	 1690' ne_rulese'n
+tries
+Compiling: 'nl_rules'
+	520 rules, 100 groups (92)
+
+	826 rules, 37 groups (0)
+
+[ -3%] Generating espeak-ng-data/no_dict
+[ -3%] Generating espeak-ng-data/nog_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/nog_dict'
+Using phonemetable: 'nog'
+Can't reCaompdili ndgi:c t'inog_listo'n
+ary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/no_dict	'37 e
+ntries
+Using phonemetable: 'noC'om
+piling: 'nog_rules'
+Compiling: 'no_list'
+	180 rules, 33 groups (0)
+
+	236 entries
+Compiling: 'no_rules'
+	142 rules, 32 groups (0)
+
+[ -3%] Generating espeak-ng-data/or_dict
+[ -3%] Generating espeak-ng-data/om_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/om_dict'
+Using phonemetable: 'om'
+Compiling: 'om_list'
+	87 entries
+CanC'otm prielaidn gd:i c'tom_rulesi'o
+nary f	ile53:  r'u/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/or_dictl'e
+s, 33 groups U(s0i)n
+g
+ phonemetable: 'or'
+Compiling: 'or_list'
+	198 entries
+Compiling: 'or_emoji'
+	1634 entries
+[ -3%] Generating espeak-ng-data/pap_dict
+Compiling: 'or_rules'
+	197 rules, 67 groups (66)
+
+[ -3%] Generating espeak-ng-data/pa_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/pap_dict'
+Using phonemetable: 'base2'
+Compiling: 'pap_list'
+	86 entries
+Compiling: 'pap_rules'
+	68 rules, 32 groups (0)
+
+[ -3%] Generating espeak-ng-data/piqd_dict
+CCan'at rne't arde addi cdtiicotniaornya friyl ef:i l'e/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/piqd_dict:' 
+'/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/pa_dict'
+Using pUhsoinnegm epthaobnleem:et a'piqdb'l
+e: 'pa'
+CompilinCgo:m p'ipiqd_listl'i
+ng: 	'36pa_list 'e
+ntries
+	196 entriesC
+ompiling:C o'mpiqd_rulesp'i
+ling: 'pa_emoji'
+	35 rules, 23 groups (0)
+
+	1636 entries
+Compiling: 'pa_rules'
+	283 rules, 68 groups (65)
+
+[ -3%] Generating espeak-ng-data/pl_dict
+[ -3%] Generating espeak-ng-data/pt_dict
+Can't read Cdainc'tti orneaardy  dfiicltei:o n'a/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/pl_dictr'y fil
+e: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/pt_dict'
+UsinUgsi npgh opnheomneetmaebtlaeb:l e':pl ''
+pt-pt'
+CompilingC:omp i'lpl_listi'n
+g: 'pt_list'
+	2956 entries
+	2006 Ceonmtpriileisn
+g: 'pl_emoji'
+Compiling: 'pt_emoji'
+	1639 entries
+	1639 entries
+CompilingC:o mp'ipl_rulesling:' '
+pt_rules'
+	869 rules, 46 groups (0)	
+1105
+ rules, 39 groups (0)
+
+[ -3%] Generating espeak-ng-data/py_dict
+[ -3%] Generating espeak-ng-data/qdb_dict
+CaCnan''t rte arde daicdt dicitoinoanrayr yf ifle: i'l/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/py_dicte':
+ '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/qdb_dict'
+UUsing sphoinnemegt pahbolnee:m e'qdbt'a
+ble: 'py'
+CompilinCgo:m p'iqdb_listl'i
+ng: 'py_list'
+	106	 169e enntrtireise
+s
+CCompompiliinlgi:n g':qdb_rules 'py_rules''
+
+	38 rules	,31  r25u lgerso,u p28s  group(s0) 
+(
+0)
+
+[ -3%] Generating espeak-ng-data/quc_dict
+[ -3%] Generating espeak-ng-data/qu_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/qu_dict'
+Using phonemetable: 'qu'
+Compiling: 'qu_list'
+	76 entries
+Compiling: 'qu_rules'
+	39 rules, 28 groups (0)
+
+[ -3%] Generating espeak-ng-data/qya_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/quc_dict'
+Using phonemetable: 'quc'
+Compiling: 'quc_list'
+	10 entries
+Compiling: 'quc_emoji'
+	0 entries
+Compiling: 'quc_rules'
+	35 rules, 27 groups (0)
+
+[ -3%] Generating espeak-ng-data/ro_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/qya_dict'
+Using phonemetable: 'qya'
+Compiling: 'qya_list'
+	38 entries
+Compiling: 'qya_rules'
+	70 rules, 38 groups (0)
+
+[ -3%] Generating espeak-ng-data/ru_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/ro_dict'
+Using phonemetable: 'ro'
+Compiling: 'ro_list'
+	2167 entries
+Compiling: 'ro_emoji'
+	1639 entries
+Compiling: 'ro_rules'
+	349 rules, 32 groups (0)
+
+[ -3%] Generating espeak-ng-data/sd_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/sd_dict'
+Using phonemetable: 'sd'
+Compiling: 'sd_list'
+	266 entries
+Compiling: 'sd_emoji'
+	1565 entries
+Compiling: 'sd_rules'
+	372 rules, 73 groups (47)
+
+[ -3%] Generating espeak-ng-data/shn_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/shn_dict'
+Using phonemetable: 'shn'
+Compiling: 'shn_list'
+	4175 entries
+Compiling: 'shn_rules'
+	229 rules, 53 groups (0)
+
+[ -3%] Generating espeak-ng-data/si_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/ru_dict'
+Using phonemetable: 'ru'
+Compiling: 'ru_listx'
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/si_dict'
+Using phonemetable: 'si'
+Compiling: 'si_list'
+	152 entries
+Compiling: 'si_emoji'
+	1648 entries
+Compiling: 'si_rules'
+	142 rules, 75 groups (73)
+
+[ -3%] Generating espeak-ng-data/sjn_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/sjn_dict'
+Using phonemetable: 'sjn'
+Compiling: 'sjn_list'
+	21 entries
+Compiling: 'sjn_rules'
+	71 rules, 40 groups (0)
+
+[ -3%] Generating espeak-ng-data/sk_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/sk_dict'
+Using phonemetable: 'sk'
+Compiling: 'sk_list'
+	348 entries
+Compiling: 'sk_emoji'
+	1639 entries
+Compiling: 'sk_rules'
+	535 rules, 46 groups (0)
+
+[ -3%] Generating espeak-ng-data/sl_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/sl_dict'
+Using phonemetable: 'sl'
+Compiling: 'sl_list'
+	196 entries
+Compiling: 'sl_emoji'
+	1639 entries
+Compiling: 'sl_rules'
+	108 rules, 31 groups (0)
+
+[ -3%] Generating espeak-ng-data/smj_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/smj_dict'
+Using phonemetable: 'smj'
+Compiling: 'smj_list'
+	2816 entries
+Compiling: 'smj_rules'
+	136 rules, 34 groups (0)
+
+[ -3%] Generating espeak-ng-data/sq_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/sq_dict'
+Using phonemetable: 'sq'
+Compiling: 'sq_list'
+	132 entries
+Compiling: 'sq_emoji'
+	1636 entries
+Compiling: 'sq_rules'
+	100 rules, 29 groups (0)
+
+[ -3%] Generating espeak-ng-data/sr_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/sr_dict'
+Using phonemetable: 'sr'
+Compiling: 'sr_list'
+	613 entries
+Compiling: 'sr_emoji'
+	1568 entries
+Compiling: 'sr_rules'
+	112 rules, 34 groups (0)
+
+[ -3%] Generating espeak-ng-data/sv_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/sv_dict'
+Using phonemetable: 'sv'
+Compiling: 'sv_list'
+	341 entries
+Compiling: 'sv_emoji'
+	1639 entries
+Compiling: 'sv_rules'
+	697 rules, 30 groups (0)
+
+[ -3%] Generating espeak-ng-data/sw_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/sw_dict'
+Using phonemetable: 'sw'
+Compiling: 'sw_list'
+	170 entries
+Compiling: 'sw_emoji'
+	811332 entries
+Compiling: 'ru_list'
+	1638 entries
+	287 entries
+Compiling: 'ru_emoji'
+Compiling: 'sw_rules'
+	63 rules, 27 groups (0)
+
+	1639 entries
+[ -3%] Generating espeak-ng-data/ta_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/ta_dict'
+Using phonemetable: 'ta'
+Compiling: 'ta_list'
+	551 entries
+Compiling: 'ta_emoji'
+	1639 entries
+Compiling: 'ta_rules'
+	5040 rules, 33 groups (28)
+
+[ -3%] Generating espeak-ng-data/te_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/te_dict'
+Using phonemetable: 'te'
+Compiling: 'te_list'
+	155 entries
+Compiling: 'te_emoji'
+	1639 entries
+Compiling: 'te_rules'
+	112 rules, 56 groups (53)
+
+[ -3%] Generating espeak-ng-data/ti_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/ti_dict'
+Using phonemetable: 'ti'
+Compiling: 'ti_list'
+	31 entries
+Compiling: 'ti_emoji'
+	1690 entries
+Compiling: 'ti_rules'
+	361 rules, 7 groups (0)
+
+[ -3%] Generating espeak-ng-data/th_dict
+Compiling: 'ru_rules'
+	437 rules, 34 groups (33)
+
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/th_dict'
+Using phonemetable: 'th'
+Compiling: 'th_list'
+	10 entries
+Compiling: 'th_rules'
+	139 rules, 64 groups (0)
+
+[ -3%] Generating espeak-ng-data/tk_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/tk_dict'
+Using phonemetable: 'tk'
+Compiling: 'tk_listx'
+	868 entries
+Compiling: 'tk_list'
+	62 entries
+Compiling: 'tk_rules'
+	318 rules, 30 groups (0)
+
+[ -3%] Generating espeak-ng-data/tn_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/tn_dict'
+Using phonemetable: 'tn'
+Compiling: 'tn_list'
+	110 entries
+Compiling: 'tn_rules'
+	82 rules, 27 groups (0)
+
+[ -3%] Generating espeak-ng-data/tr_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/tr_dict'
+Using phonemetable: 'tr'
+Compiling: 'tr_listx'
+	147 entries
+Compiling: 'tr_list'
+	175 entries
+Compiling: 'tr_emoji'
+	1639 entries
+Compiling: 'tr_rules'
+	215 rules, 37 groups (0)
+
+[ -3%] Generating espeak-ng-data/tt_dict
+[ -3%] Generating espeak-ng-data/ug_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/tt_dict'
+Using phonemetable: 'tt'
+Compiling: 'tt_list'
+	74 entries
+Compiling: 'tt_rules'
+	49 rules, 40 groups (34)
+
+[ -3%] Generating espeak-ng-data/uk_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/ug_dict'
+Using phonemetable: 'ug'
+Compiling: 'ug_list'
+	37 entries
+Compiling: 'ug_rules'
+	81 rules, 61 groups (0)
+
+[ -3%] Generating espeak-ng-data/ur_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/uk_dict'
+Using phonemetable: 'uk'
+Compiling: 'uk_list'
+	167 entries
+Compiling: 'uk_rules'
+	47 rules, 34 groups (33)
+
+[ -3%] Generating espeak-ng-data/uz_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/ur_dict'
+Using phonemetable: 'ur'
+Compiling: 'ur_list'
+	3028 entries
+Compiling: 'ur_emoji'
+	1639 entries
+Compiling: 'ur_rules'
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/uz_dict'
+Using phonemetable: 'uz'
+Compiling: 'uz_list'
+		1488122 e ntrriuelse
+s, 62 groups (44)
+
+Compiling: 'uz_rules'
+	35 rules, 26 groups (0)
+
+[ -3%] Generating espeak-ng-data/vi_dict
+[ -3%] Generating espeak-ng-data/yue_dict
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/vi_dict'
+Using phonemetable: 'vi'
+Compiling: 'vi_list'
+	135 entries
+Compiling: 'vi_emoji'
+	1639 entries
+Compiling: 'vi_rules'
+	592 rules, 97 groups (0)
+
+Can't read dictionary file: '/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng/src/espeak_ng_external-build/espeak-ng-data/yue_dict'
+Using phonemetable: 'yue'
+Compiling: 'yue_list'
+	3822 entries
+Compiling: 'yue_listx'
+	33813 entries
+Compiling: 'yue_emoji'
+	1635 entries
+Compiling: 'yue_rules'
+	79 rules, 27 groups (0)
+
+[ -3%] Built target data
+[ -3%] Building C object tests/CMakeFiles/test_api.dir/api.c.o
+[ -3%] Building C object tests/CMakeFiles/test_encoding.dir/encoding.c.o
+[ -3%] Linking C executable test_api
+[ -3%] Linking C executable test_encoding
+[ -3%] Built target test_encoding
+[ -3%] Built target test_api
+[ -3%] Building C object tests/CMakeFiles/test_ieee80.dir/ieee80.c.o
+[ -3%] Building C object tests/CMakeFiles/test_readclause.dir/readclause.c.o
+[ -3%] Linking C executable test_ieee80
+[ -3%] Linking C executable test_readclause
+[ -3%] Built target test_ieee80
+[ -3%] Built target test_readclause
+[-27%] Performing install step for 'espeak_ng_external'
+[ -3%] Built target sonic
+[ -3%] Built target ucd
+[ -3%] Built target espeak-ng
+[ -3%] Built target espeak-ng-bin
+[ -3%] Built target speechPlayer
+[ -3%] Link espeak-ng to compat names
+[ -3%] Built target data
+[ -3%] Built target speak-ng
+[ -3%] Built target test_api
+[ -3%] Built target test_encoding
+[ -3%] Built target test_ieee80
+[ -3%] Built target test_readclause
+Install the project...
+-- Install configuration: "Release"
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/aav
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/aav/vi
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/aav/vi-VN-x-central
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/aav/vi-VN-x-south
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/art
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/art/eo
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/art/ia
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/art/io
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/art/jbo
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/art/lfn
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/art/piqd
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/art/py
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/art/qdb
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/art/qya
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/art/sjn
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/art/xex
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/azc
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/azc/nci
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/bat
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/bat/lt
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/bat/ltg
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/bat/lv
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/bnt
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/bnt/sw
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/bnt/tn
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/ccs
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/ccs/ka
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/cel
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/cel/cy
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/cel/ga
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/cel/gd
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/cus
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/cus/om
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/dra
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/dra/kn
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/dra/ml
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/dra/ta
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/dra/te
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/esx
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/esx/kl
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/eu
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/gmq
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/gmq/da
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/gmq/fo
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/gmq/is
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/gmq/nb
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/gmq/sv
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/gmw
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/gmw/af
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/gmw/de
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/gmw/en
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/gmw/en-029
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/gmw/en-GB-scotland
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/gmw/en-GB-x-gbclan
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/gmw/en-GB-x-gbcwmd
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/gmw/en-GB-x-rp
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/gmw/en-Shaw
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/gmw/en-US
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/gmw/en-US-nyc
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/gmw/lb
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/gmw/nl
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/grk
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/grk/el
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/grk/grc
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/inc
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/inc/as
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/inc/bn
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/inc/bpy
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/inc/gu
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/inc/hi
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/inc/kok
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/inc/mr
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/inc/ne
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/inc/or
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/inc/pa
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/inc/sd
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/inc/si
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/inc/ur
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/ine
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/ine/hy
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/ine/hyw
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/ine/sq
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/ira
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/ira/fa
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/ira/fa-Latn
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/ira/ku
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/ira/ps
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/iro
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/iro/chr
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/itc
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/itc/la
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/jpx
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/jpx/ja
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/ko
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/map
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/map/haw
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/miz
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/miz/mto
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/myn
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/myn/quc
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/poz
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/poz/id
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/poz/mi
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/poz/ms
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/qu
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/roa
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/roa/an
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/roa/ca
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/roa/ca-ba
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/roa/ca-nw
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/roa/ca-va
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/roa/es
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/roa/es-419
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/roa/fr
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/roa/fr-BE
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/roa/fr-CH
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/roa/ht
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/roa/it
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/roa/pap
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/roa/pt
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/roa/pt-BR
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/roa/ro
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/sai
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/sai/gn
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/sem
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/sem/am
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/sem/ar
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/sem/he
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/sem/mt
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/sem/ti
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/sit
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/sit/cmn
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/sit/cmn-Latn-pinyin
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/sit/hak
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/sit/my
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/sit/yue
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/sit/yue-Latn-jyutping
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/tai
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/tai/shn
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/tai/th
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/trk
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/trk/az
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/trk/ba
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/trk/cv
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/trk/kaa
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/trk/kk
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/trk/ky
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/trk/nog
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/trk/tk
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/trk/tr
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/trk/tt
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/trk/ug
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/trk/uz
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/urj
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/urj/et
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/urj/fi
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/urj/hu
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/urj/smj
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/zle
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/zle/be
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/zle/ru
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/zle/ru-LV
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/zle/ru-cl
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/zle/uk
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/zls
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/zls/bg
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/zls/bs
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/zls/hr
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/zls/mk
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/zls/sl
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/zls/sr
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/zlw
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/zlw/cs
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/zlw/pl
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lang/zlw/sk
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/Alex
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/Alicia
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/Andrea
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/Andy
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/Annie
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/AnxiousAndy
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/Demonic
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/Denis
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/Diogo
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/Gene
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/Gene2
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/Henrique
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/Hugo
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/Jacky
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/Lee
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/Marco
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/Mario
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/Michael
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/Mike
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/Mr serious
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/Nguyen
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/Reed
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/RicishayMax
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/RicishayMax2
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/RicishayMax3
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/Storm
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/Tweaky
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/UniRobot
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/adam
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/anika
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/anikaRobot
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/announcer
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/antonio
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/aunty
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/belinda
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/benjamin
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/boris
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/caleb
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/croak
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/david
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/ed
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/edward
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/edward2
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/f1
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/f2
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/f3
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/f4
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/f5
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/fast
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/grandma
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/grandpa
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/gustave
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/ian
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/iven
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/iven2
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/iven3
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/iven4
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/john
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/kaukovalta
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/klatt
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/klatt2
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/klatt3
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/klatt4
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/klatt5
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/klatt6
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/linda
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/m1
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/m2
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/m3
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/m4
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/m5
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/m6
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/m7
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/m8
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/marcelo
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/max
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/michel
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/miguel
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/mike2
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/norbert
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/pablo
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/paul
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/pedro
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/quincy
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/rob
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/robert
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/robosoft
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/robosoft2
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/robosoft3
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/robosoft4
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/robosoft5
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/robosoft6
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/robosoft7
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/robosoft8
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/sandro
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/shelby
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/steph
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/steph2
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/steph3
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/travis
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/victor
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/whisper
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/whisperf
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/voices/!v/zac
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/intonations
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/phondata-manifest
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/phondata
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/phonindex
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/phontab
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/am_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/af_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/an_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/ar_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/as_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/az_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/ba_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/be_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/bg_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/bn_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/bpy_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/bs_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/ca_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/chr_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/cs_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/cmn_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/cv_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/cy_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/da_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/de_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/el_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/en_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/eo_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/es_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/et_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/eu_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/fa_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/fi_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/ga_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/fr_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/gn_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/gd_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/grc_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/gu_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/hak_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/haw_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/he_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/hi_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/hr_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/ht_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/hy_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/hu_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/ia_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/id_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/io_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/is_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/it_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/ja_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/jbo_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/ka_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/kk_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/kl_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/kn_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/kok_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/ko_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/ku_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/ky_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/la_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lb_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lfn_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lt_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/lv_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/mi_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/mk_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/ml_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/mr_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/ms_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/mto_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/mt_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/my_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/nci_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/ne_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/nl_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/nog_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/no_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/om_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/or_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/pap_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/piqd_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/pa_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/pl_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/pt_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/py_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/qdb_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/qu_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/quc_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/qya_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/ro_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/sd_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/shn_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/ru_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/si_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/sjn_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/sk_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/sl_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/smj_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/sq_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/sr_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/sv_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/sw_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/ta_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/te_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/ti_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/th_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/tk_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/tn_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/tr_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/tt_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/ug_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/uk_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/ur_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/uz_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/vi_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/espeak-ng-data/yue_dict
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/lib/pkgconfig/espeak-ng.pc
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/vim/vimfiles/ftdetect
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/vim/vimfiles/ftdetect/espeakfiletype.vim
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/vim/vimfiles/syntax
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/vim/vimfiles/syntax/espeaklist.vim
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/share/vim/vimfiles/syntax/espeakrules.vim
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/bin/espeak-ng
+-- Set non-toolchain portion of runtime path of "/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/bin/espeak-ng" to "/data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/lib"
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/include/espeak
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/include/espeak/speak_lib.h
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/include/espeak-ng
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/include/espeak-ng/encoding.h
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/include/espeak-ng/espeak_ng.h
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/include/espeak-ng/speak_lib.h
+-- Installing: /data/home/qnxuser/piper-build.JcQU8tFg/build/espeak_ng-install/lib/libespeak-ng.a
+[-27%] Completed 'espeak_ng_external'
+[-27%] Built target espeak_ng_external
+[-27%] Building CXX object CMakeFiles/piper.dir/src/chinese_phonemizer.cpp.o
+[-27%] Building CXX object CMakeFiles/piper.dir/src/piper.cpp.o
+/data/home/qnxuser/piper-build.JcQU8tFg/libpiper/src/piper.cpp:1:9: warning: 'BUILDING_LIBPIPER' macro redefined [-Wmacro-redefined]
+    1 | #define BUILDING_LIBPIPER
+      |         ^
+<command line>:1:9: note: previous definition is here
+    1 | #define BUILDING_LIBPIPER 1
+      |         ^
+In file included from In file included from /data/home/qnxuser/piper-build.JcQU8tFg/libpiper/src/piper.cpp/data/home/qnxuser/piper-build.JcQU8tFg/libpiper/src/chinese_phonemizer.cpp::23:
+:
+In file included from In file included from /data/home/qnxuser/piper-build.JcQU8tFg/libpiper/include/piper_impl.hpp/data/home/qnxuser/piper-build.JcQU8tFg/libpiper/include/piper_impl.hpp::55:
+:
+/data/home/qnxuser/piper-build.JcQU8tFg/libpiper/include/json.hpp/data/home/qnxuser/piper-build.JcQU8tFg/libpiper/include/json.hpp::2431424314::3535::  warning: warning: identifier '_json' preceded by whitespace in a literal operator declaration is deprecated [-Wdeprecated-literal-operator]identifier '_json' preceded by whitespace in a literal operator declaration is deprecated [-Wdeprecated-literal-operator]
+
+ 24314  | 24314i | nilnilnien en nlloohhmmaannn::jns:o:nj soopne roaptor "" _jersoan(tcoonrst  cha"r* "s,  _sjtds:on:(csoize_tn st chna)
+r       *|                        ~~~~~~~~~~~~^~~~~s
+,        |                       operator""_jsons
+td::size_t n)
+       |                       ~~~~~~~~~~~~^~~~~
+       |                       operator""_json
+/data/home/qnxuser/piper-build.JcQU8tFg/libpiper/include/json.hpp:24322:49: warning: identifier '_json_pointer' preceded by whitespace in a literal operator declaration is deprecated [-Wdeprecated-literal-operator]
+ 24322 | inline nlohmann::json::json_p/data/home/qnxuser/piper-build.JcQU8tFg/libpiper/include/json.hppo:i24322:49n: warning: tidentifier '_json_pointer' preceded by whitespace in a literal operator declaration is deprecated [-Wdeprecated-literal-operator]
+er  24322o | pienrlaitnoer  n"l"o h_mjasnonn:_:pjosionnt:e:rj(scoonn_spto icnhtaerr*  osp,e rsattdo:r: s"i"z e__jts onn)_
+p       o| i                                    ~~~~~~~~~~~~^~~~~~~~~~~~~n
+t       e| r                                    operator""_json_pointer(
+const char* s, std::size_t n)
+       |                                     ~~~~~~~~~~~~^~~~~~~~~~~~~
+       |                                     operator""_json_pointer
+/data/home/qnxuser/piper-build.JcQU8tFg/libpiper/include/json.hpp:24386:58: warning: identifier '_json' preceded by whitespace in a literal operator declaration is deprecated [-Wdeprecated-literal-operator]
+ 24386 |     using nlohmann::literals::json_literals::operator "" _json; // NOLINT(misc-unus/data/home/qnxuser/piper-build.JcQU8tFg/libpiper/include/json.hppe:24386d-us:58i: nwarning: gidentifier '_json' preceded by whitespace in a literal operator declaration is deprecated [-Wdeprecated-literal-operator]-
+d e24386c | l s , g ouosgilneg- gnlloobhamla-nnna:m:elsi-tienr-ahlesa:d:ejrsso)n
+_       l| i                                             ~~~~~~~~~~~~^~~~~t
+       | e                                             operator""_json
+ral/data/home/qnxuser/piper-build.JcQU8tFg/libpiper/include/json.hpps:::24387o:58: warning: identifier '_json_pointer' preceded by whitespace in a literal operator declaration is deprecated [-Wdeprecated-literal-operator]p
+e r24387a |  t  or " u"si n_gj snolno;hm a//n n:N:OlLitIeNTr(almsi:s:jcs-ounn_ulsietde-ruaslsi:n:gop-decelras,gotogloe-rg l"" ob_ajsoln_-pnaomesi-inn-hteadeersr)
+;        /| /                                             ~~~~~~~~~~~~^~~~~
+       N|                                              operator""_json
+OLINT(misc-un/data/home/qnxuser/piper-build.JcQU8tFg/libpiper/include/json.hppu:24387sed-:58: uwarning: sidentifier '_json_pointer' preceded by whitespace in a literal operator declaration is deprecated [-Wdeprecated-literal-operator]in
+g -24387 | d ecl s,g oog le-ugslinogb al-nnamles-oihn-mhanen:a:derls)i
+ter       als| ::j                                             ~~~~~~~~~~~~^~~~~~~~~~~~~son
+_li       ter| als                                             operator""_json_pointer::o
+perator "" _json_pointer; //NOLINT(misc-unused-using-decls,google-global-names-in-headers)
+       |                                              ~~~~~~~~~~~~^~~~~~~~~~~~~
+       |                                              operator""_json_pointer
+4 warnings generated.
+5 warnings generated.
+[-27%] Linking CXX shared library libpiper.so
+[-27%] Built target piper
+Build exit: 0

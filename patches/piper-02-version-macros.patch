@@ -1,0 +1,27 @@
+SPDX-License-Identifier: GPL-3.0-or-later
+Copyright 2026 Adrian Ferguson
+
+--- a/libpiper/include/uni_algo.h
++++ b/libpiper/include/uni_algo.h
+@@ -64270,6 +64270,11 @@
+ //!#include "impl/impl_cpp_lib_version.h"
+ //!#include "impl/impl_unicode_version.h"
+ 
++#pragma push_macro("major")
++#pragma push_macro("minor")
++#undef major
++#undef minor
++
+ namespace una::version {
+ 
+ class library_v
+@@ -64347,6 +64352,9 @@
+                                    UNI_ALGO_UNICODE_VERSION % 1000};
+ 
+ } // namespace una::version
++
++#pragma pop_macro("minor")
++#pragma pop_macro("major")
+ 
+ 
+ // AMALGAMATION: uni_algo/internal/error.h
