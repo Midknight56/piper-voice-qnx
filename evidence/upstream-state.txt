@@ -1,0 +1,7 @@
+Upstream pull request state, read with gh pr view on 3 Dec 2026 at about 5:40 PM Jamaica time.
+
+Piper #401: MERGED, merged at 2026-12-03T16:59:17Z (UTC). Use the supplied language data path before looking up Piper.
+Piper #402: MERGED, merged at 2026-12-03T17:02:29Z (UTC). Write the actual size in WAV files.
+eSpeak NG #2728: OPEN. Use compiler byte order definitions as a fallback.
+
+Both Piper pull requests were merged on 3 Dec 2026 (11:59 AM and 12:02 PM Jamaica time).

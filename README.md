@@ -35,7 +35,7 @@ alerts. A slow or stopped engine does not hold an alert back.
 
 - Apps write to plain device paths, `/dev/speech/say` and `/dev/speech/alert`, served by a resource manager ([qvoice.c](src/service/qnx/qvoice.c#L395)).
 - The service and the engine talk with QNX messages and pulses, and pass sound blocks through shared memory ([service.c](src/service/qnx/service.c#L342), [engine.c](src/engine/engine.c#L245)).
-- Known alerts are kept ready in the service, so they still play with the engine stopped ([T7](tests/target/t7-after.txt)). A saved alert never waits for the engine to make speech. One case can delay it. When the sound output thread hands a new speech job to the engine, it waits up to 500 ms for the engine to accept it ([timeout](src/service/qnx/service.c#L22)). An alert that arrives during that wait starts after it. No saved test covers that case yet. In the six measured runs on the shipped driver, every alert stayed inside the 100 ms target ([target](evidence/sources.md), [alert timing](evidence/10-T.md)).
+- Known alerts are kept ready in the service, so they still play with the engine stopped ([T7](tests/target/t7-after.txt)). A saved alert never waits for the engine to make speech. One case can delay it. When the sound output thread hands a new speech job to the engine, it waits up to 500 ms for the engine to accept it. An alert that arrives during that wait starts after it. No saved test covers that case yet ([handoff case](evidence/10-alert-handoff.md)). In the six measured runs on the shipped driver, every alert stayed inside the 100 ms target ([target](evidence/sources.md), [alert timing](evidence/10-T.md)).
 - The release build gives its five thread roles fixed round robin priorities: sound output 14, service requests and engine messages 12, engine requests and synthesis 8. We timed saved alerts from request to first sound on a QEMU test machine with 2 CPUs, both kept busy by our own spinning engine threads, one run of 100 alerts for each setting, on the same sound driver ([method](evidence/10-busy-timing/METHOD.md), [result](evidence/10-busy-timing/result.txt), [driver](evidence/10-busy-timing/driver.txt)). With the release priorities, 100 of 100 started within 100 ms: median 35.086 ms, 99th percentile 42.116 ms, slowest 49.889 ms, load 1.89 of 2 CPUs, 7 active test machines at boot and 5 at the end. With every role at priority 10, 0 of 100 did: median 166.744 ms, 99th percentile 208.383 ms, slowest 571.398 ms, load 1.94 of 2 CPUs, 4 active test machines at boot and 3 at the end. The equal run had fewer test machines on the PC, so the gap is not from a busier PC. One run each. This shows what our release priorities did for our service, and compares two settings of it and nothing else.
 
 The result: all 1,000 tested alerts cut in at the next sound block ([T7](tests/target/t7-after.txt)), and all 2,100 accepted alerts in the load test ended ([T8](tests/target/t8-after.txt)).
@@ -130,7 +130,7 @@ test "$gate_status" -eq 0
 
 ## Open source
 
-The port's fixes are offered back to the projects they came from. Piper merged both of its fixes on 3 Dec 2026. The eSpeak NG fix is still open.
+The port's fixes are offered back to the projects they came from. Piper merged both of its fixes on 3 Dec 2026. The eSpeak NG fix is still open ([state](evidence/upstream-state.txt)).
 
 - eSpeak NG byte order fallback: https://github.com/espeak-ng/espeak-ng/pull/2728
 - Piper uses the supplied language data path (merged): https://github.com/OHF-Voice/piper1-gpl/pull/401

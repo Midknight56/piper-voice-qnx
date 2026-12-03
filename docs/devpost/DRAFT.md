@@ -21,6 +21,8 @@ People who monitor equipment can miss messages when their eyes are busy. Apps se
 
 Apps write routine text to `/dev/speech/say` and urgent text to `/dev/speech/alert` on QNX 8.0. [Project README](../../README.md)
 
+The 38 second film is in the repository: [watch it](../../evidence/10-film-final/piper-speech.mp4), with its [captions](../../evidence/10-film-final/captions.srt).
+
 A console operator's shift, as the demo runs it: the control app writes "Pressure check ready." to `/dev/speech/say`. Later, while a long routine inspection note is playing, the pressure alarm writes "Stop. Check the pressure." to `/dev/speech/alert`. The service stops the routine note, speaks the alert, and `/dev/speech/events` records routine stopped, alert started, alert finished and queue empty. The control app can read those events to log that the alarm was spoken in full. [Demo record](../../evidence/operator-demo/run.txt)
 
 The service plays speech through a sound device or writes it to a file. Apps can read events to learn whether a request ended or was cut short. [Service code](../../src/service/qnx/qvoice.c) and [sound output](../../src/service/qnx/output.c)
@@ -47,7 +49,7 @@ Keeping known alerts ready to play lets them sound even when the engine stops. L
 
 ## What is next
 
-Piper merged our language data path and WAV size fixes on 3 Dec 2026. The eSpeak NG byte order fix is still open. Make playback more reliable on a busy shared host. Run the service on ARM hardware and check speech there.
+Piper merged our language data path and WAV size fixes on 3 Dec 2026. The eSpeak NG byte order fix is still open ([state](../../evidence/upstream-state.txt)). Make playback more reliable on a busy shared host. Run the service on ARM hardware and check speech there.
 
 ## Built with
 
@@ -78,8 +80,6 @@ https://github.com/OHF-Voice/piper1-gpl/pull/402
 Save speech to a file, check when an urgent alert cuts in, and play a saved alert with the speech engine stopped.
 
 ## Video guide
-
-The film is in the repository: [watch it](../../evidence/10-film-final/piper-speech.mp4), with its [captions](../../evidence/10-film-final/captions.srt).
 
 - 0 to 10 s. The service starts and says “Pressure check ready.”
 - 10 to 22 s. An urgent alert interrupts routine speech.
