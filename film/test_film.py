@@ -1,15 +1,57 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2026 Adrian Ferguson
 import json
+from io import StringIO
 from pathlib import Path
 import struct
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 import wave
 
+from PIL import Image
+
 from render import SCENES, check, media, render, validate_take
 from session import Session
+
+with patch.object(sys, "path", [str(Path(__file__).resolve().parents[1] /
+                                    "src/service/qnx/tests"), *sys.path]):
+    import guest
+
+
+class GuestTest(unittest.TestCase):
+    def test_interruption_prints_commands_receipts_and_raw_events(self):
+        output = StringIO()
+        with (patch("sys.stdout", output), patch("guest.wait_state"),
+              patch("guest.state", return_value={"active": 7}),
+              patch("guest.time.sleep"),
+              patch("guest.time.monotonic", side_effect=(10, 10.1, 11.3, 11.31, 12.3, 12.31)),
+              patch("guest.os.open", return_value=8), patch("guest.os.close"),
+              patch("guest.select.poll") as poll,
+              patch("guest.os.read", side_effect=(b"1 7 0\n", b"2 7 2\n", b"1 8 0\n",
+                                                  b"2 8 1\n", b"3 0 0\n")),
+              patch("guest.open", create=True) as device_open):
+            poll.return_value.poll.return_value = [(8, 1)]
+            device = device_open.return_value.__enter__.return_value
+            device.write.side_effect = len
+            device.read.side_effect = (b"7\n", b"8\n")
+            guest.interrupt()
+        self.assertEqual(output.getvalue().splitlines(), [
+            f'echo "{guest.ROUTINE}" > /dev/speech/say',
+            "Request ID: 7",
+            "+100 ms  1 7 0  routine started",
+            f'echo "{guest.ALERT}" > /dev/speech/alert',
+            "Request ID: 8",
+            "+1300 ms  2 7 2  routine stopped",
+            "+1310 ms  1 8 0  alert started",
+            "+2300 ms  2 8 1  alert finished",
+            "+2310 ms  3 0 0  queue empty",
+        ])
+        self.assertEqual([call.args for call in device_open.call_args_list],
+                         [("/dev/speech/say", "r+b"), ("/dev/speech/alert", "r+b")])
+        self.assertEqual([call.args[0] for call in device.write.call_args_list],
+                         [(guest.ROUTINE + "\n").encode(), (guest.ALERT + "\n").encode()])
 
 
 class FilmTest(unittest.TestCase):
@@ -20,15 +62,19 @@ class FilmTest(unittest.TestCase):
         self.events = [
             [0, "QNX# "],
             [0.1, "uname -a\r\nQNX piper 8.0 x86_64\r\nQNX# "],
-            [0.7, "./show opening\r\nSpeech service started\r\n"],
-            [2, "Speech started\r\n"],
-            [4, "Speech finished\r\nQNX# "],
-            [10.2, "./show interrupt\r\nRoutine speech started\r\n"],
-            [11.5, "Routine speech interrupted\r\nUrgent alert started\r\n"],
-            [13, "Urgent alert finished\r\nQNX# "],
-            [22.2, "./show saved\r\nSpeech engine stopped\r\n"],
-            [23, "Saved alert started\r\n"],
-            [25, "Saved alert finished\r\nQNX# "],
+            [0.7, './show opening\r\necho "Pressure check ready." > /dev/speech/say\r\n'],
+            [1, "Request ID: 5\r\n"],
+            [2, "+1300 ms  1 5 0  speech started\r\n"],
+            [4, "+3300 ms  2 5 1  speech finished\r\n+3300 ms  3 0 0  queue empty\r\nQNX# "],
+            [10.2, f'./show interrupt\r\necho "{guest.ROUTINE}" > /dev/speech/say\r\n'
+                   'Request ID: 7\r\n+40 ms  1 7 0  routine started\r\n'],
+            [11.4, f'echo "{guest.ALERT}" > /dev/speech/alert\r\nRequest ID: 8\r\n'],
+            [11.9, "+1330 ms  2 7 2  routine stopped\r\n+1340 ms  1 8 0  alert started\r\n"],
+            [13, "+2800 ms  2 8 1  alert finished\r\n+2800 ms  3 0 0  queue empty\r\nQNX# "],
+            [22.2, "./show saved\r\n+10 ms  4 0 0  engine stopped\r\n"
+                   f'echo "{guest.ALERT}" > /dev/speech/alert\r\nRequest ID: 9\r\n'],
+            [23, "+800 ms  1 9 0  saved alert started\r\n"],
+            [25, "+2800 ms  2 9 1  saved alert finished\r\n+2800 ms  3 0 0  queue empty\r\nQNX# "],
         ]
         self.save_events()
         rate = 8000
@@ -36,7 +82,9 @@ class FilmTest(unittest.TestCase):
         (self.take / "audio-offsets.json").write_text(json.dumps(self.limits))
         with wave.open(str(self.take / "device.wav"), "wb") as sink:
             sink.setparams((1, 2, rate, 0, "NONE", "not compressed"))
-            sink.writeframes(struct.pack("<hh", 2000, -2000) * (5 * rate // 2))
+            for level, frames in ((2000, rate), (3000, rate), (0, rate // 4),
+                                  (12000, 7 * rate // 4), (2000, rate)):
+                sink.writeframes(struct.pack("<h", level) * frames)
 
     def save_events(self):
         (self.take / "terminal.jsonl").write_text(
@@ -44,10 +92,25 @@ class FilmTest(unittest.TestCase):
         )
 
     def test_opening_requires_live_speech_in_first_ten_seconds(self):
-        self.events[3][1] = "Still waiting\r\n"
-        self.save_events()
-        with self.assertRaisesRegex(ValueError, "opening"):
-            validate_take(self.take)
+        for line in ('echo "Pressure check ready." > /dev/speech/say\r\n',
+                     "Request ID: 5\r\n", "+1300 ms  1 5 0  speech started\r\n"):
+            with self.subTest(line=line):
+                original = [entry.copy() for entry in self.events]
+                self.events = [[moment, text.replace(line, "")] for moment, text in original]
+                self.save_events()
+                with self.assertRaisesRegex(ValueError, "opening"):
+                    validate_take(self.take)
+                self.events = original
+
+    def test_cut_requires_the_returned_routine_id_and_forward_times(self):
+        for replacement in ("+1330 ms  2 6 2", "+1350 ms  2 7 2"):
+            with self.subTest(stop=replacement):
+                original = self.events[8][1]
+                self.events[8][1] = original.replace("+1330 ms  2 7 2", replacement)
+                self.save_events()
+                with self.assertRaisesRegex(ValueError, "interrupt"):
+                    validate_take(self.take)
+                self.events[8][1] = original
 
     def test_rejects_missing_sound_in_one_scene(self):
         self.limits[2] = self.limits[1]
@@ -71,6 +134,19 @@ class FilmTest(unittest.TestCase):
         render(self.take)
         check(self.take)
         self.assertEqual(len(list((self.take / "film").glob("*.png"))), 3)
+        with Image.open(self.take / "film" / "interrupt.png") as picture:
+            strip = picture.crop((34, 565, 1247, 650))
+            cut = (255, 199, 105)
+            waveform = (145, 230, 186)
+            markers = [x for x in range(strip.width) if strip.getpixel((x, 30)) == cut]
+            self.assertTrue(markers)
+            self.assertAlmostEqual(markers[-1] / strip.width, 0.5, places=2)
+            heights = [sum(strip.getpixel((x, y)) == waveform for y in range(strip.height))
+                       for x in (100, 540, 900)]
+            self.assertGreater(heights[0], heights[1])
+            self.assertGreater(heights[2], heights[0])
+        with Image.open(self.take / "film" / "opening.png") as picture:
+            self.assertNotIn(cut, picture.getdata())
         captions = self.take / "film" / "captions.srt"
         original = captions.read_text()
         captions.write_text(original.replace("00:00:10,000", "00:00:11,000", 1))
