@@ -34,3 +34,12 @@ For each condition: how many of the 100 alerts started on the next block, and th
 - The load is our own spinning engine threads, not real speech synthesis.
 - The run holds the shared timing lock (`flock /tmp/qnx-timing.lock`) only for the measured step. It waits outside the lock until 10 or fewer machines are active, takes the lock, checks again at once, and lets the lock go if the count rose. A failed, empty or slow machine list counts as no room.
 - Each condition runs once. A failed or partial run is recorded and counted, not hidden.
+
+## Not run (added before any measurement)
+
+Two facts found while adding the switch, before any run:
+
+1. The busy check starts its test machine with 1 CPU (`boot+=(--cpus 1)` in `tests/target/t7-alert.sh`), not 2. The "Why a new run" section above was wrong about that: in the earlier run the busy engine already filled the only CPU.
+2. The busy check sends sound to a file, and the service writes file blocks at once, with no clock (`write_wav` in `src/service/qnx/output.c`; only the sound device path waits on time). The pass rule is the alert's position in the file, the next 256 sample block. A thread that gets less CPU time writes the same block later, at the same position. So no CPU load can change this pass rule, under either priority setting.
+
+So this run cannot show whether the priorities matter, and we did not run it. Showing that needs the busy load with real sound device output and a clock on each alert, which the check does not support today (it refuses the busy load with device output). No run was made, so none is counted.
