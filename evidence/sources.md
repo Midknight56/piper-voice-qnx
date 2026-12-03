@@ -1,14 +1,17 @@
 # Sources
 
-## Distracted driving, United States
+## Control room operators, United States
 
-Report: [NHTSA, Traffic Safety Facts Research Note, Distracted Driving 2019, DOT HS 813 111, April 2021](https://crashstats.nhtsa.dot.gov/Api/Public/ViewPublication/813111).
-Opened 3 December 2026 (HTTP 200, PDF, 7 pages).
+Page: [US Bureau of Labor Statistics, Occupational Outlook Handbook, Power Plant Operators, Distributors, and Dispatchers](https://www.bls.gov/ooh/production/power-plant-operators-distributors-and-dispatchers.htm).
+Opened 3 December 2026 (HTTP 200).
 
-Quote, page 1: "In 2019 there were 3,142 people killed and an estimated additional 424,000 people injured in motor
-vehicle crashes involving distracted drivers."
+Quote: "Power plant operators, distributors, and dispatchers held about 43,700 jobs in 2025."
 
-Table 1 of the same report: 3,142 fatalities in distraction affected crashes, 9% of 36,096.
+Quote: "Operators, distributors, and dispatchers who work in control rooms generally sit or stand at a control station."
+
+Quote: "Power plant operators must monitor plant equipment and take action if problems arise."
+
+These are one group of console operators, so the figure is a floor for the named user, not the whole market.
 
 ## Workplace alarms, United States
 
