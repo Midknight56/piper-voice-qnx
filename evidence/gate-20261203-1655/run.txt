@@ -1,0 +1,10 @@
+PV GATE START 02:13 PM active 4 free 47 GB main 9e63fa1 Merge timing results, priority test and test fixes
+Timing lock taken 03:02 PM with 4 active guests
+Timing lock released 03:10 PM
+Timing lock taken 03:56 PM with 4 active guests
+Timing lock released 03:57 PM
+Timing lock taken 04:34 PM with 2 active guests
+Timing lock released 04:35 PM
+Timing lock taken 04:54 PM with 2 active guests
+Timing lock released 04:55 PM
+PV GATE END rc=0 04:55 PM active 3 run build/gate/run.iQxEr2u0

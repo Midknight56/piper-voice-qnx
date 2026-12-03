@@ -1,0 +1,12 @@
+T0 PASS. PASS hello in stdout and slog2
+T1 PASS. PASS T1 reproduced the original Piper byte order diagnostic
+T2 PASS. PASS T2 matching Hello samples and built both handoff engines
+T3 PASS. T3: 37 passed, 0 failed, 4 skipped.
+T4 PASS. PASS T4 queue, lanes, cache, fade and sound recovery
+T5 PASS. PASS T5 speech file through say, control and events
+T6a PASS. PASS T6a 50 of 50 clips matched. Lowest correlation 0.995391.
+T6b PASS. PASS T6b word error rate 1.33 % (4 of 300). 46 of 50 sentences word perfect.
+T7 PASS. PASS T7 cut in 1000 times and played a cached alert with the engine stopped
+T8 PASS. PASS T8 10000 attempts, 2100 accepted alert IDs accounted for, 100 restarts, no hang
+T9 PASS. PASS T9 client, command and alert access
+PASS every row has one result line

@@ -1,0 +1,7 @@
+PASS T6a rejected cut speech, correlation 0.698239.
+PASS T6a rejected silenced speech, correlation 0.118052.
+PASS T6a rejected inserted gap, correlation 0.076762.
+PASS T6a rejected wrong sentence, correlation 0.003424.
+PASS T6a rejected repeated block, correlation 0.636003.
+PASS T6a rejected dropped block, correlation 0.598725.
+PASS T6a 50 of 50 clips matched. Lowest correlation 0.995391.
