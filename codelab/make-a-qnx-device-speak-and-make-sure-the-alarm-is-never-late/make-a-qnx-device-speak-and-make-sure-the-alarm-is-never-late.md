@@ -3,7 +3,7 @@ id: make-a-qnx-device-speak-and-make-sure-the-alarm-is-never-late
 categories: qnx, audio
 tags: intermediate, audio, speech
 status: Published
-published: 2026-12-02
+published: 2026-12-03
 authors: Adrian Ferguson
 
 # Make a QNX device speak, and make sure the alarm is never late
@@ -31,12 +31,13 @@ bash scripts/build.sh
 
 ```text
 [Output cut.]
+mkdir -p build/host
+[Output cut.]
 mkdir -p build/qnx-x86_64
 [Output cut.]
 mkdir -p build/qnx-aarch64
 [Output cut.]
 ```
-<!-- output from evidence/build-after.txt; rerun after the window -->
 
 The build puts the service in a folder for each target. Use the `x86_64` build in the steps below.
 
@@ -47,15 +48,14 @@ Duration: 10:00
 The [engine setup](../../src/engine/tests/stream.sh) builds the pinned speech library in a guest. It downloads and checks the Joe voice files and saves a sample on the host. It stops its guest when it exits.
 
 ```bash
-bash src/engine/tests/stream.sh piper-voice-qnx-g1 --native
+bash src/engine/tests/stream.sh piper-voice-qnx-g31 --native
 ```
 
 ```text
 [Output cut.]
-PASS request 701: 84 blocks, 21504 samples, DONE
-PASS saved Hello to a mono WAV file with 21504 frames
+PASS request 701: 83 blocks, 21248 samples, DONE
+PASS saved Hello to a mono WAV file with 21248 frames
 ```
-<!-- output from src/engine/tests/after.txt; rerun after the window -->
 
 Build the [word checker](../../tests/target/listen-handoff.md#setup-the-local-recognizer) on the host. It reads the words from a sound file.
 
@@ -72,57 +72,28 @@ printf '%s  %s\n' 137c40403d78fd54d454da0f9bd998f78703390c \
     build/listen/ggml-base.en.bin | sha1sum -c
 ```
 
+```text
+[Output cut.]
+[100%] Built target whisper-cli
+build/listen/ggml-base.en.bin: OK
+```
+
 ## Say a sentence and check the saved words
 
 Duration: 04:00
 
-Start a clean guest. Run the service in WAV mode, which saves sound to a file. Wait for the voice engine to connect using [the speech file test helper](../../src/service/qnx/tests/devices.py). Ask the service to speak, then wait for its queue to empty. The first client command prints a request number. The second returns when the service is idle.
+The [speech script](../../scripts/codelab-say.sh) starts a clean guest and saves the sound to a WAV file. It waits for the speech device files and the voice engine. The client prints a request number, then waits for the service to finish speaking.
 
 ```bash
-(
-    set -eo pipefail
-    vm=piper-voice-qnx-g2
-    piper=build/engine-test/piper
-    voice=en_US-joe-medium
-    sentence='The quick brown fox jumps over the lazy dog.'
-    output="build/qvoice-file-test/$vm"
-    mkdir -p "$output"
-    while ! error=$(tools/qvm up "$vm" 2>&1 >/dev/null); do
-        case "$error" in
-            *"limit reached:"*) sleep 60 ;;
-            *"did not answer ssh"*) tools/qvm down "$vm" >/dev/null; exit 1 ;;
-            *) printf '%s\n' "$error" >&2; exit 1 ;;
-        esac
-    done
-    trap 'tools/qvm down "$vm" >/dev/null' EXIT
-    remote=$(tools/qvm ssh "$vm" 'mktemp -d "$HOME/qvoice-file.XXXXXXXX"')
-    [[ $remote =~ ^/[a-zA-Z0-9_./-]+$ ]]
-    tools/qvm ssh "$vm" "mkdir '$remote/models'"
-    tools/qvm put "$vm" build/qnx-x86_64/{qvoice,speechctl} \
-        "$piper/"{qvoice-engine,libpiper.so,espeak-ng-data.tgz} \
-        src/service/qnx/tests/devices.py "$remote/"
-    tools/qvm put "$vm" "$piper/$voice.onnx" "$piper/$voice.onnx.json" "$remote/models/"
-    tools/qvm sudo "$vm" 'apk add onnxruntime=1.24.4-r0' >"$output/runtime.log" 2>&1
-    tools/qvm ssh "$vm" "cd '$remote' && chmod 755 ./qvoice ./qvoice-engine ./speechctl && tar xzf espeak-ng-data.tgz"
-    tools/qvm sudo "$vm" "cd '$remote' && exec ./qvoice --wav '$remote/speech.wav' </dev/null >service.log 2>&1" \
-        >"$output/service-ssh.log" 2>&1 &
-    tools/qvm sudo "$vm" "cd '$remote' && export LD_LIBRARY_PATH='$remote' && \
-        exec nice -n 5 ./qvoice-engine '$voice' '$remote/models' '$remote/espeak-ng-data' 22050 \
-        </dev/null >engine.log 2>&1" >"$output/engine-ssh.log" 2>&1 &
-    tools/qvm ssh "$vm" "cd '$remote' && python3 -c 'import devices; devices.wait_state(idle=1, engine=1)'"
-    tools/qvm ssh "$vm" "cd '$remote' && ./speechctl say '$sentence' && ./speechctl wait 5000"
-    tools/qvm get "$vm" "$remote/speech.wav" "$output/"
-    bash tests/target/listen.sh "$output/speech.wav" "$sentence"
-)
+bash scripts/codelab-say.sh piper-voice-qnx-g32 "The quick brown fox jumps over the lazy dog."
 ```
 
 ```text
-[Output cut.]
+1
 Readback matched 'The quick brown fox jumps over the lazy dog.'.
 ```
-<!-- output from src/service/qnx/tests/file-after.txt; rerun after the window -->
 
-The saved result comes from the [speech file test](../../src/service/qnx/tests/file.sh) with the same voice and sentence. The word check ignores case and punctuation. Find the new file at `build/qvoice-file-test/piper-voice-qnx-g2/speech.wav`. The guest stops when the block ends.
+The script uses the same voice and sentence as the [speech file test](../../src/service/qnx/tests/file.sh). The word check ignores case and punctuation. Find the new file at `build/qvoice-file-test/piper-voice-qnx-g32/speech.wav`. The script stops its guest when it exits.
 
 ## Check where a saved alarm cuts in
 
@@ -135,21 +106,21 @@ The check then stops the engine and sends the saved alert again. It reads the ne
 ```bash
 (
     status=0
-    QV_T7_ATTEMPTS=3 QV_T7_DIRECT=0 bash tests/target/t7-alert.sh piper-voice-qnx-g3 || status=$?
-    tools/qvm down piper-voice-qnx-g1
-    tools/qvm down piper-voice-qnx-g2
-    tools/qvm down piper-voice-qnx-g3
+    QV_T7_ATTEMPTS=3 QV_T7_DIRECT=0 bash tests/target/t7-alert.sh piper-voice-qnx-g33 || status=$?
+    tools/qvm down piper-voice-qnx-g31
+    tools/qvm down piper-voice-qnx-g32
+    tools/qvm down piper-voice-qnx-g33
     exit "$status"
 )
 ```
 
 ```text
 PASS first alert sample 256, value 13000, cut ID 1
-PASS next block starts the cached alert in 1000 of 1000 attempts
+PASS next block starts the cached alert in 3 of 3 attempts
 PASS uncached alert uses the engine
-PASS engine stopped, alert ID 2002, first sample 512256
-[Output cut.]
+PASS engine stopped, alert ID 8, first sample 1792
+PASS invalid replacement keeps the verified bank
+PASS caller denied at open and on reload
 ```
-<!-- output from tests/target/t7-after.txt; rerun after the window -->
 
-The saved run used 1,000 attempts. In this lab, check for 3 of 3. The alert number and first sample after engine shutdown depend on the number of attempts. The result measures where the service put the saved alert in the file.
+Check for 3 of 3. The result shows where the service put the saved alert in the file.
