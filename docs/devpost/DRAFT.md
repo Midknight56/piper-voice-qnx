@@ -1,0 +1,74 @@
+# Piper Speech Service
+
+Turn text into local speech and let urgent alerts cut in while routine messages are playing.
+<!-- 92 characters -->
+
+## Judging criteria at a glance
+
+**Technological Implementation**. All 2,100 accepted alerts in the load test had an end record. [Check it](../../tests/target/t8-after.txt)
+
+**Design**. Urgent alerts have their own queue. A saved alert cut in at the next sound block on all 1,000 attempts. The test also played a saved alert with the engine stopped. [Check it](../../tests/target/t7-after.txt)
+
+**Potential Impact**. Spoken alerts let a driver or a machine operator keep their eyes on the work instead of a screen. In the United States, over 3,100 people were killed in crashes involving a distracted driver in 2019 ([CDC](https://www.cdc.gov/distracted-driving/about/index.html)). An English word check matched 48 recorded sentences word for word. [Check it](../../tests/target/t6-after.txt)
+
+**Innovation & AI Creativity**. Piper makes speech on demand while the service keeps known alerts ready to play. In quiet runs, the lowest score for how closely the captured sound matched the direct file was 0.995391. [Check it](../../tests/target/t6-pcm-status.txt)
+
+## In short
+
+People who monitor equipment can miss messages when their eyes are busy. Apps send text to the service and hear it spoken locally. Urgent alerts can interrupt routine speech.
+
+## What it does
+
+Apps write routine text to `/dev/speech/say` and urgent text to `/dev/speech/alert` on QNX 8.0. [Project README](../../README.md)
+
+The service plays speech through a sound device or writes it to a file. Apps can read events to learn whether a request ended or was cut short. [Service code](../../src/service/qnx/qvoice.c) and [sound output](../../src/service/qnx/output.c)
+
+## How it was built
+
+The QNX resource manager makes the speech endpoints available as device files. The service uses QNX system logging in its log mode. [`src/service/qnx/qvoice.c`](../../src/service/qnx/qvoice.c)
+
+The service and engine use QNX messages and pulses, which are short notifications. They pass sound blocks through memory both processes can read. [`src/service/qnx/service.c`](../../src/service/qnx/service.c) and [`src/engine/engine.c`](../../src/engine/engine.c)
+
+The build uses qcc, the QNX C compiler driver. The sound test starts `io-snd`, the QNX sound service, with the Virtio driver for virtual machines. [`cmake/qnx-toolchain.cmake`](../../cmake/qnx-toolchain.cmake) and [`src/service/qnx/tests/sound.sh`](../../src/service/qnx/tests/sound.sh)
+
+## Challenges
+
+The eSpeak NG build needed a fallback to handle byte order. Piper also needed to shield its version fields from device macros, use the supplied language data path and write the actual length into WAV files. [Port record](../../PORTING.md)
+
+Playback tests run in an x86_64 virtual machine. The ARM build was checked by compiling it. [ARM build record](../../evidence/build-after.txt)
+
+On a busy shared host, the playback queue could run empty and lose a block of sound. Alerts can also be rejected when the queue is full or speech is unavailable. [Busy host runs](../../evidence/playback-busy.txt) and [load test](../../tests/target/t8-after.txt)
+
+## What we learned
+
+Keeping known alerts ready to play lets them sound even when the engine stops. Load tests also need to count accepted alerts and rejected requests separately. [Alert test](../../tests/target/t7-after.txt) and [load test](../../tests/target/t8-after.txt)
+
+## What is next
+
+Make playback more reliable on a busy shared host. Run the service on ARM hardware and check speech there.
+
+## Built with
+
+- C
+- C++
+- QNX
+- Piper
+- eSpeak NG
+- ONNX Runtime
+- Virtio Sound
+
+## Upstream project URL
+
+https://github.com/OHF-Voice/piper1-gpl
+
+## Pull request URL
+
+Pull request URL: N/A until opened
+
+## Codelab
+
+pending: codelab comes after the quiet window
+
+## Video guide
+
+pending: live film comes after the quiet window

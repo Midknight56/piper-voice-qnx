@@ -15,7 +15,7 @@ The next full run passed every other row. T6 passed 48 of 50. Both models
 misread one rate aligned clip. A second clip had a fit outside the length limit.
 
 Single test argument
-bash scripts/gate.sh --case 'T0 T1' l2-sol-a-2
+bash scripts/gate.sh --case 'T0 T1' piper-voice-qnx-g1-2
 Exit 0 with no tests run.
 
 T7 receipt

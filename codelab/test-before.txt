@@ -1,0 +1,122 @@
+FFFFFFFFFFFFF
+======================================================================
+FAIL: test_accepts_complete_lab (__main__.CodelabCheckTest.test_accepts_complete_lab)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-10-Z2/codelab/test_check.py", line 49, in test_accepts_complete_lab
+    self.assertEqual(run.returncode, 0, run.stderr)
+AssertionError: 2 != 0 : /usr/bin/python3: can't open file '/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-10-Z2/codelab/check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_rejects_invalid_lab (__main__.CodelabCheckTest.test_rejects_invalid_lab) (diagnostic='missing metadata')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-10-Z2/codelab/test_check.py", line 69, in test_rejects_invalid_lab
+    self.assertEqual(run.returncode, 1, run.stderr)
+AssertionError: 2 != 1 : /usr/bin/python3: can't open file '/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-10-Z2/codelab/check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_rejects_invalid_lab (__main__.CodelabCheckTest.test_rejects_invalid_lab) (diagnostic='authors')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-10-Z2/codelab/test_check.py", line 69, in test_rejects_invalid_lab
+    self.assertEqual(run.returncode, 1, run.stderr)
+AssertionError: 2 != 1 : /usr/bin/python3: can't open file '/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-10-Z2/codelab/check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_rejects_invalid_lab (__main__.CodelabCheckTest.test_rejects_invalid_lab) (diagnostic='id')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-10-Z2/codelab/test_check.py", line 69, in test_rejects_invalid_lab
+    self.assertEqual(run.returncode, 1, run.stderr)
+AssertionError: 2 != 1 : /usr/bin/python3: can't open file '/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-10-Z2/codelab/check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_rejects_invalid_lab (__main__.CodelabCheckTest.test_rejects_invalid_lab) (diagnostic='difficulty')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-10-Z2/codelab/test_check.py", line 69, in test_rejects_invalid_lab
+    self.assertEqual(run.returncode, 1, run.stderr)
+AssertionError: 2 != 1 : /usr/bin/python3: can't open file '/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-10-Z2/codelab/check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_rejects_invalid_lab (__main__.CodelabCheckTest.test_rejects_invalid_lab) (diagnostic='Duration')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-10-Z2/codelab/test_check.py", line 69, in test_rejects_invalid_lab
+    self.assertEqual(run.returncode, 1, run.stderr)
+AssertionError: 2 != 1 : /usr/bin/python3: can't open file '/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-10-Z2/codelab/check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_rejects_invalid_lab (__main__.CodelabCheckTest.test_rejects_invalid_lab) (diagnostic='Duration')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-10-Z2/codelab/test_check.py", line 69, in test_rejects_invalid_lab
+    self.assertEqual(run.returncode, 1, run.stderr)
+AssertionError: 2 != 1 : /usr/bin/python3: can't open file '/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-10-Z2/codelab/check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_rejects_invalid_lab (__main__.CodelabCheckTest.test_rejects_invalid_lab) (diagnostic='missing.md')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-10-Z2/codelab/test_check.py", line 69, in test_rejects_invalid_lab
+    self.assertEqual(run.returncode, 1, run.stderr)
+AssertionError: 2 != 1 : /usr/bin/python3: can't open file '/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-10-Z2/codelab/check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_rejects_invalid_lab (__main__.CodelabCheckTest.test_rejects_invalid_lab) (diagnostic='missing.md')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-10-Z2/codelab/test_check.py", line 69, in test_rejects_invalid_lab
+    self.assertEqual(run.returncode, 1, run.stderr)
+AssertionError: 2 != 1 : /usr/bin/python3: can't open file '/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-10-Z2/codelab/check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_rejects_invalid_lab (__main__.CodelabCheckTest.test_rejects_invalid_lab) (diagnostic='dash between words')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-10-Z2/codelab/test_check.py", line 69, in test_rejects_invalid_lab
+    self.assertEqual(run.returncode, 1, run.stderr)
+AssertionError: 2 != 1 : /usr/bin/python3: can't open file '/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-10-Z2/codelab/check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_rejects_invalid_lab (__main__.CodelabCheckTest.test_rejects_invalid_lab) (diagnostic='forbidden name')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-10-Z2/codelab/test_check.py", line 69, in test_rejects_invalid_lab
+    self.assertEqual(run.returncode, 1, run.stderr)
+AssertionError: 2 != 1 : /usr/bin/python3: can't open file '/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-10-Z2/codelab/check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_rejects_invalid_lab (__main__.CodelabCheckTest.test_rejects_invalid_lab) (diagnostic='forbidden name')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-10-Z2/codelab/test_check.py", line 69, in test_rejects_invalid_lab
+    self.assertEqual(run.returncode, 1, run.stderr)
+AssertionError: 2 != 1 : /usr/bin/python3: can't open file '/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-10-Z2/codelab/check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_rejects_invalid_lab (__main__.CodelabCheckTest.test_rejects_invalid_lab) (diagnostic='forbidden name')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-10-Z2/codelab/test_check.py", line 69, in test_rejects_invalid_lab
+    self.assertEqual(run.returncode, 1, run.stderr)
+AssertionError: 2 != 1 : /usr/bin/python3: can't open file '/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-10-Z2/codelab/check.py': [Errno 2] No such file or directory
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.543s
+
+FAILED (failures=13)

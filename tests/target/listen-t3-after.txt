@@ -1,4 +1,4 @@
-T3 logs in build/upstream-tests/l2-sol-b-1/run.U7Ke25s3
+T3 logs in build/upstream-tests/piper-voice-qnx-g2-1/run.U7Ke25s3
 PASS PiperTest.CreateNullModelPath
 PASS PiperTest.CreateNullConfigPath
 PASS PiperTest.PiperSynthesis

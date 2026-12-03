@@ -8,7 +8,7 @@ A local text to speech service for QNX 8.0 that lets urgent alerts interrupt rou
 
 **Design**. Urgent alerts have their own queue. A saved alert cut into routine speech at the next sound block in 1,000 of 1,000 attempts. The test also played a saved alert with the speech engine stopped. [Check it](tests/target/t7-after.txt)
 
-**Potential Impact**. Spoken messages can help operators who need to watch their work instead of a screen. The English word check read 48 of 50 recorded sentences word for word. [Check it](tests/target/t6-after.txt)
+**Potential Impact**. Spoken messages let a driver or a machine operator keep their eyes on the work instead of a screen. In the United States, over 3,100 people were killed in crashes involving a distracted driver in 2019 ([CDC](https://www.cdc.gov/distracted-driving/about/index.html)). The English word check read 48 of 50 recorded sentences word for word. [Check it](tests/target/t6-after.txt)
 
 **Innovation & AI Creativity**. The voice model makes speech on demand. The service keeps ready to play sound for urgent alerts. In three quiet runs, the lowest score for how closely the recorded sound matched the direct file was 0.995391. [Check it](tests/target/t6-pcm-status.txt)
 

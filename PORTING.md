@@ -42,7 +42,7 @@ Run from the checkout in WSL. Set `VM` to a machine name assigned to you. The vo
 ```bash
 (
     set -euo pipefail
-    VM=l2-sol-e-1
+    VM=piper-voice-qnx-g5-1
     source ~/qnx800/qnxsdp-env.sh
     work=$(mktemp -d)
     voice=en_US-joe-medium.onnx

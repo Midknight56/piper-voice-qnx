@@ -4,7 +4,7 @@
 set -eu
 qvm_tool=${QVM_TOOL:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/tools/qvm}
 cd "$(dirname "$0")/../.."
-vm=${1:-helper-lane2-2}
+vm=${1:-piper-voice-qnx-g0-2}
 test -s build/qnx-x86_64/qvoice || { echo 'Missing build/qnx-x86_64/qvoice'; exit 1; }
 [[ $vm =~ ^[a-z0-9][a-z0-9-]{0,30}$ ]] || exit 2
 exec 8>"${TMPDIR:-/tmp}/qvoice-t0-$vm.lock"
