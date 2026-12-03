@@ -70,7 +70,8 @@ class Session:
 
     def record(self, start):
         self.receive(time.monotonic() + 30)
-        self.send(b"cd /tmp/piper-film")
+        # The terminal under sudo has output processing off (-opost), so lines end in bare line feeds.
+        self.send(b"stty +opost +onlcr; cd /tmp/piper-film")
         self.receive(time.monotonic() + 5)
         self.origin = time.monotonic()
         self.events.append([0, PROMPT])
