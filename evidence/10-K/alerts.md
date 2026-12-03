@@ -7,6 +7,8 @@ when the write began.
 
 All three direct captures with the software mixer used sound source
 a42d7f78a230a43fbe0ce6e9efcf587e7c9cf096.
+All numbers on this page use that earlier driver. See the
+[shipped driver timing](../10-T.md) for the current measurements.
 
 | Build | Guests at boot | Alert cuts | Median ms | 99th percentile ms | Highest ms | Largest observation half range ms |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

@@ -1,0 +1,23 @@
+Service commit: 8f3fceeb28ac34a7182e4dd604bc83e27537987a
+Sound source commit: 71e1f8b5d81c4798ebef5176dd166fb6fe9b2a12
+Software mixer: off
+T7 active guests at boot: 8
+Alert 722: midpoint 58.701 ms, bounds 57.954 to 59.449 ms, request interval 0.481 ms, capture read interval 1.014 ms
+Alert 649: midpoint 57.819 ms, bounds 57.285 to 58.352 ms, request interval 0.427 ms, capture read interval 0.640 ms
+Alert 197: midpoint 56.750 ms, bounds 56.176 to 57.324 ms, request interval 0.511 ms, capture read interval 0.638 ms
+Alert 308: midpoint 56.736 ms, bounds 56.210 to 57.262 ms, request interval 0.449 ms, capture read interval 0.603 ms
+Alert 737: midpoint 56.672 ms, bounds 56.145 to 57.199 ms, request interval 0.448 ms, capture read interval 0.606 ms
+Alert 807: midpoint 56.621 ms, bounds 56.061 to 57.180 ms, request interval 0.517 ms, capture read interval 0.602 ms
+Alert 535: midpoint 56.543 ms, bounds 55.962 to 57.123 ms, request interval 0.558 ms, capture read interval 0.603 ms
+Alert 680: midpoint 56.153 ms, bounds 55.632 to 56.673 ms, request interval 0.439 ms, capture read interval 0.602 ms
+Alert 635: midpoint 55.780 ms, bounds 55.246 to 56.314 ms, request interval 0.466 ms, capture read interval 0.602 ms
+Alert 955: midpoint 55.758 ms, bounds 55.244 to 56.273 ms, request interval 0.429 ms, capture read interval 0.599 ms
+T7 alert request to capture, 1000 samples. Median 36.476 ms, 99th 55.424 ms, highest 58.701 ms. Largest observation half range 1.177 ms.
+PASS direct capture starts the alert at the next speech block in 1000 of 1000 attempts
+PASS direct capture includes speech after a rate change
+PASS direct capture includes all 24 saved alert parts in order with the engine stopped
+PASS saved alert spans 13312 of 13312 frames from its lead part to its guard part
+Room before boot: 6 active guests, 25919 MiB free on Windows.
+T7 active guests at end: 6
+Service sound settings: rate 22050, speech block 256 frames, period 126 frames, buffer 504 frames.
+T7 exit status: 0

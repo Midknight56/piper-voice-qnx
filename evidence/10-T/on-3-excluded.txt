@@ -1,0 +1,27 @@
+Service commit: 8f3fceeb28ac34a7182e4dd604bc83e27537987a
+Sound source commit: 71e1f8b5d81c4798ebef5176dd166fb6fe9b2a12
+Software mixer: on
+T7 active guests at boot: 5
+ValueError: Expected 1000 timed alerts. Saw 1000 requests and 1001 onsets.
+Room before boot: 5 active guests, 42027 MiB free on Windows.
+T7 active guests at end: 4
+Service sound settings: rate 22050, speech block 256 frames, period 353 frames, buffer 1412 frames.
+T7 exit status: 1
+
+Checks on the saved recording
+PASS direct capture starts the alert at the next speech block in 1000 of 1000 attempts
+PASS direct capture includes speech after a rate change
+PASS direct capture includes all 24 saved alert parts in order with the engine stopped
+PASS saved alert spans 13300 of 13312 frames from its lead part to its guard part
+Detected 1001 audio starts.
+Detected 1000 routine starts. Alert spacing is 512 frames.
+Unpaired audio start 317: frame 896760.
+Samples at its start: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12000, 12000, 12000, 12000, 12000, 12000, 12000, 12000, 12000, 12000, 12000, 12000]
+Audio start at frame 891662 stayed in the alert band for 500 frames.
+Audio start at frame 894482 stayed in the alert band for 500 frames.
+Audio start at frame 896760 stayed in the alert band for 337 frames.
+Audio start at frame 900827 stayed in the alert band for 500 frames.
+Starts 316 and 317: frames 894482 and 896760; 2278 frames apart (51.655 ms).
+Starts 1 and 2: frames 542 and 3362; 2820 frames apart (63.946 ms).
+Starts 2 and 3: frames 3362 and 6182; 2820 frames apart (63.946 ms).
+Starts 3 and 4: frames 6182 and 9002; 2820 frames apart (63.946 ms).
