@@ -4,6 +4,7 @@
 #include <fcntl.h>
 #include <math.h>
 #include <pthread.h>
+#include <sched.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -22,6 +23,7 @@
 #define RETRY_MS 250u
 #define RING_WAIT_MS 2u
 #define WORKER_DONE_PULSE (_PULSE_CODE_MINAVAIL + 1)
+#define ENGINE_PRIORITY 8
 
 struct engine_session {
     struct qv_ring *ring;
@@ -328,6 +330,14 @@ int main(int argc, char **argv)
         fprintf(stderr, "Usage: qvoice-engine VOICE MODEL_DIR ESPEAK_DATA SAMPLE_RATE\n");
         return EXIT_FAILURE;
     }
+#ifndef QV_TEST_NO_PRIORITIES
+    /* Synthesis and library threads inherit this priority when created. */
+    struct sched_param param = {.sched_priority = ENGINE_PRIORITY};
+    int status = pthread_setschedparam(pthread_self(), SCHED_RR, &param);
+    if (status != EOK)
+        fprintf(stderr, "Speech engine: could not set round robin priority %d: %s\n",
+                ENGINE_PRIORITY, strerror(status));
+#endif
     struct piper_voice *voice = piper_voice_open(argv[1], argv[2], argv[3], rate);
     if (!voice) {
         fprintf(stderr, "Could not load voice %s at %lu Hz\n", argv[1], rate);

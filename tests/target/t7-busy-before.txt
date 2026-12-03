@@ -1,0 +1,18 @@
+T7 active guests at boot: 9
+PASS first alert sample 256, value 13000, cut ID 1
+PASS next block starts the cached alert in 1000 of 1000 attempts
+PASS uncached alert uses the engine
+PASS engine stopped, alert ID 2002, first sample 512256
+PASS invalid replacement keeps the verified bank
+PASS caller denied at open and on reload
+PASS engine was busy before each of the 1000 alert requests
+Engine requests RR 10
+Service requests RR 10
+Sound output RR 10
+Engine messages RR 10
+Engine synthesis RR 10
+FAIL T7 engine, request and sound priorities differ from the expected order.
+Test exit 1.
+
+The priority check rejected the default settings. The busy alert check still
+passed all 1000 attempts with the application priority calls disabled.
