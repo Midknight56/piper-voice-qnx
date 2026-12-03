@@ -1,0 +1,2 @@
+FAIL repeated underrun on write: frame 4 expected 5, got 13 (12 captured)
+Clip 1 sent 13 frames. Expected 8 with padding.

@@ -15,12 +15,16 @@ def check_xrun_snapshots(clip, events, sent, written):
     last_frame = 0
     position = 0
     probes = 0
+    replay_index = -1
+    replayed = 0
     while position < len(events):
         name, _, frame, _, result = events[position]
         written += frame - last_frame
         last_frame = frame
         if name == 'configured' or (name == 'prepare' and result == 0):
             written = 0
+        if name == 'replay' and position != replay_index:
+            raise ValueError(f'Clip {clip} has a replay without a playback snapshot at frame {frame}.')
         if name not in triggers:
             position += 1
             continue
@@ -42,7 +46,15 @@ def check_xrun_snapshots(clip, events, sent, written):
                              f'The snapshot reports {snapshot[3][-1]}.')
         probes += 1
         position += size + 1
-    return probes, written + sent - last_frame
+        if position + 1 < len(events) and events[position + 1][0] == 'replay':
+            prepare, replay = events[position:position + 2]
+            unplayed = written - snapshot[2][-1]
+            if (prepare[0] != 'prepare' or prepare[-1] != 0 or prepare[2] != frame
+                    or replay[2] != frame or replay[3] != unplayed or unplayed <= 0):
+                raise ValueError(f'Clip {clip} has an invalid replay at frame {frame}.')
+            replay_index = position + 1
+            replayed += unplayed
+    return probes, written + sent - last_frame, replayed
 
 
 def check_trace(folder):
@@ -67,13 +79,16 @@ def check_trace(folder):
             samples = reference.getnframes()
         if status or not 0 < period <= buffer:
             raise ValueError(f'Clip {clip} has invalid service totals: {sent}, {period}, {buffer}, {status}.')
-        expected = ((samples + period - 1) // period) * period
+        count, written, replayed = check_xrun_snapshots(clip, events, sent, written)
+        probes += count
+        padding = [frames for name, _, _, frames, _ in events if name == 'start_padding']
+        if any(not 0 < frames <= period for frames in padding):
+            raise ValueError(f'Clip {clip} has invalid start padding.')
+        expected = ((samples + period - 1) // period) * period + sum(padding) + replayed
         if sent != expected:
-            raise ValueError(f'Clip {clip} sent {sent} frames. Expected {expected} with padding.')
+            raise ValueError(f'Clip {clip} sent {sent} frames. Expected {expected} with padding and replay.')
         if sum(name == 'start' for name, *_ in events) != 1:
             raise ValueError(f'Clip {clip} needs one playback start event.')
-        count, written = check_xrun_snapshots(clip, events, sent, written)
-        probes += count
         print(f'Clip {clip} sent {sent} frames for {samples} reference samples, period {period}, buffer {buffer}.')
         previous_time = 0
         for name, time, frame, frames, result in events:

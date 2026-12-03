@@ -20,7 +20,6 @@ struct pcm_trace_event {
 
 struct qv_pcm_trace {
     size_t submitted;
-    size_t written_since_prepare;
     size_t period;
     size_t buffer;
     size_t count;
@@ -28,6 +27,15 @@ struct qv_pcm_trace {
     bool started;
     bool incomplete;
     struct pcm_trace_event *events;
+};
+
+struct qv_pcm_history {
+    size_t capacity;
+    size_t count;
+    /* The first sent frames were accepted by the device. The rest wait. */
+    size_t sent;
+    snd_pcm_uframes_t played;
+    uint8_t frames[];
 };
 
 static void trace_open(struct qv_output *output)
@@ -69,25 +77,23 @@ static void trace_event(struct qv_output *output, const char *name, size_t frame
     };
 }
 
-static void trace_xrun(struct qv_output *output, const char *trigger, size_t frames, long result)
+static void trace_xrun(struct qv_output *output, const char *trigger, size_t frames, long result,
+                       int status, const snd_pcm_status_t *snapshot, snd_pcm_uframes_t position)
 {
     struct qv_pcm_trace *trace = output->pcm_trace;
     if (!trace || trace->incomplete)
         return;
 
     trace_event(output, trigger, frames, result);
-    snd_pcm_status_t *snapshot;
-    snd_pcm_status_alloca(&snapshot);
-    int status = snd_pcm_status(output->pcm, snapshot);
     snd_pcm_sframes_t delay;
     int delay_status = snd_pcm_delay(output->pcm, &delay);
 
     trace_event(output, "xrun_status", 0, status);
     if (status == 0) {
         trace_event(output, "xrun_pcm_state", 0, snd_pcm_status_get_state(snapshot));
-        trace_event(output, "xrun_pcm_position", 0,
-                    (long)snd_pcm_status_get_frame_count(output->pcm, snapshot));
-        trace_event(output, "xrun_pcm_written", 0, (long)trace->written_since_prepare);
+        struct qv_pcm_history *history = output->pcm_history;
+        trace_event(output, "xrun_pcm_position", 0, (long)position);
+        trace_event(output, "xrun_pcm_written", 0, (long)(history->played + history->sent));
         trace_event(output, "xrun_pcm_available", 0, (long)snd_pcm_status_get_avail(snapshot));
         trace_event(output, "xrun_pcm_delay", 0, (long)snd_pcm_status_get_delay(snapshot));
     }
@@ -167,15 +173,22 @@ int qv_output_open(struct qv_output *output, const char *path, unsigned rate)
     return wav_header(output, 0);
 }
 
+static void free_pcm_samples(struct qv_output *output)
+{
+    free(output->pcm_samples);
+    output->pcm_samples = NULL;
+    output->pcm_pending = 0;
+    free(output->pcm_history);
+    output->pcm_history = NULL;
+}
+
 static void close_pcm(struct qv_output *output)
 {
     if (output->pcm) {
         snd_pcm_close(output->pcm);
         output->pcm = NULL;
     }
-    free(output->pcm_samples);
-    output->pcm_samples = NULL;
-    output->pcm_pending = 0;
+    free_pcm_samples(output);
 }
 
 void qv_output_close(struct qv_output *output)
@@ -223,11 +236,8 @@ static int open_pcm(struct qv_output *output, unsigned rate)
             status = snd_pcm_hw_free(output->pcm);
         if (status < 0)
             close_pcm(output);
-        else {
-            free(output->pcm_samples);
-            output->pcm_samples = NULL;
-            output->pcm_pending = 0;
-        }
+        else
+            free_pcm_samples(output);
     } else {
         close_pcm(output);
     }
@@ -248,12 +258,19 @@ static int open_pcm(struct qv_output *output, unsigned rate)
     snd_pcm_uframes_t buffer, period;
     if (status == 0)
         status = snd_pcm_get_params(pcm, &buffer, &period);
-    if (status == 0 && (!period || period > rate / 10 || period > buffer))
+    if (status == 0 && (!period || period > rate / 10 || period > buffer ||
+        buffer > (SIZE_MAX - sizeof *output->pcm_history) / frame_bytes - 2 * period))
         status = -EINVAL;
     if (status == 0) {
+        /* Leave room beyond the device buffer for the next period and for
+         * samples whose playback has yet to be confirmed. */
+        size_t capacity = buffer + 2 * period;
         output->pcm_samples = calloc(period, frame_bytes);
-        if (!output->pcm_samples)
+        output->pcm_history = calloc(1, sizeof *output->pcm_history + capacity * frame_bytes);
+        if (!output->pcm_samples || !output->pcm_history)
             status = -ENOMEM;
+        else
+            output->pcm_history->capacity = capacity;
     }
     if (status < 0) {
         close_pcm(output);
@@ -263,75 +280,144 @@ static int open_pcm(struct qv_output *output, unsigned rate)
     output->pcm_buffer = buffer;
     output->pcm_period = period;
     output->pcm_frame_bytes = frame_bytes;
-    if (output->pcm_trace)
-        output->pcm_trace->written_since_prepare = 0;
     trace_event(output, "configured", period, (long)buffer);
     return 0;
 }
 
-static int write_period(struct qv_output *output)
+static int confirm_played(struct qv_output *output, const char *xrun, size_t frames, long result)
+{
+    struct qv_pcm_history *history = output->pcm_history;
+    snd_pcm_status_t *snapshot;
+    snd_pcm_status_alloca(&snapshot);
+    int status = snd_pcm_status(output->pcm, snapshot);
+    snd_pcm_uframes_t position = status == 0 ?
+        snd_pcm_status_get_frame_count(output->pcm, snapshot) : 0;
+    if (xrun)
+        trace_xrun(output, xrun, frames, result, status, snapshot, position);
+    else
+        trace_event(output, "pcm_position", history->played + history->sent,
+                    status == 0 ? (long)position : status);
+    if (status < 0)
+        return status;
+    /* Free space and delay can both look empty at an underrun. Retire only
+     * the frames confirmed by the playback position in this prepare cycle. */
+    if (position < history->played || position - history->played > history->sent)
+        return -EIO;
+    size_t played = position - history->played;
+    history->played = position;
+    history->sent -= played;
+    history->count -= played;
+    if (played)
+        memmove(history->frames, history->frames + played * output->pcm_frame_bytes,
+                history->count * output->pcm_frame_bytes);
+    return 0;
+}
+
+static int prepare_pcm(struct qv_output *output, size_t remaining)
+{
+    struct qv_pcm_history *history = output->pcm_history;
+    int status = snd_pcm_prepare(output->pcm);
+    trace_event(output, "prepare", remaining, status);
+    if (status == 0) {
+        if (history->sent)
+            trace_event(output, "replay", history->sent, 0);
+        history->sent = 0;
+        history->played = 0;
+    }
+    return status;
+}
+
+static int recover_pcm(struct qv_output *output, const char *xrun, size_t remaining,
+                       long result, bool draining)
+{
+    int status = confirm_played(output, xrun, remaining, result);
+    if (status < 0 || (draining && !output->pcm_history->count))
+        return status;
+    return prepare_pcm(output, remaining);
+}
+
+static int submit_pcm(struct qv_output *output)
 {
     snd_pcm_t *pcm = output->pcm;
+    struct qv_pcm_history *history = output->pcm_history;
     const struct timespec wait = {.tv_nsec = 1000000};
-    size_t count = output->pcm_period;
-    size_t sent = 0;
     snd_pcm_sframes_t available = 0;
-    struct qv_pcm_trace *trace = output->pcm_trace;
-    if (trace && !trace->started) {
-        trace->started = true;
-        trace->period = output->pcm_period;
-        trace->buffer = output->pcm_buffer;
-        trace_event(output, "start", count, 0);
-    }
-    for (unsigned attempt = 0; sent < count && attempt < 200; ++attempt) {
+    for (unsigned attempt = 0; history->sent < history->count && attempt < 200; ++attempt) {
         snd_pcm_state_t state = snd_pcm_state(pcm);
-        size_t remaining = count - sent;
-        if (state == SND_PCM_STATE_XRUN)
-            trace_xrun(output, "xrun_state", remaining, -EPIPE);
+        size_t remaining = history->count - history->sent;
         if (state == SND_PCM_STATE_XRUN || state == SND_PCM_STATE_SETUP) {
-            if (sent)
-                return pcm_status("write", -EPIPE);
-            int status = snd_pcm_prepare(pcm);
-            trace_event(output, "prepare", remaining, status);
+            int status = state == SND_PCM_STATE_XRUN ?
+                recover_pcm(output, "xrun_state", remaining, -EPIPE, false) :
+                (history->sent ? -EIO : prepare_pcm(output, remaining));
             if (status < 0)
                 return pcm_status("prepare", status);
-            if (trace)
-                trace->written_since_prepare = 0;
+            remaining = history->count - history->sent;
         }
+        if (remaining > output->pcm_period)
+            remaining = output->pcm_period;
         /* Some devices wait inside write even in nonblocking mode. Only
-         * submit when the ring has room for the entire remaining period. */
+         * submit when the ring has room for the whole write. */
         available = snd_pcm_avail_update(pcm);
-        if (available == -EPIPE)
-            trace_xrun(output, "xrun_available", remaining, (long)available);
+        if (available == -EPIPE) {
+            int status = recover_pcm(output, "xrun_available", remaining, (long)available, false);
+            if (status < 0)
+                return pcm_status("prepare", status);
+            continue;
+        }
         if (available < (snd_pcm_sframes_t)remaining) {
-            if (available < 0 && available != -EAGAIN && available != -EPIPE)
+            if (available < 0 && available != -EAGAIN)
                 return pcm_status("available", (int)available);
             nanosleep(&wait, NULL);
             continue;
         }
         snd_pcm_sframes_t wrote = snd_pcm_writei(pcm,
-            output->pcm_samples + sent * output->pcm_frame_bytes, remaining);
-        if (wrote == -EPIPE)
-            trace_xrun(output, "xrun_write", remaining, (long)wrote);
+            history->frames + history->sent * output->pcm_frame_bytes, remaining);
         if (wrote >= 0 && (size_t)wrote < remaining)
             trace_event(output, "short_write", remaining, (long)wrote);
         if (wrote > 0) {
-            sent += (size_t)wrote;
-            if (trace) {
-                trace->submitted += (size_t)wrote;
-                trace->written_since_prepare += (size_t)wrote;
-            }
-        } else if (wrote == 0 || wrote == -EAGAIN || wrote == -EINTR || (wrote == -EPIPE && !sent))
+            if ((size_t)wrote > remaining)
+                return pcm_status("write", -EIO);
+            history->sent += (size_t)wrote;
+            if (output->pcm_trace)
+                output->pcm_trace->submitted += (size_t)wrote;
+        } else if (wrote == -EPIPE) {
+            int status = recover_pcm(output, "xrun_write", remaining, (long)wrote, false);
+            if (status < 0)
+                return pcm_status("prepare", status);
+        } else if (wrote == 0 || wrote == -EAGAIN || wrote == -EINTR)
             nanosleep(&wait, NULL);
         else
             return pcm_status("write", (int)wrote);
     }
-    output->pcm_pending = 0;
-    if (sent == count)
+    if (history->sent == history->count)
         return 0;
     fprintf(stderr, "Speech output write has %ld of %zu frames free in state %s\n",
             (long)available, output->pcm_buffer, snd_pcm_state_name(snd_pcm_state(pcm)));
     return pcm_status("write", -ETIMEDOUT);
+}
+
+static int queue_pcm(struct qv_output *output, size_t frames)
+{
+    struct qv_pcm_history *history = output->pcm_history;
+    struct qv_pcm_trace *trace = output->pcm_trace;
+    if (trace && !trace->started) {
+        trace->started = true;
+        trace->period = output->pcm_period;
+        trace->buffer = output->pcm_buffer;
+        trace_event(output, "start", frames, 0);
+    }
+    if (history->capacity - history->count < frames) {
+        int status = confirm_played(output, NULL, 0, 0);
+        if (status < 0)
+            return pcm_status("position", status);
+        if (history->capacity - history->count < frames)
+            return pcm_status("position", -EIO);
+    }
+    memcpy(history->frames + history->count * output->pcm_frame_bytes, output->pcm_samples,
+           frames * output->pcm_frame_bytes);
+    history->count += frames;
+    output->pcm_pending = 0;
+    return submit_pcm(output);
 }
 
 static int write_pcm(struct qv_output *output, const int16_t *samples, size_t count,
@@ -357,7 +443,7 @@ static int write_pcm(struct qv_output *output, const int16_t *samples, size_t co
         samples += copy;
         count -= copy;
         if (output->pcm_pending == output->pcm_period)
-            status = write_period(output);
+            status = queue_pcm(output, output->pcm_period);
     }
     if (status < 0)
         close_pcm(output);
@@ -367,35 +453,44 @@ static int write_pcm(struct qv_output *output, const int16_t *samples, size_t co
 static int drain_pcm(struct qv_output *output)
 {
     snd_pcm_t *pcm = output->pcm;
-    if (snd_pcm_state(pcm) == SND_PCM_STATE_PREPARED) {
-        /* A short utterance may not fill the device's start threshold. */
-        memset(output->pcm_samples, 0, output->pcm_period * output->pcm_frame_bytes);
-        size_t periods = output->pcm_buffer / output->pcm_period;
-        for (size_t i = 0; i < periods && snd_pcm_state(pcm) == SND_PCM_STATE_PREPARED; ++i) {
-            int status = write_period(output);
-            if (status < 0)
-                return status;
-        }
-        if (snd_pcm_state(pcm) == SND_PCM_STATE_PREPARED)
-            return -EIO;
-    }
-
+    struct qv_pcm_history *history = output->pcm_history;
     const struct timespec wait = {.tv_nsec = 1000000};
     snd_pcm_sframes_t available = 0;
-    for (unsigned attempt = 0; attempt < 200; ++attempt) {
-        available = snd_pcm_avail_update(pcm);
-        /* A playback underrun means the device consumed its queued samples.
-         * Some devices report it as a state while availability reads zero. */
-        if (available == -EPIPE || snd_pcm_state(pcm) == SND_PCM_STATE_XRUN) {
-            trace_xrun(output, "xrun_drain", 0, (long)available);
-            return 0;
+    for (unsigned attempt = 0; history->count && attempt < 200; ++attempt) {
+        if (snd_pcm_state(pcm) == SND_PCM_STATE_PREPARED) {
+            /* A short utterance or replay may need silence to start. */
+            if (history->sent >= output->pcm_buffer)
+                return -EIO;
+            size_t frames = output->pcm_buffer - history->sent;
+            if (frames > output->pcm_period)
+                frames = output->pcm_period;
+            memset(output->pcm_samples, 0, frames * output->pcm_frame_bytes);
+            trace_event(output, "start_padding", frames, 0);
+            int status = queue_pcm(output, frames);
+            if (status < 0)
+                return status;
+            continue;
         }
-        if (available >= (snd_pcm_sframes_t)output->pcm_buffer)
-            return 0;
+        available = snd_pcm_avail_update(pcm);
+        if (available == -EPIPE || snd_pcm_state(pcm) == SND_PCM_STATE_XRUN) {
+            int status = recover_pcm(output, "xrun_drain", 0, (long)available, true);
+            if (status == 0)
+                status = submit_pcm(output);
+            if (status < 0)
+                return status;
+            continue;
+        }
+        if (available >= (snd_pcm_sframes_t)output->pcm_buffer) {
+            int status = confirm_played(output, NULL, 0, 0);
+            if (status < 0 || !history->count)
+                return status;
+        }
         if (available < 0 && available != -EAGAIN)
             return (int)available;
         nanosleep(&wait, NULL);
     }
+    if (!history->count)
+        return 0;
     fprintf(stderr, "Speech output has %ld of %zu frames free in state %s\n",
             (long)available, output->pcm_buffer, snd_pcm_state_name(snd_pcm_state(pcm)));
     return -ETIMEDOUT;
@@ -417,7 +512,7 @@ int qv_output_finish(struct qv_output *output, enum qs_end_reason reason, bool k
         size_t left = output->pcm_period - output->pcm_pending;
         memset(output->pcm_samples + output->pcm_pending * output->pcm_frame_bytes,
                0, left * output->pcm_frame_bytes);
-        status = write_period(output);
+        status = queue_pcm(output, output->pcm_period);
     }
     output->pcm_pending = 0;
     if (status == 0 && complete)
@@ -425,8 +520,13 @@ int qv_output_finish(struct qv_output *output, enum qs_end_reason reason, bool k
     bool direct = direct_pcm(output);
     if (status == 0 && (!complete || direct))
         status = snd_pcm_drop(output->pcm);
-    if (status == 0 && direct)
+    if (status == 0 && direct) {
+        struct qv_pcm_history *history = output->pcm_history;
+        history->count = 0;
+        history->sent = 0;
+        history->played = 0;
         return trace_finish(output, 0);
+    }
     close_pcm(output);
     return trace_finish(output, pcm_status(complete ? "drain" : "drop", status));
 }
