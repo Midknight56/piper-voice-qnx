@@ -120,7 +120,7 @@ test "$gate_status" -eq 0
 ## Honest limits
 
 - On a busy host the sound queue can run empty (an underrun). The service now keeps each block until the playback position confirms it, and sends the unplayed blocks again. T6a matched 50 of 50 clips in four busy runs. Earlier runs before this fix lost one or two clips in 50. [After the fix](evidence/10-K/README.md), [before the fix](evidence/playback-busy.txt).
-- With a 504 frame sound buffer, the recording of the longer saved alert ended early, on the builds before and after the fix. The driver returned all 53 blocks with zero errors, so the loss is after the service. The short alert cuts passed 1,000 of 1,000 on that buffer. [Alert timing](evidence/10-K/README.md).
+- With a 504 frame sound buffer, the recording of the longer saved alert ended early, on the builds before and after the fix. The end lost 916 frames, which is 20.8 ms of sound ([measured](evidence/10-L.md)). The driver returned all 53 blocks with zero errors, so the loss is after the service. The short alert cuts passed 1,000 of 1,000 on that buffer. [Alert timing](evidence/10-K/README.md).
 - With the 504 frame buffer, the time from an alert request to its first sound kept the same median after the fix (62.197 ms before, 62.163 ms after). The 99th percentile rose from 84.861 ms with 13 guests to 94.464 ms with 14 guests. The highest fell from 271.904 ms to 174.428 ms. [Alert timing](evidence/10-K/alerts.md).
 - The word check uses the English model `small.en`. It found 2 wrong words in 300, or 0.67 %. [T6b word check](tests/target/t6-after.txt).
 - The speech file check requires every word to match. In the fresh clone, both models read “quick” as “quit” on one take. A new take passed. [Fresh clone record](evidence/readme-checks.txt).
