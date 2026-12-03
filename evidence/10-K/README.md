@@ -45,7 +45,7 @@ T4, T5, T7 and T8 passed on the final build.
 The 504 frame buffer also passed all 1000 short alert cuts on each build.
 Its longer saved alert capture ended early on both builds. The fixed
 build probe accounted for all 53 periods at the driver with zero
-completion errors. The capture tail remains open for lane 1.
+completion errors. The capture tail is still being traced in the sound driver.
 
 [Baseline evidence](baseline.txt)
 
