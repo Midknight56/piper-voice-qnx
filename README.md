@@ -2,13 +2,15 @@
 
 A local text to speech service for QNX 8.0 that lets urgent alerts interrupt routine speech ([versions](evidence/sources.md)).
 
+Watch the film: [38 seconds of a live run](evidence/10-film-final/piper-speech.mp4), with [captions](evidence/10-film-final/captions.srt), four stills and the [take record](evidence/10-film-final/take.txt) in the same folder.
+
 ## Judging criteria at a glance
 
 **Technological Implementation**. In 10,000 test requests, all 2,100 accepted alerts logged an end event. The service kept responding through 100 speech engine restarts. [Check it](tests/target/t8-after.txt)
 
 **Design**. Urgent alerts have their own queue. A saved alert cut into routine speech at the next sound block in 1,000 of 1,000 attempts. The test also played a saved alert with the speech engine stopped. [Check it](tests/target/t7-after.txt)
 
-**Potential Impact**. The user is a machine operator at a control console who must hear an urgent alert while watching the machine, not the screen. US workplace rules ask that an alarm give warning for emergency action and be perceived above the noise ([29 CFR 1910.165](https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.165), [quote](evidence/sources.md)). Our target is 100 ms from an urgent alert request to its first captured sample. On the shipped driver, all 6,000 tested alerts cut into routine speech. Median times ranged from 35.800 to 36.607 ms and the 99th percentiles from 42.795 to 55.469 ms. The highest times were 49.718 ms with the mixer on and 65.582 ms with it off ([alert timing](evidence/10-T.md)). In the United States, power plant operators, distributors and dispatchers alone held about 43,700 jobs in 2025. Those in control rooms sit or stand at a control station and must take action if problems arise ([BLS](https://www.bls.gov/ooh/production/power-plant-operators-distributors-and-dispatchers.htm), [quote](evidence/sources.md)). The English word check read 46 of 50 recorded sentences word for word in the newest whole run. [Check it](evidence/gate-20261203-1655/T6b.txt)
+**Potential Impact**. The user is a machine operator at a control console who must hear an urgent alert while watching the machine, not the screen. US workplace rules ask that an alarm give warning for emergency action and be perceived above the noise ([29 CFR 1910.165](https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.165), [quote](evidence/sources.md)). Our target is 100 ms from an urgent alert request to its first captured sample. On the shipped sound driver (commit `71e1f8b`), all 6,000 tested alerts cut into routine speech. Median times ranged from 35.800 to 36.607 ms and the 99th percentiles from 42.795 to 55.469 ms. The highest times were 49.718 ms with the mixer on and 65.582 ms with it off ([alert timing](evidence/10-T.md)). In the United States, power plant operators, distributors and dispatchers alone held about 43,700 jobs in 2025. Those in control rooms sit or stand at a control station and must take action if problems arise ([BLS](https://www.bls.gov/ooh/production/power-plant-operators-distributors-and-dispatchers.htm), [quote](evidence/sources.md)). The English word check read 46 of 50 recorded sentences word for word in the newest whole run. [Check it](evidence/gate-20261203-1655/T6b.txt)
 
 **Innovation & AI Creativity**. The voice model makes speech on demand. The service keeps ready to play sound for urgent alerts. In three quiet runs, the lowest score for how closely the recorded sound matched the direct file was 0.995391. [Check it](tests/target/t6-pcm-status.txt)
 
@@ -33,8 +35,8 @@ alerts. A slow or stopped engine does not hold an alert back.
 
 - Apps write to plain device paths, `/dev/speech/say` and `/dev/speech/alert`, served by a resource manager ([qvoice.c](src/service/qnx/qvoice.c#L395)).
 - The service and the engine talk with QNX messages and pulses, and pass sound blocks through shared memory ([service.c](src/service/qnx/service.c#L342), [engine.c](src/engine/engine.c#L245)).
-- Known alerts are kept ready in the service, so they still play with the engine stopped ([T7](tests/target/t7-after.txt)). The alert path never waits on the engine. In the six measured runs on the shipped driver, every alert stayed inside the 100 ms target ([target](evidence/sources.md), [alert timing](evidence/10-T.md)).
-- The release build gives its five thread roles fixed round robin priorities: sound output 14, service requests and engine messages 12, engine requests and synthesis 8. We timed saved alerts from request to first sound on a QEMU test machine with 2 CPUs, both kept busy by our own spinning engine threads, one run of 100 alerts for each setting ([method](evidence/10-busy-timing/METHOD.md), [result](evidence/10-busy-timing/result.txt)). With the release priorities, 100 of 100 started within 100 ms: median 35.086 ms, 99th percentile 42.116 ms, slowest 49.889 ms, load 1.89 of 2 CPUs, 7 active test machines at boot and 5 at the end. With every role at priority 10, 0 of 100 did: median 166.744 ms, 99th percentile 208.383 ms, slowest 571.398 ms, load 1.94 of 2 CPUs, 4 active test machines at boot and 3 at the end. The equal run had fewer test machines on the PC, so the gap is not from a busier PC. One run each. This shows what our release priorities did for our service, and compares two settings of it and nothing else.
+- Known alerts are kept ready in the service, so they still play with the engine stopped ([T7](tests/target/t7-after.txt)). A saved alert never waits for the engine to make speech. One case can delay it. When the sound output thread hands a new speech job to the engine, it waits up to 500 ms for the engine to accept it ([timeout](src/service/qnx/service.c#L22)). An alert that arrives during that wait starts after it. No saved test covers that case yet. In the six measured runs on the shipped driver, every alert stayed inside the 100 ms target ([target](evidence/sources.md), [alert timing](evidence/10-T.md)).
+- The release build gives its five thread roles fixed round robin priorities: sound output 14, service requests and engine messages 12, engine requests and synthesis 8. We timed saved alerts from request to first sound on a QEMU test machine with 2 CPUs, both kept busy by our own spinning engine threads, one run of 100 alerts for each setting, on the same sound driver ([method](evidence/10-busy-timing/METHOD.md), [result](evidence/10-busy-timing/result.txt), [driver](evidence/10-busy-timing/driver.txt)). With the release priorities, 100 of 100 started within 100 ms: median 35.086 ms, 99th percentile 42.116 ms, slowest 49.889 ms, load 1.89 of 2 CPUs, 7 active test machines at boot and 5 at the end. With every role at priority 10, 0 of 100 did: median 166.744 ms, 99th percentile 208.383 ms, slowest 571.398 ms, load 1.94 of 2 CPUs, 4 active test machines at boot and 3 at the end. The equal run had fewer test machines on the PC, so the gap is not from a busier PC. One run each. This shows what our release priorities did for our service, and compares two settings of it and nothing else.
 
 The result: all 1,000 tested alerts cut in at the next sound block ([T7](tests/target/t7-after.txt)), and all 2,100 accepted alerts in the load test ended ([T8](tests/target/t8-after.txt)).
 
@@ -128,11 +130,11 @@ test "$gate_status" -eq 0
 
 ## Open source
 
-The port's fixes are offered back to the projects they came from:
+The port's fixes are offered back to the projects they came from. Piper merged both of its fixes on 3 Dec 2026. The eSpeak NG fix is still open.
 
 - eSpeak NG byte order fallback: https://github.com/espeak-ng/espeak-ng/pull/2728
-- Piper uses the supplied language data path: https://github.com/OHF-Voice/piper1-gpl/pull/401
-- Piper writes the actual size in WAV files: https://github.com/OHF-Voice/piper1-gpl/pull/402
+- Piper uses the supplied language data path (merged): https://github.com/OHF-Voice/piper1-gpl/pull/401
+- Piper writes the actual size in WAV files (merged): https://github.com/OHF-Voice/piper1-gpl/pull/402
 
 ## Licence
 

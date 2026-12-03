@@ -79,18 +79,21 @@ def same(a, b):
 want = [l.rstrip("\n") for l in open(sys.argv[1], encoding="utf-8")]
 got = [l.rstrip("\r\n") for l in open(sys.argv[2], encoding="utf-8", errors="replace")]
 i = 0
-missing = []
+missing = 0
 for line in want:
     j = i
     while j < len(got) and not same(got[j], line):
         j += 1
     if j == len(got):
-        missing.append(line)
+        missing += 1
+        print("MISSING " + line)
     else:
         i = j + 1
-for line in want:
-    print(("MISSING " if line in missing else "FOUND   ") + line)
-print(f"{len(want) - len(missing)} of {len(want)} shown output lines found in order")
+        print("FOUND   " + line)
+        if got[j].strip() != line.strip():
+            # A count that varies: show the line this run really printed.
+            print("  actual " + got[j].strip())
+print(f"{len(want) - missing} of {len(want)} shown output lines found in order")
 sys.exit(1 if missing else 0)
 PY
 compare=$?

@@ -73,8 +73,8 @@ The fetch script checks out the original Piper tag `v1.8.0` in the ignored folde
 ```bash
 set -e
 ./scripts/fetch-upstream.sh
-qvm up piper-voice-qnx-g0-1 >/dev/null
-trap 'qvm down piper-voice-qnx-g0-1' EXIT
+tools/qvm up piper-voice-qnx-g0-1 >/dev/null
+trap 'tools/qvm down piper-voice-qnx-g0-1' EXIT
 ./scripts/build-native.sh piper-voice-qnx-g0-1 --unpatched || echo 'See evidence/before.txt'
 ./scripts/build-native.sh piper-voice-qnx-g0-1
 ```

@@ -1,0 +1,11 @@
+Sound driver for the two busy runs and the switches unset run, 3 Dec 2026, 12:51 PM to 2:10 PM.
+
+The run script set no QV_SOUND_DIR, so tests/target/t7-alert.sh (lines 41 and 42) used the shared
+driver folder D:\Projects\qnx-entries\_shared\sound.
+That folder reads SOURCE-COMMIT 71e1f8b5d81c4798ebef5176dd166fb6fe9b2a12, written 3:36 AM that day.
+sndrv-ctrl-virtio_snd.so sha256 2043a632d4a59093541cc3fa34659b9318cbb38c7d6116eb998262cb2909cbde, written 3:36 AM.
+io_snd_virtio.conf sha256 f593ef01f47a13101f364812c62b15ab58fa4bb2c7989c5982b8abc451dad2e3.
+These match the checksums in scripts/fetch-sound-driver.sh.
+
+Limit: the driver was not hashed during the runs. The file times show no change between 3:36 AM and the
+check at 5:30 PM, so the runs used this driver unless a file was changed and put back in that time.

@@ -7,3 +7,4 @@ Makefile text eol=lf
 *.png binary
 *.wav binary
 tools/qvm -text
+*.mp4 binary

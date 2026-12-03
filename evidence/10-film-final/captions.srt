@@ -1,0 +1,15 @@
+1
+00:00:00,000 --> 00:00:10,000
+The speech service starts and speaks on the guest.
+
+2
+00:00:10,000 --> 00:00:22,000
+An urgent alert interrupts routine speech.
+
+3
+00:00:22,000 --> 00:00:31,000
+The saved alert plays with the speech engine stopped.
+
+4
+00:00:31,000 --> 00:00:38,000
+The alert goes first while routine speech waits.

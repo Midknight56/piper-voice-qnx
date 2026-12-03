@@ -47,7 +47,7 @@ Keeping known alerts ready to play lets them sound even when the engine stops. L
 
 ## What is next
 
-Make playback more reliable on a busy shared host. Run the service on ARM hardware and check speech there.
+Piper merged our language data path and WAV size fixes on 3 Dec 2026. The eSpeak NG byte order fix is still open. Make playback more reliable on a busy shared host. Run the service on ARM hardware and check speech there.
 
 ## Built with
 
@@ -79,7 +79,9 @@ Save speech to a file, check when an urgent alert cuts in, and play a saved aler
 
 ## Video guide
 
+The film is in the repository: [watch it](../../evidence/10-film-final/piper-speech.mp4), with its [captions](../../evidence/10-film-final/captions.srt).
+
 - 0 to 10 s. The service starts and says “Pressure check ready.”
 - 10 to 22 s. An urgent alert interrupts routine speech.
 - 22 to 31 s. A saved alert plays with the speech engine stopped.
-- 31 to 38 s. The film shows the saved alert and load test results.
+- 31 to 38 s. An urgent alert goes first while routine speech waits in the queue.

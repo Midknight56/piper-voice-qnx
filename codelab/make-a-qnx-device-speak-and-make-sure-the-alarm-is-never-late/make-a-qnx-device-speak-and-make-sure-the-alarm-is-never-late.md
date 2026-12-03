@@ -6,7 +6,7 @@ status: Published
 published: 2026-12-03
 authors: Adrian Ferguson
 
-# Make a QNX device speak, and make sure the alarm is never late
+# Make a QNX device speak, and check where a saved alarm cuts in
 
 ## Build the service
 
@@ -51,15 +51,15 @@ The [engine setup](../../src/engine/tests/stream.sh) builds the pinned speech li
 bash src/engine/tests/stream.sh piper-voice-qnx-g31 --native
 ```
 
+Example output. The voice adds a little variation, so your block and sample counts can differ. Three runs gave 81, 83 and 84 blocks. Check for `DONE` and the saved WAV line.
+
 ```text
 [Output cut.]
 PASS request 701: 81 blocks, 20736 samples, DONE
 PASS saved Hello to a mono WAV file with 20736 frames
 ```
 
-The voice adds a little variation, so your block and sample counts can differ from these. Three runs gave 81, 83 and 84 blocks. Check for `DONE` and the saved WAV line.
-
-Build the [word checker](../../tests/target/listen-handoff.md#setup-the-local-recognizer) on the host. It reads the words from a sound file.
+Build the [word checker](../../tests/target/listen-handoff.md#set-up-the-local-recognizer) on the host. It reads the words from a sound file.
 
 ```bash
 mkdir -p build/listen
