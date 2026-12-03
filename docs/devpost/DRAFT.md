@@ -67,8 +67,13 @@ Pull request URL: N/A until opened
 
 ## Codelab
 
-pending: codelab comes after the quiet window
+[Make a QNX device speak](../../codelab/make-a-qnx-device-speak-and-make-sure-the-alarm-is-never-late/make-a-qnx-device-speak-and-make-sure-the-alarm-is-never-late.md)
+
+Save speech to a file, check when an urgent alert cuts in, and play a saved alert with the speech engine stopped.
 
 ## Video guide
 
-pending: live film comes after the quiet window
+- 0 to 10 s. The service starts and says “Pressure check ready.”
+- 10 to 22 s. An urgent alert interrupts routine speech.
+- 22 to 31 s. A saved alert plays with the speech engine stopped.
+- 31 to 38 s. The film shows the saved alert and load test results.

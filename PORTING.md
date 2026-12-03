@@ -21,7 +21,7 @@ The foundation installed `onnxruntime-dev 1.24.4-r0` and built the shared librar
 
 ## Native Hello check
 
-The guest compiler is Clang 22.1.8 for x86_64. The build uses the guest ONNX Runtime package `1.24.4-r0` with header API version 24, as checked in C2. The test uses the Joe voice selected in C7. The test checks both voice file hashes before it runs. [Joe model card](https://huggingface.co/rhasspy/piper-voices/blob/670c4b326e8dfbdbbe6c14a9c5f56d4bb93dcd05/en/en_US/joe/medium/MODEL_CARD)
+The guest compiler is Clang 22.1.8 for x86_64. The package check confirmed that the guest ONNX Runtime package `1.24.4-r0` uses header API version 24. The voice review selected Joe. The test checks both voice file hashes before it runs. [Joe model card](https://huggingface.co/rhasspy/piper-voices/blob/670c4b326e8dfbdbbe6c14a9c5f56d4bb93dcd05/en/en_US/joe/medium/MODEL_CARD)
 
 | Check | What the run showed | Change |
 | --- | --- | --- |
@@ -33,7 +33,7 @@ The clean build and smoke check both exited 0. The Joe voice produced 20,992 sam
 
 Directory output with the exported language data beside Piper produced an identical file. Standard output produced identical samples with the stream header. Piper rejected an invalid output path.
 
-Package 10-C owns speech readback. The lane lead owns permanent T2 integration.
+The [speech readback check](tests/target/t6-after.txt) verifies the words in the audio. The [full test](BUILD.md#run-the-full-test) includes the native Hello check.
 
 ## Repeat the check
 
@@ -58,7 +58,7 @@ Run from the checkout in WSL. Set `VM` to a machine name assigned to you. The vo
 )
 ```
 
-## Language data for 10-B
+## Language data for Piper
 
 The guest build places the data at `$remote/build/espeak_ng-install/share/espeak-ng-data`. The build script copies a compressed archive to `build/native/$VM/espeak-ng-data.tgz` before the guest shuts down. Extract it into the target share directory. Pass the resulting `espeak-ng-data` directory to Piper as its data path.
 
@@ -69,7 +69,7 @@ tar -xzf "build/native/$VM/espeak-ng-data.tgz" -C build/native/share
 
 The archive has one root named `espeak-ng-data`. It contains `phontab`, `phonindex`, `phondata`, `en_dict` and `lang/gmw/en-US`. Keep the whole tree. The Hello fixture uses speaker 0, length scale 1 and both noise settings set to 0 so the native and cross builds can use the same input.
 
-## Cross build (package 10-B)
+## Cross build
 
 `scripts/build-cross.sh` builds `libpiper.so` for x86_64 and aarch64 with qcc (`cmake/qnx-toolchain.cmake`). One more
 source patch, `cmake/onnxruntime-group.patch`, makes Piper load ONNX Runtime with `dlopen` and `RTLD_GROUP` and keep it
