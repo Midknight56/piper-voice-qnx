@@ -86,21 +86,47 @@ class FilmTest(unittest.TestCase):
                    f'echo "{guest.ALERT}" > /dev/speech/alert\r\nRequest ID: 9\r\n'],
             [23, "+800 ms  1 9 0  saved alert started\r\n"],
             [25, "+2800 ms  2 9 1  saved alert finished\r\n+2800 ms  3 0 0  queue empty\r\nQNX# "],
+            [31.2, f'./show priority\r\necho "{guest.ROUTINE}" > /dev/speech/say\r\n'
+                   'Request ID: 10\r\n+40 ms  1 10 0  routine started\r\n'],
+            [31.3, f'echo "{guest.QUEUED}" > /dev/speech/say\r\nRequest ID: 11\r\n'
+                   "Queue: routine speech waiting\r\n"],
+            [31.4, f'echo "{guest.ALERT}" > /dev/speech/alert\r\nRequest ID: 12\r\n'
+                   '+240 ms  2 10 2  routine stopped\r\n+250 ms  1 12 0  alert started\r\n'],
+            [33, "+1800 ms  2 12 1  alert finished\r\n+1810 ms  1 11 0  queued speech started\r\n"],
+            [34, "+2800 ms  2 11 1  queued speech finished\r\n+2800 ms  3 0 0  queue empty\r\nQNX# "],
         ]
         self.save_events()
         rate = 8000
-        self.limits = [44 + n * rate * 2 for n in (0, 1, 4, 5)]
+        self.limits = [44 + n * rate * 2 for n in (0, 1, 4, 5, 7)]
         (self.take / "audio-offsets.json").write_text(json.dumps(self.limits))
         with wave.open(str(self.take / "device.wav"), "wb") as sink:
             sink.setparams((1, 2, rate, 0, "NONE", "not compressed"))
             for level, frames in ((2000, rate), (3000, rate), (0, rate // 4),
-                                  (12000, 7 * rate // 4), (2000, rate)):
+                                  (12000, 7 * rate // 4), (2000, rate), (3000, 2 * rate)):
                 sink.writeframes(struct.pack("<h", level) * frames)
 
     def save_events(self):
         (self.take / "terminal.jsonl").write_text(
             "".join(json.dumps(event) + "\n" for event in self.events)
         )
+
+    def test_last_seven_seconds_require_live_priority_proof(self):
+        self.assertEqual(SCENES[-1][:2], ("priority", 7))
+        original = self.events
+        for line in ("Queue: routine speech waiting\r\n",
+                     "+240 ms  2 10 2  routine stopped\r\n",
+                     "+1810 ms  1 11 0  queued speech started\r\n"):
+            with self.subTest(line=line):
+                self.events = [[moment, chunk.replace(line, "")] for moment, chunk in original]
+                self.save_events()
+                with self.assertRaisesRegex(ValueError, "priority"):
+                    validate_take(self.take)
+
+    def test_last_scene_requires_its_own_sound(self):
+        self.limits[-1] = self.limits[-2]
+        (self.take / "audio-offsets.json").write_text(json.dumps(self.limits))
+        with self.assertRaisesRegex(ValueError, "priority.*audio"):
+            validate_take(self.take)
 
     def test_opening_requires_live_speech_in_first_ten_seconds(self):
         for line in ('echo "Pressure check ready." > /dev/speech/say\r\n',
@@ -144,7 +170,8 @@ class FilmTest(unittest.TestCase):
     def test_render_and_check_with_host_fixture(self):
         render(self.take)
         check(self.take)
-        self.assertEqual(len(list((self.take / "film").glob("*.png"))), 3)
+        self.assertEqual({path.stem for path in (self.take / "film").glob("*.png")},
+                         {"opening", "interrupt", "saved", "priority"})
         with Image.open(self.take / "film" / "interrupt.png") as picture:
             strip = picture.crop((34, 565, 1247, 650))
             cut = (255, 199, 105)

@@ -41,10 +41,16 @@ SCENES = (
      (event_line(4, 0, 0, "engine stopped"), ALERT_COMMAND, receipt("alert"),
       event_line(1, r"(?P=alert)", 0, "saved alert started"),
       event_line(2, r"(?P=alert)", 1, "saved alert finished"), QUEUE_EMPTY), 3),
+    ("priority", 7, "The alert goes first while routine speech waits.",
+     (SAY_COMMAND, receipt("routine"), event_line(1, r"(?P=routine)", 0, "routine started"),
+      SAY_COMMAND, receipt("queued"), "Queue: routine speech waiting",
+      ALERT_COMMAND, receipt("alert"), event_line(2, r"(?P=routine)", 2, "routine stopped"),
+      event_line(1, r"(?P=alert)", 0, "alert started"),
+      event_line(2, r"(?P=alert)", 1, "alert finished"),
+      event_line(1, r"(?P=queued)", 0, "queued speech started"),
+      event_line(2, r"(?P=queued)", 1, "queued speech finished"), QUEUE_EMPTY), 2),
 )
-CARD = (7, "Results from the saved speech service tests.")
-LIVE = sum(scene[1] for scene in SCENES)
-TOTAL = LIVE + CARD[0]
+TOTAL = sum(scene[1] for scene in SCENES)
 SIZE = (1280, 720)
 FPS = 12
 COLUMNS = 88
@@ -53,15 +59,6 @@ STRIP = (34, 565, 1247, 650)
 PROMPT = "QNX# "
 BANNED = re.compile(r"\b(?:ai|qemu|qvm|tesseract|ffmpeg|python3|ffprobe|"
                     r"asciinema|sshpass|pulseaudio|l[1-9]-sol-[a-z])\b", re.I)
-ROOT = Path(__file__).resolve().parents[1]
-ROWS_OF_RESULTS = (
-    ("Alerts cut in at the next sound block", "1,000 of 1,000", "t7-after.txt",
-     "PASS next block starts the cached alert in 1000 of 1000 attempts"),
-    ("Accepted alerts with an end event", "2,100 of 2,100", "t8-after.txt",
-     "2100 accepted alert IDs accounted for"),
-    ("Speech engine restarts in the load test", "100", "t8-after.txt",
-     "100 restarts, no hang"),
-)
 
 
 def media(command, *args, **kwargs):
@@ -73,7 +70,7 @@ def read_events(path):
     events = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
     last = 0
     for second, data in events:
-        if not math.isfinite(second) or not last <= second < LIVE:
+        if not math.isfinite(second) or not last <= second < TOTAL:
             raise ValueError("Terminal recording is out of order or outside the live scenes")
         if BANNED.search(data):
             raise ValueError("Blocked word in terminal recording")
@@ -121,10 +118,13 @@ def scene_proof(events, cursor, scene):
     lines = [(moment, line.strip()) for moment, chunk in events
              if cursor <= moment < cursor + seconds for line in chunk.splitlines()]
     hits = [(moment, line) for moment, line in lines
-            if line.startswith(('echo "', "Request ID:", "+"))]
+            if line.startswith(('echo "', "Request ID:", "Queue:", "+"))]
     proof = re.fullmatch("\n".join(patterns), "\n".join(line for _, line in hits))
     if proof is None:
         raise ValueError(f"Missing or unordered {name} proof in the terminal")
+    if name == "priority" and not (
+            int(proof["routine"]) < int(proof["queued"]) < int(proof["alert"])):
+        raise ValueError("Priority request IDs must increase in submission order")
     elapsed = [int(line[1:].split(" ", 1)[0]) for _, line in hits if line.startswith("+")]
     if elapsed != sorted(elapsed) or elapsed[-1] >= seconds * 1000:
         raise ValueError(f"Invalid {name} event times")
@@ -142,8 +142,9 @@ def validate_take(take):
         # A line feed without a carriage return starts the next line where the last one ended.
         raise ValueError(f"Guest terminal sent {len(bare)} lines without a carriage return")
     limits = json.loads((take / "audio-offsets.json").read_text(encoding="utf-8"))
-    if len(limits) != 4 or limits != sorted(limits) or any(type(n) is not int for n in limits):
-        raise ValueError("Expected four ordered audio boundaries")
+    if (len(limits) != len(SCENES) + 1 or any(type(n) is not int for n in limits)
+            or limits != sorted(limits)):
+        raise ValueError("Expected ordered audio boundaries for every scene")
     path = take / "device.wav"
     base = data_start(path)
     audio = []
@@ -185,7 +186,7 @@ def validate_take(take):
                 cut = Cut(visible_at, stop, alert)
             cursor += seconds
     strip = waveform_strip(audio[1], rate, channels, cut)
-    return events, b"".join(audio) + bytes(rate * CARD[0] * width), rate, channels, cut, strip
+    return events, b"".join(audio), rate, channels, cut, strip
 
 
 @lru_cache
@@ -272,22 +273,6 @@ class Terminal:
         return image
 
 
-def results_card():
-    image = Image.new("RGB", SIZE, "#14212a")
-    draw = ImageDraw.Draw(image)
-    draw.text((66, 65), "Piper Speech Service", font=font("Sans-Bold", 30), fill="#91e6ba")
-    draw.text((64, 129), "Results from the saved tests", font=font("Sans-Bold", 56), fill="#f6f2eb")
-    for index, (label, result, file, evidence) in enumerate(ROWS_OF_RESULTS):
-        text = (ROOT / "tests" / "target" / file).read_text(encoding="utf-8")
-        if evidence not in text:
-            raise ValueError(f"Missing result in {file}")
-        y = 285 + 106 * index
-        draw.line((68, y - 23, 1212, y - 23), fill="#435862", width=2)
-        draw.text((68, y), label, font=font("Sans", 34), fill="#f6f2eb")
-        draw.text((1212, y), result, anchor="ra", font=font("Sans-Bold", 38), fill="#91e6ba")
-    return image
-
-
 def captions():
     def stamp(second):
         minute, second = divmod(second, 60)
@@ -295,8 +280,7 @@ def captions():
 
     cursor = 0
     blocks = []
-    for number, (seconds, words) in enumerate(
-            [(scene[1], scene[2]) for scene in SCENES] + [CARD], 1):
+    for number, (_, seconds, words, _, _) in enumerate(SCENES, 1):
         blocks.append(f"{number}\n{stamp(cursor)} --> {stamp(cursor + seconds)}\n{words}")
         cursor += seconds
     return "\n\n".join(blocks) + "\n"
@@ -323,9 +307,6 @@ def frames(events, cut, strip):
                 image = terminal.image(caption, strip if show_strip else None)
             yield (name if frame == seconds * FPS - 1 else None), image, changed
         cursor += seconds
-    card = results_card()
-    for frame in range(CARD[0] * FPS):
-        yield None, card, frame == 0
 
 
 def render(take):
@@ -378,8 +359,8 @@ def check(take):
     output = take / "film"
     if (output / "captions.srt").read_text(encoding="utf-8") != captions():
         raise ValueError("Captions differ from the scene list")
-    if not 10 == SCENES[0][1] < LIVE <= TOTAL <= 120 or LIVE <= TOTAL / 2:
-        raise ValueError("Film length or live share is outside the brief")
+    if not 10 == SCENES[0][1] < TOTAL <= 120:
+        raise ValueError("Film length is outside the brief")
     film = output / "piper-speech.mp4"
     video, sound = json.loads(media("ffprobe", "-show_streams", "-of", "json",
                                    film, capture_output=True))["streams"]
@@ -394,8 +375,6 @@ def check(take):
                 if saved.size != SIZE or saved.tobytes() != image.tobytes():
                     raise ValueError(f"{still} still differs from the recorded terminal")
             check_video_frame(film, index / FPS, image)
-        elif index == LIVE * FPS:
-            check_video_frame(film, LIVE, image)
     with wave.open(str(output / "sound.wav"), "rb") as audio:
         if (audio.getframerate(), audio.getnchannels(), audio.readframes(audio.getnframes())) != (
                 rate, channels, samples):
@@ -408,7 +387,7 @@ def check(take):
         if sound_onset(decoded[cursor * width:(cursor + seconds) * width], channels) is None:
             raise ValueError(f"Film is missing {name} sound")
         cursor += seconds
-    print(f"PASS {TOTAL} seconds, {LIVE} live. Opening proof, sound, waveform, captions and three stills.")
+    print(f"PASS {TOTAL} live seconds. Terminal proof, sound, waveform, captions and four stills.")
 
 
 if __name__ == "__main__":

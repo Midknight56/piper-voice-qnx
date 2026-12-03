@@ -1,6 +1,6 @@
 # Piper Speech Service
 
-The working foundation accepts a sentence on `/dev/speech/say` and writes it to two logs. The interfaces below describe the speech service that the remaining packages will build.
+The service accepts routine speech on `/dev/speech/say` and urgent speech on `/dev/speech/alert`. Applications use `/dev/speech/ctl` to set options or read state, and `/dev/speech/events` to follow requests. The service sends new text to the speech engine and keeps a verified bank of saved alerts ready to play.
 
 ## From text to sound
 
@@ -15,7 +15,7 @@ An application writes to a device file. The higher priority `qvoice` process own
 
 Send 1 to 512 bytes of UTF8 in a single write. A final LF is optional and does not count. Reject NUL, CR and embedded LF. Accept shell writes through a write only descriptor. An application that needs a receipt opens a separate read and write descriptor per sentence. Its first read returns the decimal request ID followed by LF. Further reads return end of file. IDs start at 1 and increase across both lanes. On overflow reject new work.
 
-The control commands are `stop`, `voice NAME`, `rate N` and `volume N`. Speed ranges from 50 to 200 percent. Volume ranges from 0 to 100 percent. Capture the settings at acceptance. Read the state as `idle=N say=N alert=N active=ID engine=N\n`. Counts exclude active speech. Zero means no active ID. Idle and engine availability are 0 or 1. Use a fresh read from offset zero to observe changes. Idle includes draining the last output block.
+The control commands are `stop`, `voice NAME`, `rate N` and `volume N`. The service owner can also send `reload alerts`. Speed ranges from 50 to 200 percent. Volume ranges from 0 to 100 percent. Capture the settings at acceptance. Read the state as `idle=N say=N alert=N active=ID engine=N\n`. Counts exclude active speech. Zero means no active ID. Idle and engine availability are 0 or 1. Use a fresh read from offset zero to observe changes. Idle includes draining the last output block.
 
 Each events reader keeps up to 64 records. Each read returns one complete ASCII line in the form `KIND ID REASON\n`, with decimal values from `qspeech.h`. Start, end, empty and engine down are the four kinds. An end records completion, interruption, cancellation or failure. Emit empty only on a transition to idle. On overflow drop the oldest record and report `EOVERFLOW` once before the next record. A short read buffer gives `EMSGSIZE` without consuming the record. Blocking reads wait for data. Nonblocking reads give `EAGAIN`.
 
@@ -45,7 +45,7 @@ Within a lane the oldest accepted sentence goes first. At each output block edge
 
 Prepare known alert sentences at install or startup. One bank holds up to 32 entries for the configured alert voice and speed. The key is exact sentence text. The loader verifies SHA256 over each complete WAV file, checks its mono PCM format and sample rate, then keeps verified sound ready in service memory. Known alerts always use that bank, including when normal speech uses a different voice or speed. Apply the request volume at output. Keep the last verified bank if a replacement is incomplete. The core owns the index. The service owns the sound and the lifetime of each bank.
 
-Use the QNX audio interface for a card and a WAV file when no card is selected. This foundation uses logs only. The engine can stop while the service continues to play verified alerts.
+Start `qvoice --pcm DEVICE` for sound through the QNX audio interface or `qvoice --wav PATH` for a WAV file. The file contains mono samples and its header is updated as blocks are written. The engine can stop while the service continues to play verified alerts.
 
 ## Build choices
 

@@ -16,22 +16,15 @@ A local text to speech service for QNX 8.0 that lets urgent alerts interrupt rou
 
 People who monitor equipment can miss a message when their eyes are busy. Apps write text to the service on QNX 8.0 and get local speech ([versions](evidence/sources.md)). The service lets urgent alerts interrupt routine speech. All 1,000 tested alerts cut in at the next sound block ([T7](tests/target/t7-after.txt)).
 
-## Try it in 3 commands
+## Try it
 
-From the checkout in WSL, [build the service](BUILD.md#build-the-service) and set up the [judge image](BUILD.md#boot-the-judge-image-directly). In the first shell, boot the image.
-
-```bash
-./scripts/run-qemu.sh ~/qsti/qemu/output
-```
-
-In a second shell, copy and start the service on the image.
+From the checkout in WSL, [prepare the demo files](BUILD.md#prepare-the-demo) and run:
 
 ```bash
-scp -P 2222 build/qnx-x86_64/qvoice qnxuser@127.0.0.1:/tmp/qvoice
-ssh -t -p 2222 qnxuser@127.0.0.1 'chmod 755 /tmp/qvoice && sudo /tmp/qvoice'
+bash scripts/demo.sh
 ```
 
-[Send a message and shut down the image](BUILD.md#boot-the-judge-image-directly) when done.
+The terminal shows each request ID and the events for speech start, routine speech cut, alert finish and queue empty. Open the saved WAV at the path printed on the last line. You will hear “Pressure check ready.” followed by routine speech cut short by “Stop. Check the pressure.” The script shuts down its guest and saves sound to the file.
 
 ## Why QNX 8.0
 
