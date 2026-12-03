@@ -22,6 +22,7 @@ static struct fake_pcm {
     bool avail_xrun;
     bool break_short_write;
     bool write_xrun;
+    size_t underrun_advance;
     int16_t queue[BUFFER];
 } device;
 static int16_t capture[CAPTURE];
@@ -163,7 +164,10 @@ snd_pcm_sframes_t snd_pcm_writei(snd_pcm_t *pcm, const void *samples, snd_pcm_uf
 int snd_pcm_status(snd_pcm_t *pcm, snd_pcm_status_t *status)
 {
     ++pcm->status_reads;
-    *status = (snd_pcm_status_t){pcm->state, pcm->played,
+    size_t position = pcm->played;
+    if (pcm->state == SND_PCM_STATE_XRUN)
+        position += pcm->underrun_advance;
+    *status = (snd_pcm_status_t){pcm->state, position,
         pcm->state == SND_PCM_STATE_XRUN ? BUFFER : BUFFER - pcm->queued};
     return 0;
 }
@@ -214,7 +218,7 @@ static void write_frames(struct qv_output *output, int first, unsigned count, un
     assert(count <= QV_BLOCK_SAMPLES);
     for (unsigned i = 0; i < count; ++i)
         block.samples[i] = (int16_t)(first + (int)i);
-    assert(qv_output_write(output, &block, rate, 100, false) == 0);
+    assert(qv_output_write(output, &block, rate, 100, false, false) == 0);
 }
 
 static void expect_frames(const char *name, int first, size_t count)
@@ -235,7 +239,7 @@ static void expect_frames(const char *name, int first, size_t count)
 static void finish(struct qv_output *output)
 {
     device.draining = true;
-    assert(qv_output_finish(output, QS_COMPLETE, false) == 0);
+    assert(qv_output_finish(output, QS_COMPLETE, false, false) == 0);
     qv_output_close(output);
 }
 
@@ -310,17 +314,54 @@ static void alert_and_stop(void)
 {
     struct qv_output output = start("hw:0,0");
     write_frames(&output, 1, 6, QV_DEFAULT_RATE);
-    assert(qv_output_finish(&output, QS_CUT, true) == 0);
+    assert(qv_output_finish(&output, QS_CUT, true, false) == 0);
     write_frames(&output, 7, 2, QV_DEFAULT_RATE);
     assert(device.latency == 2 * QV_BLOCK_SAMPLES * 1000000u / QV_DEFAULT_RATE);
     assert(device.status_reads == 0 && device.prepares == 0 && device.queued == 8);
     finish(&output);
     expect_frames("direct speech and alert share a period", 1, 8);
     write_frames(&output, 90, 4, QV_DEFAULT_RATE);
-    assert(qv_output_finish(&output, QS_STOPPED, false) == 0);
+    assert(qv_output_finish(&output, QS_STOPPED, false, false) == 0);
     write_frames(&output, 9, 2, 48000);
     finish(&output);
     expect_frames("stop discards queued speech before a rate change", 1, 10);
+}
+
+static void alert_after_reported_advance(void)
+{
+    struct qv_output output = start("hw:0,0");
+    device.start_threshold = BUFFER;
+    device.underrun_advance = PERIOD - 1;
+    write_frames(&output, 1, 6, QV_DEFAULT_RATE);
+    assert(qv_output_finish(&output, QS_CUT, true, false) == 0);
+    write_frames(&output, 7, 2, QV_DEFAULT_RATE);
+    device.draining = true;
+    int status = qv_output_finish(&output, QS_COMPLETE, false, true);
+    if (status < 0) {
+        fprintf(stderr, "FAIL alert completion after position advanced past its writes: %d\n", status);
+        exit(EXIT_FAILURE);
+    }
+    qv_output_close(&output);
+    expect_frames("alert completion after position advanced past its writes", 1, 8);
+}
+
+static void alert_write_after_reported_advance(void)
+{
+    struct qv_output output = start("hw:0,0");
+    write_frames(&output, 1, 8, QV_DEFAULT_RATE);
+    play(&device, 8);
+    device.state = SND_PCM_STATE_XRUN;
+    device.underrun_advance = PERIOD - 1;
+    struct qv_block block = {.count = PERIOD, .samples = {9, 10, 11, 12}};
+    int status = qv_output_write(&output, &block, QV_DEFAULT_RATE, 100, false, true);
+    if (status < 0) {
+        fprintf(stderr, "FAIL alert write after position advanced past its writes: %d\n", status);
+        exit(EXIT_FAILURE);
+    }
+    device.draining = true;
+    assert(qv_output_finish(&output, QS_COMPLETE, false, true) == 0);
+    qv_output_close(&output);
+    expect_frames("alert write after position advanced past its writes", 1, 12);
 }
 
 int main(void)
@@ -333,5 +374,7 @@ int main(void)
     recover_near_start_threshold();
     steady_playback();
     alert_and_stop();
+    alert_after_reported_advance();
+    alert_write_after_reported_advance();
     return 0;
 }

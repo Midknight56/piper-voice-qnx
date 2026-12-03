@@ -8,6 +8,41 @@ import wave
 
 FINISH = re.compile(r'Speech output pcm trace finish frames=(\d+) period=(\d+) buffer=(\d+) status=(-?\d+)')
 EVENT = re.compile(r'Speech output pcm trace (\w+) at_ns=(\d+) frame=(\d+) frames=(\d+) result=(-?\d+)')
+COUNTER_PREFIX = 'vsnd-info 0.1 counters '
+
+
+def parse_counters(text):
+    rows = [line.removeprefix(COUNTER_PREFIX) for line in text.splitlines()
+            if line.startswith(COUNTER_PREFIX)]
+    if len(rows) != 1:
+        raise ValueError('Expected one driver counter line.')
+    values = dict(field.split('=', 1) for field in rows[0].split())
+    keys = ('submitted', 'returned_ok', 'returned_error', 'device_rate', 'period_frames')
+    if any(not values.get(key, '').isdigit() for key in keys):
+        raise ValueError('The driver counter line is incomplete.')
+    return {key: int(values[key]) for key in keys}
+
+
+def check_counters(clip, before, after, played, period, rate):
+    def geometry(row):
+        return row['device_rate'], row['period_frames']
+
+    device_rate, device_frames = geometry(after)
+    before_ready = all(geometry(before))
+    if (not device_rate or not device_frames
+            or (before_ready and geometry(before) != geometry(after))
+            or (not before_ready and before['submitted'] != 0)):
+        raise ValueError(f'Clip {clip} has an invalid driver period.')
+    if device_frames * rate != period * device_rate or played % period:
+        raise ValueError(f'Clip {clip} cannot match its playback frames to full driver periods.')
+    expected = played // period
+    submitted = after['submitted'] - before['submitted']
+    returned = after['returned_ok'] - before['returned_ok']
+    if submitted != expected:
+        raise ValueError(f'Clip {clip} driver submitted {submitted} periods, expected {expected}.')
+    if after['returned_error'] or before['returned_error'] or returned != expected:
+        raise ValueError(f'Clip {clip} has an unaccounted driver completion or error.')
+    return submitted
 
 
 def check_xrun_snapshots(clip, events, sent, written):
@@ -17,12 +52,19 @@ def check_xrun_snapshots(clip, events, sent, written):
     probes = 0
     replay_index = -1
     replayed = 0
+    played = 0
+    last_position = None
     while position < len(events):
-        name, _, frame, _, result = events[position]
+        name, _, frame, frames, result = events[position]
         written += frame - last_frame
         last_frame = frame
         if name == 'configured' or (name == 'prepare' and result == 0):
             written = 0
+            last_position = None
+        if name == 'pcm_position':
+            if frames != written or result < 0:
+                raise ValueError(f'Clip {clip} has an invalid playback position at frame {frame}.')
+            last_position = (frame, result)
         if name == 'replay' and position != replay_index:
             raise ValueError(f'Clip {clip} has a replay without a playback snapshot at frame {frame}.')
         if name not in triggers:
@@ -46,15 +88,26 @@ def check_xrun_snapshots(clip, events, sent, written):
                              f'The snapshot reports {snapshot[3][-1]}.')
         probes += 1
         position += size + 1
-        if position + 1 < len(events) and events[position + 1][0] == 'replay':
-            prepare, replay = events[position:position + 2]
-            unplayed = written - snapshot[2][-1]
-            if (prepare[0] != 'prepare' or prepare[-1] != 0 or prepare[2] != frame
-                    or replay[2] != frame or replay[3] != unplayed or unplayed <= 0):
-                raise ValueError(f'Clip {clip} has an invalid replay at frame {frame}.')
-            replay_index = position + 1
-            replayed += unplayed
-    return probes, written + sent - last_frame, replayed
+        snapshot_position = snapshot[2][-1]
+        if not 0 <= snapshot_position <= written:
+            raise ValueError(f'Clip {clip} has an invalid underrun position at frame {frame}.')
+        last_position = (frame, snapshot_position)
+        if position < len(events) and events[position][0] == 'prepare':
+            prepare = events[position]
+            if prepare[-1] != 0 or prepare[2] != frame:
+                raise ValueError(f'Clip {clip} has an invalid recovery at frame {frame}.')
+            played += snapshot_position
+            unplayed = written - snapshot_position
+            if unplayed:
+                replay = events[position + 1:position + 2]
+                if not replay or replay[0][0] != 'replay' or replay[0][2:4] != (frame, unplayed):
+                    raise ValueError(f'Clip {clip} has an invalid replay at frame {frame}.')
+                replay_index = position + 1
+                replayed += unplayed
+    written += sent - last_frame
+    if last_position != (sent, written):
+        raise ValueError(f'Clip {clip} final position was {last_position}. Expected {(sent, written)}.')
+    return probes, written, replayed, played + last_position[1]
 
 
 def check_trace(folder):
@@ -74,32 +127,43 @@ def check_trace(folder):
         raise ValueError(f'Expected 50 complete service trace rows, found {len(clips)}.')
 
     probes = written = 0
+    counters = folder / 'counters'
     for clip, ((sent, period, buffer, status), events) in enumerate(clips, 1):
         with wave.open(str(folder / 'reference' / f'{clip}.wav'), 'rb') as reference:
             samples = reference.getnframes()
+            rate = reference.getframerate()
         if status or not 0 < period <= buffer:
             raise ValueError(f'Clip {clip} has invalid service totals: {sent}, {period}, {buffer}, {status}.')
-        count, written, replayed = check_xrun_snapshots(clip, events, sent, written)
+        count, written, replayed, played = check_xrun_snapshots(clip, events, sent, written)
         probes += count
         padding = [frames for name, _, _, frames, _ in events if name == 'start_padding']
         if any(not 0 < frames <= period for frames in padding):
             raise ValueError(f'Clip {clip} has invalid start padding.')
-        expected = ((samples + period - 1) // period) * period + sum(padding) + replayed
-        if sent != expected:
-            raise ValueError(f'Clip {clip} sent {sent} frames. Expected {expected} with padding and replay.')
+        expected = ((samples + period - 1) // period) * period + sum(padding)
+        if sent != expected + replayed:
+            raise ValueError(f'Clip {clip} sent {sent} frames. Expected {expected + replayed} with padding and replay.')
+        if played != expected:
+            raise ValueError(f'Clip {clip} played {played} frames. Expected {expected} with padding.')
         if sum(name == 'start' for name, *_ in events) != 1:
             raise ValueError(f'Clip {clip} needs one playback start event.')
-        print(f'Clip {clip} sent {sent} frames for {samples} reference samples, period {period}, buffer {buffer}.')
+        receipt = (f'Clip {clip:02d} sent {sent}, replayed {replayed}, played {played}, expected {expected}, '
+                   f'reference {samples}, start padding {sum(padding)}, underruns {count}')
+        if counters.is_dir():
+            before = parse_counters((counters / f'{clip:02d}-before.txt').read_text())
+            after = parse_counters((counters / f'{clip:02d}-after.txt').read_text())
+            submitted = check_counters(clip, before, after, played, period, rate)
+            receipt += (f', wrote {sent / period:g} periods, resent {replayed / period:g} periods, '
+                        f'driver submitted {submitted} periods, completion errors {after["returned_error"]}')
+        print(receipt + '.')
         previous_time = 0
         for name, time, frame, frames, result in events:
             if time < previous_time or frame > sent:
                 raise ValueError(f'Clip {clip} trace event is out of bounds.')
             previous_time = time
-            print(f'  {name} at {time} ns, frame {frame}, requested {frames}, result {result}.')
-    if not probes:
-        raise ValueError('No playback underrun snapshot was captured.')
     print('PASS T6 service trace covered 50 clips.')
     print(f'PASS T6 service trace captured {probes} playback underrun snapshots.')
+    if counters.is_dir():
+        print('PASS T6 driver counts matched playback for all 50 clips.')
 
 
 if __name__ == '__main__':

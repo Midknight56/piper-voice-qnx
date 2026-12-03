@@ -216,9 +216,17 @@ record_sentences() (
     if [[ -z ${QV_SOUND_DIR:-} && ! -d $sound ]]; then sound=../../_shared/sound; fi
     local driver=$sound/x86_64/sndrv-ctrl-virtio_snd.so config=$sound/io_snd_virtio.conf
     local output=$run/t6 remote driver_job= service_job= engine_job= booted=0
+    local sound_commit have_counters=0 info=$sound/x86_64/vsnd-info
     local rate=22050
     [[ -s $driver && -s $config ]] || { echo 'T6 shared sound files are missing.'; return 2; }
     mkdir -p "$output/captured" "$output/reference"
+    sound_commit=$(cat "$sound/SOURCE-COMMIT.txt" 2>/dev/null || :)
+    echo "T6 shared sound source: ${sound_commit:-unknown}"
+    if [[ -n $sound_commit && $sound_commit != 4c82d163* && ${QV_T6_COUNTERS:-1} == 1 ]]; then
+        [[ -s $info ]] || { echo 'T6 driver counter reader is missing.'; return 2; }
+        have_counters=1
+        mkdir "$output/counters"
+    fi
     sentences >"$output/sentences.txt"
     [[ $(sort -u "$output/sentences.txt" | wc -l) == 50 ]]
     cp "$output/sentences.txt" "$output/captured/"
@@ -260,6 +268,11 @@ PY
     remote=$("$root/tools/qvm" ssh "$vm" 'mktemp -d "$HOME/qvoice-t6.XXXXXXXX"')
     [[ $remote =~ ^/[a-zA-Z0-9_./-]+$ ]]
     "$root/tools/qvm" put "$vm" "$driver" "$config" /tmp/
+    if ((have_counters)); then
+        "$root/tools/qvm" put "$vm" "$info" "$remote/"
+        "$root/tools/qvm" ssh "$vm" "chmod 755 '$remote/vsnd-info'"
+        [[ $(cat "$sound/SOURCE-COMMIT.txt") == "$sound_commit" ]]
+    fi
     "$root/tools/qvm" sudo "$vm" 'slay -f io-snd 2>/dev/null; cp /tmp/sndrv-ctrl-virtio_snd.so /usr/lib/ &&
         chmod 755 /usr/lib/sndrv-ctrl-virtio_snd.so &&
         exec io-snd -c /tmp/io_snd_virtio.conf </dev/null >/tmp/vsnd-start.log 2>&1' \
@@ -273,6 +286,13 @@ PY
     "$root/tools/qvm" put "$vm" "$piper/$voice.onnx" "$output/$voice.onnx.json" "$remote/models/"
     "$root/tools/qvm" sudo "$vm" 'apk add onnxruntime=1.24.4-r0' >"$output/runtime.log" 2>&1
     "$root/tools/qvm" ssh "$vm" "cd '$remote' && chmod 755 qvoice qvoice-engine && tar xzf espeak-ng-data.tgz"
+
+    counter_snapshot() {
+        local clip moment=$2
+        printf -v clip '%02d' "$1"
+        "$root/tools/qvm" sudo "$vm" "cd '$remote' && ./vsnd-info" \
+            | grep '^vsnd-info 0\.1 counters ' >"$output/counters/$clip-$moment.txt"
+    }
 
     local mode i
     for mode in reference captured; do
@@ -295,9 +315,11 @@ PY
                 timeout 100s "$root/tools/qvm" ssh "$vm" "cd '$remote' && python3 play_capture.py '$i' &&
                     wc -c <reference.wav" >>"$output/$mode/offsets.txt"
             else
+                if ((have_counters)); then counter_snapshot "$i" before; fi
                 timeout 100s "$root/tools/qvm" ssh "$vm" "cd '$remote' && python3 play_capture.py '$i'"
                 sleep 0.15
                 stat -c %s "$output/out.wav" >>"$output/$mode/offsets.txt"
+                if ((have_counters)); then counter_snapshot "$i" after; fi
             fi
             if ((i % 10 == 0)); then echo "T6 $mode $i of 50"; fi
         done
@@ -326,7 +348,16 @@ PY
 )
 
 test_t6a() {
-    python3 tests/target/t6_sound.py "$run/t6"
+    local trace_status=0 waveform_status=0
+    if [[ -d $run/t6/counters ]]; then
+        python3 tests/target/t6_pcm_trace.py "$run/t6" >"$run/T6-position.log" 2>&1 || trace_status=$?
+    fi
+    python3 tests/target/t6_sound.py "$run/t6" || waveform_status=$?
+    if ((trace_status)); then
+        tail -n 1 "$run/T6-position.log"
+        return "$trace_status"
+    fi
+    return "$waveform_status"
 }
 
 test_t6b() {
@@ -400,7 +431,7 @@ run_t6() {
         record_sentences
     ) >"$run/T6-capture.log" 2>&1
     capture_status=$?
-    grep -F 'T6 active guests at boot:' "$run/T6-capture.log" || :
+    grep -F -e 'T6 active guests at boot:' -e 'T6 shared sound source:' "$run/T6-capture.log" || :
     for id in T6a T6b; do
         [[ $requested != T6[ab] || $requested == "$id" ]] || continue
         command=test_${id,,}

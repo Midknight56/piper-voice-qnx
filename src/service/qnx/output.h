@@ -35,7 +35,8 @@ void qv_output_close(struct qv_output *output);
 /* Submit one device period per write. Incomplete periods stay here until
  * more samples arrive or the request ends. Hold no service lock. */
 int qv_output_write(struct qv_output *output, const struct qv_block *block,
-                    unsigned rate, unsigned volume, bool fade);
-int qv_output_finish(struct qv_output *output, enum qs_end_reason reason, bool keep_stream);
+                    unsigned rate, unsigned volume, bool fade, bool alert);
+int qv_output_finish(struct qv_output *output, enum qs_end_reason reason, bool keep_stream,
+                     bool alert);
 
 #endif

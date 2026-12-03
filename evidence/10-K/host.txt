@@ -1,0 +1,53 @@
+Speech replay
+
+Before
+FAIL repeated underrun on write: frame 4 expected 5, got 13 (12 captured)
+
+After
+PASS repeated underrun on write: 16 speech frames once in order
+PASS underrun reported by available space: 12 speech frames once in order
+PASS underrun after a short write: 16 speech frames once in order
+PASS underrun while draining: 8 speech frames once in order
+PASS replay needs less than one period of start padding: 16 speech frames once in order
+PASS steady playback and final padding: 77 speech frames once in order
+PASS direct speech and alert share a period: 8 speech frames once in order
+PASS stop discards queued speech before a rate change: 10 speech frames once in order
+
+Alert completion
+
+Before
+The direct capture reported position 1762 after 1412 frames written.
+Speech output drain: Input/output error (-5)
+FAIL alert completion after position advanced past its writes: -5
+The longer saved alert reported the same position during a write.
+Speech output prepare: Input/output error (-5)
+FAIL alert write after position advanced past its writes: -5
+
+After
+PASS alert completion after position advanced past its writes: 8 speech frames once in order
+PASS alert write after position advanced past its writes: 12 speech frames once in order
+
+Playback position check
+
+Before
+The checker accepted a final position of 4 instead of 5.
+
+After
+PASS T6 trace accepts 50 fixture clips with replay and start padding.
+PASS T6 trace rejects replay that disagrees with the reported position.
+PASS T6 trace rejects a final position of 4 instead of 5.
+PASS T6 trace rejects a final position of 6 instead of 5.
+
+Alert measurement
+
+The first run had no measurement code. The test stopped when it tried to load it.
+The live file reader then showed writes grouped in 4096 byte chunks.
+The final test showed the selected capture file exposed bytes while it was still open.
+The saved alert check rejected a missing part and a repeated part.
+All six measurement and capture tests passed.
+
+Driver counter check
+
+The first run stopped because the counter reader and check did not exist.
+All five checks passed after the change. They cover missing and extra periods,
+missing and failed completions, initial setup, and missing counter output.

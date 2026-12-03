@@ -31,6 +31,7 @@ with TemporaryDirectory() as temp:
         ("prepare", 8, 0, 0),
         ("replay", 8, 1, 0),
         ("start_padding", 9, 4, 0),
+        ("pcm_position", 13, 5, 5),
     ]
     trace = "".join(
         f"Speech output pcm trace {name} at_ns={i} frame={frame} frames={frames} result={result}\n"
@@ -57,3 +58,12 @@ with TemporaryDirectory() as temp:
         print("PASS T6 trace rejects replay that disagrees with the reported position.")
     else:
         raise SystemExit("T6 trace accepted an incorrect replay count.")
+    for position in (4, 6):
+        try:
+            test_trace(trace.replace("frame=13 frames=5 result=5",
+                                     f"frame=13 frames=5 result={position}"))
+        except ValueError as error:
+            assert "final position" in str(error), error
+            print(f"PASS T6 trace rejects a final position of {position} instead of 5.")
+        else:
+            raise SystemExit(f"T6 trace accepted a final position of {position} instead of 5.")
