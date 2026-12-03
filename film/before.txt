@@ -1,0 +1,20 @@
+E
+======================================================================
+ERROR: test_film (unittest.loader._FailedTest.test_film)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_film
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/unittest/loader.py", line 394, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/unittest/loader.py", line 337, in _get_module_from_name
+    __import__(name)
+  File "/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-10-Z4/film/test_film.py", line 10, in <module>
+    from render import check, render, validate_take
+ModuleNotFoundError: No module named 'render'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (errors=1)
