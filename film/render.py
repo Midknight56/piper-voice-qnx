@@ -89,6 +89,10 @@ def sound_onset(raw, channels):
 
 def validate_take(take):
     events = read_events(take / "terminal.jsonl")
+    bare = [chunk for _, chunk in events if chunk.endswith("\n") and not chunk.endswith("\r\n")]
+    if bare:
+        # A line feed without a carriage return starts the next line where the last one ended.
+        raise ValueError(f"Guest terminal sent {len(bare)} lines without a carriage return")
     limits = json.loads((take / "audio-offsets.json").read_text(encoding="utf-8"))
     if len(limits) != 4 or limits != sorted(limits) or any(type(n) is not int for n in limits):
         raise ValueError("Expected four ordered audio boundaries")
