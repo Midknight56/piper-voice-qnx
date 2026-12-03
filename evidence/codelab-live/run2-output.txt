@@ -1,0 +1,157 @@
+=== lab block 1 of 6
+Cloning into 'piper-voice-qnx'...
+done.
+QNX_HOST=/home/qnx/qnx800/host/linux/x86_64
+QNX_TARGET=/home/qnx/qnx800/target/qnx
+MAKEFLAGS=-I/home/qnx/qnx800/target/qnx/usr/include
+mkdir -p build/host
+cc -Iinclude -Isrc/service/core -Isrc/ipc -std=c11 -Wall -Wextra -Werror tests/host/test_foundation.c src/service/core/admission.c src/service/core/fade.c src/service/core/lanes.c -o build/host/test_foundation
+mkdir -p build/qnx-x86_64
+qcc -Vgcc_ntox86_64 -Iinclude -Isrc/service/core -Isrc/ipc -std=c11 -Wall -Wextra -Werror -D_QNX_SOURCE src/service/qnx/qvoice.c src/service/qnx/service.c src/service/qnx/output.c src/service/qnx/alert.c src/service/core/admission.c src/service/core/fade.c src/service/core/lanes.c -lslog2 -lasound -o build/qnx-x86_64/qvoice
+mkdir -p build/qnx-aarch64
+qcc -Vgcc_ntoaarch64le -Iinclude -Isrc/service/core -Isrc/ipc -std=c11 -Wall -Wextra -Werror -D_QNX_SOURCE src/service/qnx/qvoice.c src/service/qnx/service.c src/service/qnx/output.c src/service/qnx/alert.c src/service/core/admission.c src/service/core/fade.c src/service/core/lanes.c -lslog2 -lasound -o build/qnx-aarch64/qvoice
+bash src/tools/build.sh build/qnx-x86_64 x86_64
+bash src/tools/build.sh build/qnx-aarch64 aarch64
+=== lab block 2 of 6
+Cloning into 'upstream/piper1-gpl'...
+Note: switching to '639388b6317fc4731e91d53da42aea68fd4166ff'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+PASS request 101: 2 blocks, 273 samples, DONE
+PASS heartbeat and busy reply while all eight slots are full
+PASS request 202: 11 blocks, 2613 samples, DONE
+PASS request 303: 1 block, 256 samples, expected error result
+PASS request 304: 0 blocks, 0 samples, expected error result
+PASS request 305: 0 blocks, 0 samples, expected error result
+PASS request 306: 2 blocks, 273 samples, DONE
+PASS request 505: 2 blocks, 273 samples, DONE
+PASS stale session rejected and abandoned ring left intact
+Building the pinned Piper library for the speech test
+PASS request 701: 83 blocks, 21248 samples, DONE
+PASS saved Hello to a mono WAV file with 21248 frames
+=== lab block 3 of 6
+Cloning into 'build/listen/whisper.cpp'...
+Note: switching to '2eeeba56e9edd762b4b38467bab96c2517163158'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+-- The C compiler identification is GNU 13.3.0
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found Git: /usr/bin/git (found version "2.43.0") 
+-- The ASM compiler identification is GNU
+-- Found assembler: /usr/bin/cc
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE  
+-- Warning: ccache not found - consider installing it for faster compilation or disable this warning with GGML_CCACHE=OFF
+-- CMAKE_SYSTEM_PROCESSOR: x86_64
+-- GGML_SYSTEM_ARCH: x86
+-- Including CPU backend
+-- Found OpenMP_C: -fopenmp (found version "4.5") 
+-- Found OpenMP_CXX: -fopenmp (found version "4.5") 
+-- Found OpenMP: TRUE (found version "4.5")  
+-- x86 detected
+-- Adding CPU backend variant ggml-cpu: -msse4.2;-mf16c;-mfma;-mbmi2;-mavx;-mavx2 GGML_SSE42;GGML_F16C;GGML_FMA;GGML_BMI2;GGML_AVX;GGML_AVX2
+-- ggml version: 0.9.5
+-- ggml commit:  2eeeba5
+-- Configuring done (5.9s)
+-- Generating done (0.0s)
+-- Build files have been written to: /tmp/piper-lab.eX6UQEAV/piper-voice-qnx/build/listen/whisper.cpp/build
+[  5%] Building C object ggml/src/CMakeFiles/ggml-base.dir/ggml.c.o
+[  5%] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/ggml.cpp.o
+[  8%] Building C object ggml/src/CMakeFiles/ggml-base.dir/ggml-alloc.c.o
+[ 11%] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/ggml-backend.cpp.o
+[ 14%] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/ggml-opt.cpp.o
+[ 17%] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/ggml-threading.cpp.o
+[ 20%] Building C object ggml/src/CMakeFiles/ggml-base.dir/ggml-quants.c.o
+[ 22%] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/gguf.cpp.o
+[ 25%] Linking CXX shared library libggml-base.so
+[ 25%] Built target ggml-base
+[ 31%] Building C object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.c.o
+[ 31%] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.cpp.o
+[ 34%] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/repack.cpp.o
+[ 37%] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/hbm.cpp.o
+[ 40%] Building C object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/quants.c.o
+[ 42%] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/traits.cpp.o
+[ 45%] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/amx.cpp.o
+[ 48%] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/mmq.cpp.o
+[ 51%] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/binary-ops.cpp.o
+[ 54%] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/unary-ops.cpp.o
+[ 57%] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/vec.cpp.o
+[ 60%] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ops.cpp.o
+[ 62%] Building C object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/x86/quants.c.o
+[ 65%] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/x86/repack.cpp.o
+[ 68%] Linking CXX shared library libggml-cpu.so
+[ 68%] Built target ggml-cpu
+[ 71%] Building CXX object ggml/src/CMakeFiles/ggml.dir/ggml-backend-reg.cpp.o
+[ 74%] Linking CXX shared library libggml.so
+[ 74%] Built target ggml
+[ 77%] Building CXX object src/CMakeFiles/whisper.dir/whisper.cpp.o
+[ 80%] Linking CXX shared library libwhisper.so
+[ 80%] Built target whisper
+[ 85%] Building CXX object examples/CMakeFiles/common.dir/common.cpp.o
+[ 85%] Building CXX object examples/CMakeFiles/common.dir/common-ggml.cpp.o
+[ 88%] Building CXX object examples/CMakeFiles/common.dir/common-whisper.cpp.o
+[ 91%] Building CXX object examples/CMakeFiles/common.dir/grammar-parser.cpp.o
+[ 94%] Linking CXX static library libcommon.a
+[ 94%] Built target common
+[ 97%] Building CXX object examples/cli/CMakeFiles/whisper-cli.dir/cli.cpp.o
+[100%] Linking CXX executable ../../bin/whisper-cli
+[100%] Built target whisper-cli
+build/listen/ggml-base.en.bin: OK
+=== lab block 4 of 6
+1
+Readback matched 'The quick brown fox jumps over the lazy dog.'.
+=== lab block 5 of 6
+T7 active guests at boot: 4
+PASS first alert sample 256, value 13000, cut ID 1
+PASS next block starts the cached alert in 3 of 3 attempts
+PASS uncached alert uses the engine
+PASS engine stopped, alert ID 8, first sample 1792
+PASS invalid replacement keeps the verified bank
+PASS caller denied at open and on reload
+=== lab block 6 of 6
+PASS ready line finished before the first remote check
+PASS guest rebooted
+PASS speech service started at boot without a login
+PASS "Speech ready", request ID 1, started 1 1 0, finished 2 1 1
+PASS verified alert bank loaded, alert ID 2 finished with engine paused
+PASS guest stopped
+=== lab finished
