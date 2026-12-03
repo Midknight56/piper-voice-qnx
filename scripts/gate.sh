@@ -155,6 +155,7 @@ test_t4() {
     bash src/service/qnx/tests/pcm-recovery.sh
     bash tests/test-gate-summary.sh
     bash tests/test-timing-lock.sh
+    python3 -B tests/target/t7-measure-test.py
     echo 'PASS T4 queue, lanes, cache, fade and sound recovery'
 }
 

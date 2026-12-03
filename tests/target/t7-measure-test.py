@@ -31,17 +31,21 @@ class MeasureTest(TestCase):
         audio.frombytes(converted)
         if sys.byteorder != "little":
             audio.byteswap()
-        self.assertEqual(alert["check_saved_alert"](audio, 512), 24)
+        parts, span = alert["check_saved_alert"](audio, 512)
+        self.assertEqual(parts, 24)
+        self.assertLessEqual(abs(span - len(markers) * 512), 12)
 
     def test_saved_alert_rejects_missing_and_repeated_parts(self):
         alert = run_path(str(Path(__file__).with_name("t7-alert.py")))
         levels = alert["SAVED_LEVELS"]
         check = alert["check_saved_alert"]
         width = 512
-        parts = [[value] * width for value in levels]
+        # The whole saved alert: lead part, numbered parts, guard part.
+        parts = [[value] * width for value in alert["SAVED_WAVE_LEVELS"]]
         clip = [sample for part in parts for sample in part]
-        self.assertEqual(check(clip, width), len(levels))
-        for altered in (parts[:8] + parts[9:], parts[:8] + parts[7:]):
+        self.assertEqual(check(clip, width), (len(levels), len(parts) * width))
+        # Drop numbered part 9, or play part 8 twice.
+        for altered in (parts[:9] + parts[10:], parts[:9] + parts[8:]):
             audio = [sample for part in altered for sample in part]
             with self.assertRaisesRegex(AssertionError, "saved alert"):
                 check(audio, width)
