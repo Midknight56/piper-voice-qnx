@@ -31,6 +31,7 @@ NUMBER = re.compile(r"\b\d+(?:,\d{3})*(?:\.\d+)?\b")
 BANNED = re.compile(r"\b(?:ai|models?|agents?|workers?|lanes?)\b", re.I)
 OPENING_BANNED = re.compile(r"\b(?:simulated|sample|fake|test\s+data)\b", re.I)
 WORD_DASH = re.compile(r"[^\W\d_][-\u2010-\u2015][^\W\d_]")
+VIDEO_SCENE = re.compile(r"- (\d+) to (\d+) s\.\s+\S.*")
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -53,6 +54,32 @@ def local_file(target):
         return False
     file = (DRAFT.parent / path).resolve()
     return file.is_relative_to(ROOT) and file.is_file()
+
+
+def codelab_field(text):
+    for _, target in LINK.findall(text):
+        if local_file(target):
+            file = (DRAFT.parent / unquote(urlsplit(target).path)).resolve()
+            if file.is_relative_to(ROOT / "codelab") and file.suffix == ".md":
+                summary = prose(LINK.sub("", text)).strip()
+                return bool(summary.rstrip(".").strip()) and summary.endswith(".")
+    return False
+
+
+def video_guide(text):
+    lines = text.strip().splitlines()
+    if not lines:
+        return False
+    previous_end = 0
+    for line in lines:
+        scene = VIDEO_SCENE.fullmatch(line.strip())
+        if not scene:
+            return False
+        start, end = map(int, scene.groups())
+        if start != previous_end or end <= start:
+            return False
+        previous_end = end
+    return True
 
 
 def check(text, readme):
@@ -105,14 +132,12 @@ def check(text, readme):
     if WORD_DASH.search(prose(body)):
         errors.append("dash between words")
 
-    placeholders = {
-        "Pull request URL": "Pull request URL: N/A until opened",
-        "Codelab": "pending: codelab comes after the quiet window",
-        "Video guide": "pending: live film comes after the quiet window",
-    }
-    for field, value in placeholders.items():
-        if sections.get(field, "").strip() != value:
-            errors.append(f"incorrect placeholder: {field}")
+    if sections.get("Pull request URL", "").strip() != "Pull request URL: N/A until opened":
+        errors.append("incorrect placeholder: Pull request URL")
+    if not codelab_field(sections.get("Codelab", "")):
+        errors.append("Codelab must link to a Markdown file in codelab/ and describe what it teaches")
+    if not video_guide(sections.get("Video guide", "")):
+        errors.append("Video guide must list consecutive scenes as '- 0 to 10 s. Description.'")
 
     upstream = re.search(r"^\s*- \[Piper\]\(([^)]+)\)", readme, re.M)
     if not upstream or sections.get("Upstream project URL", "").strip() != upstream[1]:

@@ -16,6 +16,23 @@ A local text to speech service for QNX 8.0 that lets urgent alerts interrupt rou
 
 People who monitor equipment can miss a message when their eyes are busy. Apps write text to the service on QNX 8.0 and get local speech ([versions](evidence/sources.md)). The service lets urgent alerts interrupt routine speech. All 1,000 tested alerts cut in at the next sound block ([T7](tests/target/t7-after.txt)).
 
+## Try it in 3 commands
+
+From the checkout in WSL, [build the service](BUILD.md#build-the-service) and set up the [judge image](BUILD.md#boot-the-judge-image-directly). In the first shell, boot the image.
+
+```bash
+./scripts/run-qemu.sh ~/qsti/qemu/output
+```
+
+In a second shell, copy and start the service on the image.
+
+```bash
+scp -P 2222 build/qnx-x86_64/qvoice qnxuser@127.0.0.1:/tmp/qvoice
+ssh -t -p 2222 qnxuser@127.0.0.1 'chmod 755 /tmp/qvoice && sudo /tmp/qvoice'
+```
+
+[Send a message and shut down the image](BUILD.md#boot-the-judge-image-directly) when done.
+
 ## Why QNX 8.0
 
 Making speech is the slow part, so the Piper engine runs in its own process, apart from the service that owns the
@@ -76,7 +93,7 @@ printf '%s  %s\n' c6138d6d58ecc8322097e0f987c32f1be8bb0a18532a3f88f734d1bbf9c41e
     build/listen/ggml-small.en.bin | sha256sum -c
 ```
 
-Build the Virtio sound driver from its own repository (the companion Virtio Sound Driver entry). Export `QV_SOUND_DIR` with the folder that holds `x86_64/sndrv-ctrl-virtio_snd.so` and `io_snd_virtio.conf`, as described in [BUILD.md](BUILD.md). Choose an unused machine name in `VM`, such as `speech-check`. Run the full test from a quiet host. It builds the service, runs the tests, writes sound to files and prints the results folder under `build/gate/`.
+Build the driver from the [companion Virtio Sound Driver entry](BUILD.md#run-the-full-test). Export `QV_SOUND_DIR` with the folder that holds `x86_64/sndrv-ctrl-virtio_snd.so` and `io_snd_virtio.conf`. Choose an unused machine name in `VM`, such as `speech-check`. Run the full test from a quiet host. It builds the service, runs the tests, writes sound to files and prints the results folder under `build/gate/`.
 
 ```bash
 test -s "$QV_SOUND_DIR/x86_64/sndrv-ctrl-virtio_snd.so"
