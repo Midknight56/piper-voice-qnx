@@ -16,6 +16,17 @@ A local text to speech service for QNX 8.0 that lets urgent alerts interrupt rou
 
 People who monitor equipment can miss a message when their eyes are busy. Apps write text to the service on QNX 8.0 and get local speech. The service lets urgent alerts interrupt routine speech. All 1,000 tested alerts cut in at the next sound block.
 
+## Why QNX 8.0
+
+Making speech is the slow part, so the Piper engine runs in its own process, apart from the service that owns the
+alerts. A slow or stopped engine does not hold an alert back.
+
+- Apps write to plain device paths, `/dev/speech/say` and `/dev/speech/alert`, served by a resource manager ([qvoice.c](src/service/qnx/qvoice.c#L395)).
+- The service and the engine talk with QNX messages and pulses, and pass sound blocks through shared memory ([service.c](src/service/qnx/service.c#L342), [engine.c](src/engine/engine.c#L245)).
+- Known alerts are kept ready in the service, so they still play with the engine stopped (T7).
+
+The result: all 1,000 tested alerts cut in at the next sound block (T7), and all 2,100 accepted alerts in the load test ended (T8).
+
 ## Run it
 
 Use Bash in Ubuntu 24.04 on WSL. Install the QNX Software Development Platform 8.0 and the x86_64 QNX quick start image through QNX Software Center. Set `PIPER_REPO` to the path or URL of the repository you can access. Use a fresh clone of `main`.
