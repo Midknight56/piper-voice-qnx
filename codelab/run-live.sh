@@ -68,14 +68,21 @@ status=$?
 minutes=$(( ($(date +%s) - start + 59) / 60 ))
 
 python3 - "$work/expected.txt" "$out/output.txt" >"$out/compare.txt" <<'PY'
-import sys
+import re, sys
+# The lab says these two lines carry counts that vary from run to run. Only their numbers may differ.
+VARIES = (re.compile(r"PASS request 701: \d+ blocks, \d+ samples, DONE"), re.compile(r"PASS saved Hello to a mono WAV file with \d+ frames"))
+def same(a, b):
+    a, b = a.strip(), b.strip()
+    if a == b:
+        return True
+    return any(v.fullmatch(a) and v.fullmatch(b) for v in VARIES)
 want = [l.rstrip("\n") for l in open(sys.argv[1], encoding="utf-8")]
 got = [l.rstrip("\r\n") for l in open(sys.argv[2], encoding="utf-8", errors="replace")]
 i = 0
 missing = []
 for line in want:
     j = i
-    while j < len(got) and got[j].strip() != line.strip():
+    while j < len(got) and not same(got[j], line):
         j += 1
     if j == len(got):
         missing.append(line)

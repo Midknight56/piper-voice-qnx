@@ -53,9 +53,11 @@ bash src/engine/tests/stream.sh piper-voice-qnx-g31 --native
 
 ```text
 [Output cut.]
-PASS request 701: 83 blocks, 21248 samples, DONE
-PASS saved Hello to a mono WAV file with 21248 frames
+PASS request 701: 81 blocks, 20736 samples, DONE
+PASS saved Hello to a mono WAV file with 20736 frames
 ```
+
+The voice adds a little variation, so your block and sample counts can differ from these. Three runs gave 81, 83 and 84 blocks. Check for `DONE` and the saved WAV line.
 
 Build the [word checker](../../tests/target/listen-handoff.md#setup-the-local-recognizer) on the host. It reads the words from a sound file.
 
