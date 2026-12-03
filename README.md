@@ -109,6 +109,7 @@ test "$gate_status" -eq 0
 
 | Claim | Where to look |
 | --- | --- |
+| The speech service starts at boot, loads its verified alert bank and finishes saying “Speech ready” before login. | [Boot test](tests/target/t9-boot-after.txt) |
 | 10,000 attempts. All 2,100 accepted alerts ended. 100 engine restarts. No hang. | [T8 load test](tests/target/t8-after.txt) |
 | 1,000 of 1,000 alerts cut in at the next block. A saved alert played with the engine stopped. | [T7 alert test](tests/target/t7-after.txt) |
 | 48 of 50 sentences matched word for word. The checker found 2 wrong words in 300, or 0.67 %. | [T6b word check](tests/target/t6-after.txt) |
