@@ -1,0 +1,7 @@
+T7 active guests at boot: 10
+T7 alert request to capture, 1000 samples. Median 41.087 ms, 99th 53.875 ms, highest 67.733 ms. Largest observation half range 13.357 ms.
+PASS direct capture starts the alert at the next speech block in 1000 of 1000 attempts
+PASS direct capture includes speech after a rate change
+PASS direct capture includes all 24 saved alert parts in order with the engine stopped
+
+Sound source a42d7f78a230a43fbe0ce6e9efcf587e7c9cf096, main 4a54e49, run 3 Dec 2026.

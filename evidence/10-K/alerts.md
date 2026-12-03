@@ -12,8 +12,9 @@ a42d7f78a230a43fbe0ce6e9efcf587e7c9cf096.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Baseline | 8 | 1000 of 1000 | 40.810 | 45.643 | 134.530 | 22.106 |
 | Fixed | 8 | 1000 of 1000 | 40.893 | 45.603 | 80.535 | 10.060 |
-| Explicit priorities | 7 | 1000 of 1000 | 40.850 | 42.304 | 44.650 | 4.131 |
+| Explicit priorities | 10 | 1000 of 1000 | 41.087 | 53.875 | 67.733 | 13.357 |
 
+The explicit priorities row is from the [saved run](priorities-mix.txt).
 All three builds started the alert on the next speech block in all 1000
 attempts. All produced audio after a rate change. All 24 saved alert parts
 appeared in order in both channels with the engine stopped.
