@@ -1,0 +1,7 @@
+Run on 3 Dec 2026: STRICT START 10:52 AM active 0 free 46 GB main bf37f7d Why QNX 8.0 names the thread priorities and what the equal priority run showed
+Run on 3 Dec 2026: STRICT rc=0 END 10:57 AM
+T6 shared sound source: 71e1f8b5d81c4798ebef5176dd166fb6fe9b2a12
+T6 active guests at boot: 2
+T6a command bash scripts/gate.sh --case T6a piper-voice-qnx-g30 
+T6a PASS. PASS T6a 50 of 50 clips matched. Lowest correlation 0.995391.
+PASS every row has one result line

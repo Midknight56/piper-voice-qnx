@@ -1,0 +1,3 @@
+T6a command bash scripts/gate.sh --case T6a piper-voice-qnx-g30 
+T6a PASS. PASS T6a 50 of 50 clips matched. Lowest correlation 0.995391.
+PASS every row has one result line
