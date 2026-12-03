@@ -18,7 +18,7 @@ The service binaries go in `build/qnx-x86_64/` and `build/qnx-aarch64/`. The pla
 
 Follow [Run it](README.md#run-it) for the full test, the voice files and the word checker. The guest needs network access for packages and source files.
 
-Set `QV_SOUND_DIR` to the folder on the host that holds the built driver files. Build `x86_64/sndrv-ctrl-virtio_snd.so` and `io_snd_virtio.conf` from the Virtio Sound Driver repository. The test copies them into the guest and writes its playback capture to a file.
+Set `QV_SOUND_DIR` to the folder on the host that holds the built driver files. Build `x86_64/sndrv-ctrl-virtio_snd.so` and `io_snd_virtio.conf` from the Virtio Sound Driver repository at commit `a42d7f78a230a43fbe0ce6e9efcf587e7c9cf096`, the driver these results were measured with. The test copies them into the guest and writes its playback capture to a file.
 
 ## Boot the judge image directly
 
