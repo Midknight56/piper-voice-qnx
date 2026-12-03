@@ -11,19 +11,36 @@ import math
 import re
 import subprocess
 import sys
+from typing import NamedTuple
 import wave
 
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 
+def receipt(name):
+    return rf'Request ID: (?P<{name}>[1-9][0-9]*)'
+
+
+def event_line(kind, request, reason, label):
+    return rf'\+[0-9]+ ms  {kind} {request} {reason}  {label}'
+
+
+SAY_COMMAND = r'echo "[^"\n]+" > /dev/speech/say'
+ALERT_COMMAND = r'echo "[^"\n]+" > /dev/speech/alert'
+QUEUE_EMPTY = event_line(3, 0, 0, "queue empty")
 SCENES = (
     ("opening", 10, "The speech service starts and speaks on the guest.",
-     ("Speech service started", "Speech started", "Speech finished"), 1),
+     (SAY_COMMAND, receipt("speech"), event_line(1, r"(?P=speech)", 0, "speech started"),
+      event_line(2, r"(?P=speech)", 1, "speech finished"), QUEUE_EMPTY), 2),
     ("interrupt", 12, "An urgent alert interrupts routine speech.",
-     ("Routine speech started", "Routine speech interrupted", "Urgent alert started",
-      "Urgent alert finished"), 0),
+     (SAY_COMMAND, receipt("routine"), event_line(1, r"(?P=routine)", 0, "routine started"),
+      ALERT_COMMAND, receipt("alert"), event_line(2, r"(?P=routine)", 2, "routine stopped"),
+      event_line(1, r"(?P=alert)", 0, "alert started"),
+      event_line(2, r"(?P=alert)", 1, "alert finished"), QUEUE_EMPTY), 2),
     ("saved", 9, "The saved alert plays with the speech engine stopped.",
-     ("Speech engine stopped", "Saved alert started", "Saved alert finished"), 1),
+     (event_line(4, 0, 0, "engine stopped"), ALERT_COMMAND, receipt("alert"),
+      event_line(1, r"(?P=alert)", 0, "saved alert started"),
+      event_line(2, r"(?P=alert)", 1, "saved alert finished"), QUEUE_EMPTY), 3),
 )
 CARD = (7, "Results from the saved speech service tests.")
 LIVE = sum(scene[1] for scene in SCENES)
@@ -32,6 +49,7 @@ SIZE = (1280, 720)
 FPS = 12
 COLUMNS = 88
 ROWS = 22
+STRIP = (34, 565, 1247, 650)
 PROMPT = "QNX# "
 BANNED = re.compile(r"\b(?:ai|qemu|qvm|tesseract|ffmpeg|python3|ffprobe|"
                     r"asciinema|sshpass|pulseaudio|l[1-9]-sol-[a-z])\b", re.I)
@@ -78,13 +96,43 @@ def data_start(path):
     raise ValueError("Device WAV has no sound data")
 
 
-def sound_onset(raw, channels):
+def pcm_samples(raw):
     samples = array("h")
     samples.frombytes(raw)
     if sys.byteorder != "little":
         samples.byteswap()
+    return samples
+
+
+def sound_onset(raw, channels):
+    samples = pcm_samples(raw)
     return next((index // channels for index, sample in enumerate(samples)
                  if abs(sample) >= 512), None)
+
+
+class Cut(NamedTuple):
+    visible_at: float
+    stop_frame: int
+    alert_frame: int
+
+
+def scene_proof(events, cursor, scene):
+    name, seconds, _, patterns, cue = scene
+    lines = [(moment, line.strip()) for moment, chunk in events
+             if cursor <= moment < cursor + seconds for line in chunk.splitlines()]
+    hits = [(moment, line) for moment, line in lines
+            if line.startswith(('echo "', "Request ID:", "+"))]
+    proof = re.fullmatch("\n".join(patterns), "\n".join(line for _, line in hits))
+    if proof is None:
+        raise ValueError(f"Missing or unordered {name} proof in the terminal")
+    elapsed = [int(line[1:].split(" ", 1)[0]) for _, line in hits if line.startswith("+")]
+    if elapsed != sorted(elapsed) or elapsed[-1] >= seconds * 1000:
+        raise ValueError(f"Invalid {name} event times")
+    if name == "opening":
+        commands = [line for _, line in lines if line.endswith("uname -a")]
+        if len(commands) != 1 or not any(line.startswith("QNX ") for _, line in lines):
+            raise ValueError("Missing the opening guest identity")
+    return hits[cue][0], hits, elapsed
 
 
 def validate_take(take):
@@ -108,23 +156,16 @@ def validate_take(take):
             raise ValueError("Expected 16 bit mono or stereo device audio")
         if limits[0] < 0 or limits[-1] > base + source.getnframes() * width:
             raise ValueError("Audio boundaries run outside the device WAV")
-        for index, (name, seconds, _, markers, cue) in enumerate(SCENES):
-            lines = [(moment, line.strip()) for moment, chunk in events
-                     if cursor <= moment < cursor + seconds for line in chunk.splitlines()]
-            hits = [(moment, line) for moment, line in lines if line in markers]
-            if tuple(line for _, line in hits) != markers:
-                raise ValueError(f"Missing or unordered {name} proof in the terminal")
-            if index == 0:
-                commands = [line for _, line in lines if line.endswith("uname -a")]
-                if len(commands) != 1 or not any(line.startswith("QNX ") for _, line in lines):
-                    raise ValueError("Missing the opening guest identity")
+        for index, scene in enumerate(SCENES):
+            name, seconds, *_ = scene
+            cue_time, hits, elapsed = scene_proof(events, cursor, scene)
             first, last = ((max(base, offset) - base) // width for offset in limits[index:index + 2])
             source.setpos(first)
             raw = source.readframes(last - first)
             onset = sound_onset(raw, channels)
             if onset is None:
                 raise ValueError(f"Missing {name} device audio")
-            lead = round((hits[cue][0] - cursor) * rate)
+            lead = round((cue_time - cursor) * rate)
             start = lead - onset
             if start < 0:
                 raw = raw[-start * width:]
@@ -134,13 +175,50 @@ def validate_take(take):
                 raise ValueError(f"The {name} audio does not fit in its scene")
             clip = bytes(start * width) + raw[:fit].ljust(fit, b"\0")
             audio.append(clip)
+            if name == "interrupt":
+                routine_ms, stop_ms, alert_ms, *_ = elapsed
+                stop = lead + round((stop_ms - routine_ms) * rate / 1000)
+                alert = lead + round((alert_ms - routine_ms) * rate / 1000)
+                if not lead < stop <= alert < rate * seconds:
+                    raise ValueError("The interrupt cut falls outside the recorded speech")
+                visible_at = next(moment for moment, line in hits if line.endswith("  alert started"))
+                cut = Cut(visible_at, stop, alert)
             cursor += seconds
-    return events, b"".join(audio) + bytes(rate * CARD[0] * width), rate, channels
+    strip = waveform_strip(audio[1], rate, channels, cut)
+    return events, b"".join(audio) + bytes(rate * CARD[0] * width), rate, channels, cut, strip
 
 
 @lru_cache
 def font(face, size):
     return ImageFont.truetype(f"/usr/share/fonts/truetype/dejavu/DejaVu{face}.ttf", size)
+
+
+def waveform_strip(clip, rate, channels, cut):
+    left, top, right, bottom = STRIP
+    width, height = right - left, bottom - top
+    image = Image.new("RGB", (width, height), "#081118")
+    draw = ImageDraw.Draw(image)
+    samples = pcm_samples(clip)
+    center_frame = (cut.stop_frame + cut.alert_frame) // 2
+    radius = max(rate, cut.alert_frame - cut.stop_frame)
+    first = center_frame - radius
+    edges = [first + x * 2 * radius // width for x in range(width + 1)]
+    peaks = [max(map(abs, samples[max(0, start) * channels:max(0, end) * channels]), default=0)
+             for start, end in zip(edges, edges[1:])]
+    scale = 27 / max(1, max(peaks))
+    center_y = 54
+    draw.line((0, center_y, width - 1, center_y), fill="#435862")
+    for x, peak in enumerate(peaks):
+        if peak:
+            amplitude = max(1, round(peak * scale))
+            draw.line((x, center_y - amplitude, x, center_y + amplitude), fill="#91e6ba")
+    draw.text((10, 2), "Captured sound", font=font("Sans", 17), fill="#dce7ed")
+    draw.text((width // 2, 2), "Routine stops / alert starts", anchor="ma",
+              font=font("Sans-Bold", 17), fill="#ffc769")
+    for frame in (cut.stop_frame, cut.alert_frame):
+        x = round((frame - first) * width / (2 * radius))
+        draw.line((x, 25, x, height - 1), fill="#ffc769")
+    return image
 
 
 class Terminal:
@@ -169,16 +247,19 @@ class Terminal:
             else:
                 raise ValueError(f"Unexpected terminal control {char!r}")
 
-    def image(self, caption):
+    def image(self, caption, strip=None):
         image = Image.new("RGB", SIZE, "#14212a")
         draw = ImageDraw.Draw(image)
-        draw.rectangle((22, 63, 1258, 656), fill="#081118")
+        draw.rectangle((22, 63, 1258, 554 if strip else 656), fill="#081118")
         draw.text((30, 19), "Piper Speech Service", font=font("Sans-Bold", 27), fill="#91e6ba")
-        for row, cells in enumerate(self.lines):
+        lines = list(self.lines)[-18:] if strip else self.lines
+        for row, cells in enumerate(lines):
             line = "".join(cells).rstrip()
             if BANNED.search(line):
                 raise ValueError("Blocked word on screen")
             draw.text((34, 70 + row * 26), line, font=font("SansMono", 22), fill="#f6f2eb")
+        if strip:
+            image.paste(strip, STRIP[:2])
         draw.text((30, 673), caption, font=font("Sans", 24), fill="#dce7ed")
         return image
 
@@ -213,21 +294,25 @@ def captions():
     return "\n\n".join(blocks) + "\n"
 
 
-def frames(events):
+def frames(events, cut, strip):
     terminal = Terminal()
     remaining = iter(events)
     event = next(remaining, None)
     cursor = 0
     for name, seconds, caption, _, _ in SCENES:
         image = None
+        show_strip = False
         for frame in range(seconds * FPS):
-            changed = image is None
-            while event is not None and event[0] <= cursor + frame / FPS:
+            moment = cursor + frame / FPS
+            was_visible = show_strip
+            show_strip = name == "interrupt" and moment >= cut.visible_at
+            changed = image is None or show_strip != was_visible
+            while event is not None and event[0] <= moment:
                 terminal.feed(event[1])
                 event = next(remaining, None)
                 changed = True
             if changed:
-                image = terminal.image(caption)
+                image = terminal.image(caption, strip if show_strip else None)
             yield (name if frame == seconds * FPS - 1 else None), image, changed
         cursor += seconds
     card = results_card()
@@ -236,7 +321,7 @@ def frames(events):
 
 
 def render(take):
-    events, samples, rate, channels = validate_take(take)
+    events, samples, rate, channels, cut, strip = validate_take(take)
     output = take / "film"
     output.mkdir(exist_ok=True)
     with wave.open(str(output / "sound.wav"), "wb") as sound:
@@ -250,7 +335,7 @@ def render(take):
                str(output / "piper-speech.mp4")]
     with subprocess.Popen(command, stdin=subprocess.PIPE) as encoder:
         try:
-            for still, image, changed in frames(events):
+            for still, image, changed in frames(events, cut, strip):
                 if still:
                     image.save(output / f"{still}.png")
                 if changed:
@@ -281,7 +366,7 @@ def check_video_frame(film, second, image):
 
 
 def check(take):
-    events, samples, rate, channels = validate_take(take)
+    events, samples, rate, channels, cut, strip = validate_take(take)
     output = take / "film"
     if (output / "captions.srt").read_text(encoding="utf-8") != captions():
         raise ValueError("Captions differ from the scene list")
@@ -295,7 +380,7 @@ def check(take):
         raise ValueError("Film has the wrong video size, frame count or length")
     if sound["codec_name"] != "aac":
         raise ValueError("Film has no encoded device audio")
-    for index, (still, image, _) in enumerate(frames(events)):
+    for index, (still, image, _) in enumerate(frames(events, cut, strip)):
         if still:
             with Image.open(output / f"{still}.png") as saved:
                 if saved.size != SIZE or saved.tobytes() != image.tobytes():
@@ -315,7 +400,7 @@ def check(take):
         if sound_onset(decoded[cursor * width:(cursor + seconds) * width], channels) is None:
             raise ValueError(f"Film is missing {name} sound")
         cursor += seconds
-    print(f"PASS {TOTAL} seconds, {LIVE} live. Opening proof, sound, captions and three stills.")
+    print(f"PASS {TOTAL} seconds, {LIVE} live. Opening proof, sound, waveform, captions and three stills.")
 
 
 if __name__ == "__main__":

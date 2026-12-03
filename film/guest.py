@@ -12,11 +12,13 @@ import subprocess
 import sys
 import time
 
-from devices import EVENTS, state, submit, wait_state
+from devices import EVENTS, SAY, state, submit, wait_state
 
 
 VOICE = "en_US-joe-medium"
+OPENING = "Pressure check ready."
 ALERT = "Stop. Check the pressure."
+ALERT_DEVICE = "/dev/speech/alert"
 ROUTINE = ("The next routine inspection is at the south station. "
            "Read the pressure gauge and write the result on the inspection sheet.")
 
@@ -53,6 +55,9 @@ def start_speech(wav=None):
 
 
 class Events:
+    def __init__(self, started=None):
+        self.started = started
+
     def __enter__(self):
         self.fd = os.open(EVENTS, os.O_RDONLY | os.O_NONBLOCK)
         self.poll = select.poll()
@@ -62,21 +67,27 @@ class Events:
     def __exit__(self, *_):
         os.close(self.fd)
 
-    def expect(self, kind, request, reason=0):
+    def expect(self, kind, request, reason=0, label=""):
         expected = f"{kind} {request} {reason}\n".encode()
         actual = os.read(self.fd, 64) if self.poll.poll(8000) else b""
         if actual != expected:
             raise ValueError(f"Expected speech event {expected!r}. Read {actual!r}.")
+        if self.started is not None:
+            elapsed = round((time.monotonic() - self.started) * 1000)
+            print(f"+{elapsed} ms  {actual.decode('ascii').rstrip()}  {label}", flush=True)
 
 
-def alert():
-    with open("/dev/speech/alert", "r+b", buffering=0) as device:
-        device.write((ALERT + "\n").encode())
-        return int(device.read(32))
-
-
-def show(line):
-    print(line, flush=True)
+def request_speech(path, text):
+    print(f'echo "{text}" > {path}', flush=True)
+    line = (text + "\n").encode()
+    with open(path, "r+b", buffering=0) as device:
+        if device.write(line) != len(line):
+            raise ValueError(f"Short speech write to {path}")
+        receipt = device.read(32)
+    if not receipt.endswith(b"\n") or not receipt[:-1].isdigit() or int(receipt) < 1:
+        raise ValueError(f"Invalid speech receipt {receipt!r}")
+    print(f"Request ID: {receipt.decode('ascii').rstrip()}", flush=True)
+    return int(receipt)
 
 
 def prepare():
@@ -97,47 +108,40 @@ def prepare():
 
 
 def opening():
+    started = time.monotonic()
     start_speech()
-    show("Speech service started")
-    with Events() as events:
-        request = submit("Pressure check ready.")
-        events.expect(1, request)
-        show("Speech started")
-        events.expect(2, request, 1)
-        events.expect(3, 0)
-        show("Speech finished")
+    with Events(started) as events:
+        request = request_speech(SAY, OPENING)
+        events.expect(1, request, label="speech started")
+        events.expect(2, request, 1, "speech finished")
+        events.expect(3, 0, label="queue empty")
 
 
 def interrupt():
+    started = time.monotonic()
     wait_state(engine=1, idle=1)
-    with Events() as events:
-        routine = submit(ROUTINE)
-        events.expect(1, routine)
-        show("Routine speech started")
+    with Events(started) as events:
+        routine = request_speech(SAY, ROUTINE)
+        events.expect(1, routine, label="routine started")
         time.sleep(1.2)
         if state()["active"] != routine:
             raise ValueError("Routine speech ended before the alert request")
-        urgent = alert()
-        events.expect(2, routine, 2)
-        show("Routine speech interrupted")
-        events.expect(1, urgent)
-        show("Urgent alert started")
-        events.expect(2, urgent, 1)
-        events.expect(3, 0)
-        show("Urgent alert finished")
+        urgent = request_speech(ALERT_DEVICE, ALERT)
+        events.expect(2, routine, 2, "routine stopped")
+        events.expect(1, urgent, label="alert started")
+        events.expect(2, urgent, 1, "alert finished")
+        events.expect(3, 0, label="queue empty")
 
 
 def saved():
-    os.kill(int(Path("engine.pid").read_text()), signal.SIGTERM)
-    wait_state(engine=0, idle=1)
-    show("Speech engine stopped")
-    with Events() as events:
-        request = alert()
-        events.expect(1, request)
-        show("Saved alert started")
-        events.expect(2, request, 1)
-        events.expect(3, 0)
-        show("Saved alert finished")
+    with Events(time.monotonic()) as events:
+        os.kill(int(Path("engine.pid").read_text()), signal.SIGTERM)
+        events.expect(4, 0, label="engine stopped")
+        wait_state(engine=0, idle=1)
+        request = request_speech(ALERT_DEVICE, ALERT)
+        events.expect(1, request, label="saved alert started")
+        events.expect(2, request, 1, "saved alert finished")
+        events.expect(3, 0, label="queue empty")
 
 
 if __name__ == "__main__":
