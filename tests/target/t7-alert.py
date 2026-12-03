@@ -289,7 +289,26 @@ def check_saved_alert(audio, width):
     for index, count in enumerate(counts):
         # Ignore the few samples at each change of level after conversion.
         assert abs(count - width) <= 12, f"saved alert part {index + 1}: {count} samples, expected {width}"
-    return len(order)
+    # The whole alert runs from its lead part to its guard part, which
+    # follow and precede the numbered parts. Count that span in frames.
+    lead, guard = SAVED_WAVE_LEVELS[0], SAVED_WAVE_LEVELS[-1]
+    first = next((i for i, sample in enumerate(audio) if abs(sample - lead) <= 5), None)
+    last = next((i for i in range(len(audio) - 1, -1, -1) if abs(audio[i] - guard) <= 5), None)
+    expected = len(SAVED_WAVE_LEVELS) * width
+    span = 0
+    if first is not None and last is not None:
+        # The jump from silence rings for a few samples after rate conversion.
+        # Measure each outer edge where it crosses half its level.
+        while first > 0 and audio[first - 1] >= lead // 2:
+            first -= 1
+        while last + 1 < len(audio) and audio[last + 1] >= guard // 2:
+            last += 1
+        span = last - first + 1
+    lead_count = sum(abs(sample - lead) <= 5 for sample in audio)
+    guard_count = sum(abs(sample - guard) <= 5 for sample in audio)
+    assert abs(span - expected) <= 12, (f"saved alert span {span} frames, expected {expected}; "
+                                        f"lead part {lead_count}, guard part {guard_count}, expected {width} each")
+    return len(order), span
 
 
 def check_capture(path, count):
@@ -331,8 +350,9 @@ def check_capture(path, count):
     print(f"PASS direct capture starts the alert at the next speech block in {pairs} of {count} attempts")
     print("PASS direct capture includes speech after a rate change")
     for channel in range(channels):
-        parts = check_saved_alert(samples[channel::channels], block)
+        parts, span = check_saved_alert(samples[channel::channels], block)
     print(f"PASS direct capture includes all {parts} saved alert parts in order with the engine stopped")
+    print(f"PASS saved alert spans {span} of {len(SAVED_WAVE_LEVELS) * block} frames from its lead part to its guard part")
 
 
 if __name__ == "__main__":

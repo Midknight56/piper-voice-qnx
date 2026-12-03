@@ -1,0 +1,8 @@
+T7 active guests at boot: 12
+T7 alert request to capture, 1000 samples. Median 36.529 ms, 99th 52.613 ms, highest 56.233 ms. Largest observation half range 5.038 ms.
+T7 sound driver log:
+Dec 03 09:50:01.116               io_snd.761888..0                 slog*     0  vsnd: jacks=0 streams=2 chmaps=0
+Dec 03 09:50:55.777                    sudo.991262                 slog*     0  <37>Dec 03 09:50:55 sudo:  qnxuser : PWD=/data/home/qnxuser ; USER=root ; COMMAND=/usr/bin/sh -c 'slog2info 2>/dev/null | grep -i vsnd | tail -20'
+PASS direct capture starts the alert at the next speech block in 1000 of 1000 attempts
+PASS direct capture includes speech after a rate change
+PASS direct capture includes all 24 saved alert parts in order with the engine stopped

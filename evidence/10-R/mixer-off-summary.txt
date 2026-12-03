@@ -1,0 +1,19 @@
+new1 START 04:41 AM active 11 lane2 1 code 1119454 Prepare after an idle underrun i
+new1 END rc=0 04:45 AM active 8
+T7 active guests at boot: 10
+PASS direct capture starts the alert at the next speech block in 1000 of 1000 attempts
+PASS direct capture includes speech after a rate change
+PASS direct capture includes all 24 saved alert parts in order with the engine stopped
+new2 START 04:45 AM active 8 lane2 0 code 1119454 Prepare after an idle underrun i
+new2 END rc=0 04:48 AM active 10
+T7 active guests at boot: 12
+PASS direct capture starts the alert at the next speech block in 1000 of 1000 attempts
+PASS direct capture includes speech after a rate change
+PASS direct capture includes all 24 saved alert parts in order with the engine stopped
+new3 START 04:48 AM active 11 lane2 0 code 1119454 Prepare after an idle underrun i
+new3 END rc=0 04:50 AM active 11
+T7 active guests at boot: 12
+PASS direct capture starts the alert at the next speech block in 1000 of 1000 attempts
+PASS direct capture includes speech after a rate change
+PASS direct capture includes all 24 saved alert parts in order with the engine stopped
+NEW DONE
