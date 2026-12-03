@@ -13,7 +13,18 @@ count=${QV_T7_ATTEMPTS:-1000}
 [[ $count =~ ^[1-9][0-9]{0,3}$ ]] || exit 2
 busy=${QV_T7_BUSY:-0}
 no_priorities=${QV_T7_NO_PRIORITIES:-0}
-if [[ $busy == 1 && ${QV_T7_DIRECT:-0} == 1 ]]; then
+# Timed busy run (evidence/10-busy-timing/METHOD.md). Off by default: with these unset the
+# check builds and prints exactly what it did before.
+spin_threads=${QV_T7_SPIN_THREADS:-0}
+busy_cpus=${QV_T7_CPUS:-1}
+[[ $spin_threads =~ ^[0-8]$ && $busy_cpus =~ ^[12]$ ]] || exit 2
+if [[ ( $spin_threads != 0 || $busy_cpus != 1 ) && ( $busy != 1 || ${QV_T7_MEASURE:-0} != 1 ) ]]; then
+    echo 'T7 spinning threads and CPU count need the busy test with the alert clock.' >&2
+    exit 2
+fi
+spin_flags=()
+if [[ $spin_threads != 0 ]]; then spin_flags=(-DQV_T7_SPIN_THREADS="$spin_threads"); fi
+if [[ $busy == 1 && ${QV_T7_DIRECT:-0} == 1 && $spin_threads == 0 ]]; then
     echo 'T7 busy test needs file output.' >&2
     exit 2
 fi
@@ -68,7 +79,7 @@ source ~/qnx800/qnxsdp-env.sh >/dev/null
 set -u
 sdk=(-Vgcc_ntox86_64 -D_QNX_SOURCE -std=c11 -Wall -Wextra -Werror)
 if [[ $busy == 1 ]]; then
-    boot+=(--cpus 1)
+    boot+=(--cpus "$busy_cpus")
     program=busy.py
     if [[ $no_priorities == 1 ]]; then
         engine_flags=(-DQV_TEST_NO_PRIORITIES)
@@ -96,6 +107,41 @@ static struct piper_voice {
 } fixture;
 static FILE *priorities;
 static unsigned busy_attempt;
+#ifdef QV_T7_SPIN_THREADS
+#include <pthread.h>
+#include <time.h>
+static pthread_t spinners[QV_T7_SPIN_THREADS];
+static int spinning;
+static struct timespec spin_start;
+
+static void *spin(void *unused)
+{
+    (void)unused;
+    for (;;)
+        for (volatile unsigned work = 0; work < 4096; ++work) {}
+    return NULL;
+}
+
+/* CPU time of the spinning threads over wall time since they started: 2.0 means both CPUs. */
+static void write_load(void)
+{
+    struct timespec now, used;
+    double cpu = 0;
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    for (int i = 0; i < spinning; ++i) {
+        clockid_t clock;
+        if (pthread_getcpuclockid(spinners[i], &clock) == 0 && clock_gettime(clock, &used) == 0)
+            cpu += used.tv_sec + used.tv_nsec / 1e9;
+    }
+    double wall = (now.tv_sec - spin_start.tv_sec) + (now.tv_nsec - spin_start.tv_nsec) / 1e9;
+    FILE *load = fopen("load.txt", "w");
+    if (load) {
+        fprintf(load, "Spinning engine threads %d, CPU time %.3f s over %.3f s, load %.2f CPUs\n",
+                spinning, cpu, wall, wall > 0 ? cpu / wall : 0);
+        fclose(load);
+    }
+}
+#endif
 
 static void record_priority(pid_t pid, int tid, const char *role)
 {
@@ -141,6 +187,15 @@ bool piper_voice_start(struct piper_voice *voice, const char *name,
     (void)speed;
     if (priorities) {
         record_priority(0, 0, "Engine synthesis");
+#ifdef QV_T7_SPIN_THREADS
+        /* The extra threads take this thread's priority and never block. */
+        clock_gettime(CLOCK_MONOTONIC, &spin_start);
+        for (int i = 0; i < QV_T7_SPIN_THREADS; ++i)
+            if (pthread_create(&spinners[spinning], NULL, spin, NULL) == 0)
+                ++spinning;
+        if (spinning)
+            record_priority(0, (int)spinners[0], "Spinning engine thread");
+#endif
         fclose(priorities);
         priorities = NULL;
     }
@@ -168,6 +223,9 @@ bool piper_voice_next(struct piper_voice *voice, const float **samples,
         } while (received == -1 && (errno == EAGAIN || errno == EINTR));
         if (received != 1 || release != 'x')
             return false;
+#ifdef QV_T7_SPIN_THREADS
+        write_load();
+#endif
     }
     float level = (voice->miss ? 3000 : (voice->block ? 2000 : 1000)) / 32768.0f;
     for (unsigned i = 0; i < QV_BLOCK_SAMPLES; ++i)
@@ -234,14 +292,38 @@ def submit_while_busy(device, sentence):
 
 alert_test.state = wait_for_service_at_startup
 alert_test.submit = submit_while_busy
-alert_test.run(count, False)
+if len(sys.argv) == 4 and sys.argv[2] == "direct":
+    # Timed busy run: only the timed alerts. The other checks belong to the gate.
+    def timed_alerts(engine, fd, count, clock=None, replies=None):
+        assert clock is not None, "timed busy run needs the alert clock"
+        for _ in range(count):
+            interrupted = submit_while_busy("say", alert_test.NORMAL)
+            alert_test.event(fd, 1, interrupted, 0)
+            before = alert_test.time.monotonic_ns()
+            clock.sendall(b"sync\n")
+            assert replies.readline() == b"ok\n", "clock sync reply"
+            after = alert_test.time.monotonic_ns()
+            requested = alert_test.time.monotonic_ns()
+            alert = submit_while_busy("alert", alert_test.ALERT)
+            clock.sendall(f"{before} {after} {requested}\n".encode())
+            alert_test.event(fd, 2, interrupted, 2)
+            alert_test.event(fd, 1, alert, 0)
+            alert_test.event(fd, 2, alert, 1)
+            alert_test.event(fd, 3, 0, 0)
+            engine.stdin.write(b"x")
+            engine.stdin.flush()
+
+    alert_test.check_direct = timed_alerts
+    alert_test.run(count, True, int(sys.argv[3]))
+else:
+    alert_test.run(count, False)
 assert attempt == count, f"checked {attempt} of {count} busy alert requests"
 print(f"PASS engine was busy before each of the {count} alert requests", flush=True)
 PY
     includes=(-Iinclude -Isrc/ipc -Isrc/engine)
     qcc "${sdk[@]}" "${includes[@]}" "${engine_flags[@]}" -Dmain=qvoice_engine_main \
         -c src/engine/engine.c -o "$stage/engine.o"
-    qcc "${sdk[@]}" "${includes[@]}" "$stage/busy.c" "$stage/engine.o" -lm -o "$stage/t7-engine"
+    qcc "${sdk[@]}" "${includes[@]}" "${spin_flags[@]}" "$stage/busy.c" "$stage/engine.o" -lm -o "$stage/t7-engine"
 else
     qcc "${sdk[@]}" -Iinclude -Isrc/ipc tests/target/t7-engine.c -o "$stage/t7-engine"
 fi
@@ -312,7 +394,7 @@ if [[ $measure == 1 ]]; then
     mode+=("$port")
 fi
 guest_status=0
-timeout 180s "$qvm_tool" sudo "$vm" "cd '$remote' && chmod 755 qvoice t7-engine &&
+timeout "$([[ $spin_threads != 0 ]] && echo 900s || echo 180s)" "$qvm_tool" sudo "$vm" "cd '$remote' && chmod 755 qvoice t7-engine &&
     python3 -B '$program' '$count' ${mode[*]}" || guest_status=$?
 # Show the sound driver's own log lines, which name a failing step.
 driver_log=$("$qvm_tool" sudo "$vm" 'slog2info 2>/dev/null | grep -i vsnd | grep -vF " sudo." | tail -20' 2>/dev/null || :)
@@ -321,12 +403,20 @@ driver_log=$("$qvm_tool" sudo "$vm" 'slog2info 2>/dev/null | grep -i vsnd | grep
 if [[ $busy == 1 ]]; then
     observed=$("$qvm_tool" ssh "$vm" "cat '$remote/priorities.txt'" | tr -d '\r')
     printf '%s\n' "$observed"
+    if [[ $spin_threads != 0 ]]; then
+        "$qvm_tool" ssh "$vm" "cat '$remote/load.txt'" | tr -d '\r'
+        observed=$(head -n 5 <<<"$observed")
+        if [[ $no_priorities == 1 ]]; then observed=; fi
+    fi
     expected=$'Engine requests RR 8\nService requests RR 12\nSound output RR 14\nEngine messages RR 12\nEngine synthesis RR 8'
-    if [[ $observed != "$expected" ]]; then
+    if [[ $spin_threads != 0 && $no_priorities == 1 ]]; then
+        echo 'T7 every role at priority 10 in this run, as asked.'
+    elif [[ $observed != "$expected" ]]; then
         echo 'FAIL T7 engine, request and sound priorities differ from the expected order.'
         exit 1
+    else
+        echo 'PASS T7 engine, request and sound priorities match the expected order.'
     fi
-    echo 'PASS T7 engine, request and sound priorities match the expected order.'
 fi
 if [[ $measure == 1 ]]; then
     wait "$measure_job"
@@ -335,5 +425,5 @@ fi
 if ((${#mode[@]})); then
     "$qvm_tool" down "$vm" >/dev/null
     booted=0
-    python3 tests/target/t7-alert.py capture "$capture" "$count"
+    if [[ $spin_threads == 0 ]]; then python3 tests/target/t7-alert.py capture "$capture" "$count"; fi
 fi
