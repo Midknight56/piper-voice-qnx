@@ -1,0 +1,9 @@
+Baseline speech capture
+
+Service source ceebd69ecbb9774bbd00de0966ad44f9d413a1a1.
+Capture run.IbXYqD3W.
+Active guests before boot 9. Active guests at boot 8.
+49 of 50 clips matched. Lowest correlation 0.642588.
+Clip 41 had correlation 0.642588 and level 0.977207 in both channels.
+One snapshot in clip 41 reported 8568 frames played after 8694 were written.
+The difference is one 126 frame period. The same gap appeared again before later prepares.
