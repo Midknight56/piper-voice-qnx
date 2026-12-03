@@ -5,17 +5,24 @@ is readable in the capture. The capture writer exposes each batch of samples
 as it writes. Each request records a clock interval so the reader can bound
 when the write began.
 
-Both direct captures with the software mixer used sound source
+All three direct captures with the software mixer used sound source
 a42d7f78a230a43fbe0ce6e9efcf587e7c9cf096.
 
 | Build | Guests at boot | Alert cuts | Median ms | 99th percentile ms | Highest ms | Largest observation half range ms |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Baseline | 8 | 1000 of 1000 | 40.810 | 45.643 | 134.530 | 22.106 |
 | Fixed | 8 | 1000 of 1000 | 40.893 | 45.603 | 80.535 | 10.060 |
+| Explicit priorities | 7 | 1000 of 1000 | 40.850 | 42.304 | 44.650 | 4.131 |
 
-Both builds started the alert on the next speech block in all 1000 attempts.
-Both produced audio after a rate change. All 24 saved alert parts appeared
-in order in both channels with the engine stopped.
+All three builds started the alert on the next speech block in all 1000
+attempts. All produced audio after a rate change. All 24 saved alert parts
+appeared in order in both channels with the engine stopped.
+
+The busy engine check used file output on one guest CPU. All 1000 alerts
+started on the next block with the priority calls enabled and disabled.
+The disabled build used priority 10 for all five thread roles and failed
+the priority check. See the [disabled run](../../tests/target/t7-busy-before.txt)
+and the [enabled run](../../tests/target/t7-busy-after.txt).
 
 ## 504 frame speech buffer
 

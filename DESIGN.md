@@ -35,6 +35,8 @@ All three levels use round robin scheduling (`SCHED_RR`). The sound output
 thread has base priority 14 so it can select and write the next block first.
 Service request threads have base priority 12 so they can accept alerts while
 synthesis is busy. Engine request and synthesis threads have base priority 8.
+Service receivers can inherit a sender's priority when a message arrives.
+The engine request thread keeps priority 8 when the service sends work.
 If a priority change is denied, the process logs the reason and keeps running.
 
 ## Alert output

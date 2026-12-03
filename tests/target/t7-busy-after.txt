@@ -1,8 +1,24 @@
-PASS ring layout
-PASS T4 queue, lanes, cache and fade
-PASS service and client builds for x86_64 and aarch64
-PASS engine and test voice link for both targets
-PASS test script syntax
+T7 active guests at boot: 8
+PASS first alert sample 256, value 13000, cut ID 1
+PASS next block starts the cached alert in 1000 of 1000 attempts
+PASS uncached alert uses the engine
+PASS engine stopped, alert ID 2002, first sample 512256
+PASS invalid replacement keeps the verified bank
+PASS caller denied at open and on reload
+PASS engine was busy before each of the 1000 alert requests
+Engine requests RR 8
+Service requests RR 12
+Sound output RR 14
+Engine messages RR 12
+Engine synthesis RR 8
+PASS T7 engine, request and sound priorities match the expected order.
+Test exit 0.
 
-The alert test did not run. The requested machine name was rejected before
-boot. There is no busy alert or mixed output result.
+The service priorities were read before speech requests. The synthesis
+priority was read when voice generation started. The engine stayed busy
+on one guest CPU while each cached alert cut in.
+
+PASS host ring, queue, lane, cache and fade checks
+PASS builds for x86_64 and aarch64
+PASS engine and test voice link for both targets
+PASS measurement unit checks and test script syntax

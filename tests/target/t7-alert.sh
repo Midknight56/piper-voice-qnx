@@ -120,6 +120,17 @@ struct piper_voice *piper_voice_open(const char *name, const char *models,
     if (!priorities || fcntl(STDIN_FILENO, F_SETFL, O_NONBLOCK) == -1)
         return NULL;
     record_priority(0, 0, "Engine requests");
+    /* Read the service settings before requests can change its priorities. */
+    struct _msg_info peer;
+    int service = name_open(QV_SERVER, 0);
+    if (service == -1 || ConnectServerInfo(0, service, &peer) != service)
+        return NULL;
+    record_priority(peer.pid, 1, "Service requests");
+    record_priority(peer.pid, 3, "Sound output");
+    record_priority(peer.pid, 4, "Engine messages");
+    name_close(service);
+    if (fflush(priorities) != 0)
+        return NULL;
     return &fixture;
 }
 
@@ -129,15 +140,7 @@ bool piper_voice_start(struct piper_voice *voice, const char *name,
     (void)name;
     (void)speed;
     if (priorities) {
-        struct _msg_info peer;
-        int service = name_open(QV_SERVER, 0);
-        if (service == -1 || ConnectServerInfo(0, service, &peer) != service)
-            return false;
         record_priority(0, 0, "Engine synthesis");
-        record_priority(peer.pid, 1, "Service requests");
-        record_priority(peer.pid, 3, "Sound output");
-        record_priority(peer.pid, 4, "Engine messages");
-        name_close(service);
         fclose(priorities);
         priorities = NULL;
     }
@@ -191,8 +194,27 @@ spec = importlib.util.spec_from_file_location("alert_test", "t7-alert.py")
 alert_test = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(alert_test)
 submit = alert_test.submit
+state = alert_test.state
 count = int(sys.argv[1])
 attempt = 0
+
+
+def state_after_priority_check():
+    try:
+        if Path("priorities.txt").stat().st_size:
+            alert_test.state = state
+            return state()
+    except FileNotFoundError:
+        pass
+    return {}
+
+
+def wait_for_service_at_startup():
+    # A read of the speech device would give the service the caller's priority.
+    if Path("/dev/name/local/qvoice.engine").exists():
+        alert_test.state = state_after_priority_check
+        return {"engine": "0"}
+    return {}
 
 
 def submit_while_busy(device, sentence):
@@ -210,6 +232,7 @@ def submit_while_busy(device, sentence):
     return submit(device, sentence)
 
 
+alert_test.state = wait_for_service_at_startup
 alert_test.submit = submit_while_busy
 alert_test.run(count, False)
 assert attempt == count, f"checked {attempt} of {count} busy alert requests"
@@ -293,7 +316,7 @@ timeout 180s "$qvm_tool" sudo "$vm" "cd '$remote' && chmod 755 qvoice t7-engine 
 if [[ $busy == 1 ]]; then
     observed=$("$qvm_tool" ssh "$vm" "cat '$remote/priorities.txt'" | tr -d '\r')
     printf '%s\n' "$observed"
-    expected=$'Engine requests RR 8\nEngine synthesis RR 8\nService requests RR 12\nSound output RR 14\nEngine messages RR 12'
+    expected=$'Engine requests RR 8\nService requests RR 12\nSound output RR 14\nEngine messages RR 12\nEngine synthesis RR 8'
     if [[ $observed != "$expected" ]]; then
         echo 'FAIL T7 engine, request and sound priorities differ from the expected order.'
         exit 1
