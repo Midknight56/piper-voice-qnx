@@ -95,15 +95,15 @@ test "$gate_status" -eq 0
 | 10,000 attempts. All 2,100 accepted alerts ended. 100 engine restarts. No hang. | [T8 load test](tests/target/t8-after.txt) |
 | 1,000 of 1,000 alerts cut in at the next block. A saved alert played with the engine stopped. | [T7 alert test](tests/target/t7-after.txt) |
 | 48 of 50 sentences matched word for word. The checker found 2 wrong words in 300, or 0.67 %. | [T6b word check](tests/target/t6-after.txt) |
-| 48 of 50 clips matched with 11 guests. 49 of 50 matched with 9. | [T6a busy host runs](evidence/playback-busy.txt) |
-| 50 of 50 clips matched in each of three runs with 5 to 6 guests. The lowest match score was 0.995391. | [T6a quiet host runs](tests/target/t6-pcm-status.txt) |
-| Fresh clone playback retries matched 49 of 50 clips with 5 guests and 48 of 50 with 6 guests. | [Fresh clone record](evidence/readme-checks.txt) |
+| On a busy host, 50 of 50 clips matched in each of four runs with 9 to 11 guests. Before the fix, 49 of 50 matched with 8. The lowest match score was 0.991229. | [T6a busy host runs](evidence/10-K/README.md) |
+| After a playback underrun the service sends the unplayed blocks again, in order. In three runs the driver counts agreed for all 150 clips, with 33 blocks sent again and zero errors. | [Driver counts](evidence/10-K/README.md) |
 | The ARM build was checked by compiling it. | [ARM build record](evidence/build-after.txt) |
 | T3 skipped 4 tests that need dictionaries without fixed versions. | [T3 test record](tests/target/listen-t3-after.txt) |
 
 ## Honest limits
 
-- On a shared host that runs other test machines, a block of sound can go missing during a playback underrun. That means the sound queue runs empty. The trace points to the Virtio sound path below the service. The T6a sound check matched 48 of 50 clips with 11 guests, 49 of 50 with 9, 49 of 50 with 5 and 48 of 50 with 6. Three other runs with 5 to 6 guests matched all 50 clips each. Run the full test on a quiet host. [Busy host runs](evidence/playback-busy.txt), [playback trace](tests/target/t6-pcm-status.txt) and [fresh clone record](evidence/readme-checks.txt).
+- On a busy host the sound queue can run empty (an underrun). The service now keeps each block until the playback position confirms it, and sends the unplayed blocks again. T6a matched 50 of 50 clips in four busy runs. Earlier runs before this fix lost one or two clips in 50. [After the fix](evidence/10-K/README.md), [before the fix](evidence/playback-busy.txt).
+- With a 504 frame sound buffer, the recording of the longer saved alert ended early, on the builds before and after the fix. The driver returned all 53 blocks with zero errors, so the loss is after the service. The short alert cuts passed 1,000 of 1,000 on that buffer. [Alert timing](evidence/10-K/README.md).
 - The word check uses the English model `small.en`. It found 2 wrong words in 300, or 0.67 %. [T6b word check](tests/target/t6-after.txt).
 - The speech file check requires every word to match. In the fresh clone, both models read “quick” as “quit” on one take. A new take passed. [Fresh clone record](evidence/readme-checks.txt).
 - The ARM build was checked by compiling it. The guest tests run on x86_64. [Build record](evidence/build-after.txt).
