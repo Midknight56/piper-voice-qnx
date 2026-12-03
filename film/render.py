@@ -240,8 +240,16 @@ class Terminal:
                 continue
             elif char.isprintable():
                 if self.column == COLUMNS:
-                    self.lines.append([" "] * COLUMNS)
-                    self.column = 0
+                    # Wrap at the last space so a word is never split across two lines.
+                    line = self.lines[-1]
+                    space = "".join(line).rfind(" ")
+                    carry = line[space + 1:] if char != " " and 0 < space < COLUMNS - 1 else []
+                    if carry:
+                        line[space + 1:] = [" "] * len(carry)
+                    self.lines.append(carry + [" "] * (COLUMNS - len(carry)))
+                    self.column = len(carry)
+                    if char == " ":
+                        continue
                 self.lines[-1][self.column] = char
                 self.column += 1
             else:

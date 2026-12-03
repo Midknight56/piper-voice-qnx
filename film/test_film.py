@@ -12,12 +12,23 @@ import wave
 
 from PIL import Image
 
-from render import SCENES, check, media, render, validate_take
+from render import COLUMNS, SCENES, Terminal, check, media, render, validate_take
 from session import Session
 
 with patch.object(sys, "path", [str(Path(__file__).resolve().parents[1] /
                                     "src/service/qnx/tests"), *sys.path]):
     import guest
+
+
+class TerminalTest(unittest.TestCase):
+    def test_long_line_wraps_between_words(self):
+        terminal = Terminal()
+        words = " ".join(["pressure"] * 20)
+        terminal.feed(words + "\r\n")
+        rows = ["".join(cells).rstrip() for cells in terminal.lines if "".join(cells).strip()]
+        self.assertGreater(len(rows), 1)
+        self.assertTrue(all(len(row) <= COLUMNS for row in rows))
+        self.assertTrue(all(word == "pressure" for row in rows for word in row.split()))
 
 
 class GuestTest(unittest.TestCase):
