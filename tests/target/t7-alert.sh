@@ -414,8 +414,9 @@ if [[ $busy == 1 ]]; then
     elif [[ $observed != "$expected" ]]; then
         echo 'FAIL T7 engine, request and sound priorities differ from the expected order.'
         exit 1
+    else
+        echo 'PASS T7 engine, request and sound priorities match the expected order.'
     fi
-    echo 'PASS T7 engine, request and sound priorities match the expected order.'
 fi
 if [[ $measure == 1 ]]; then
     wait "$measure_job"

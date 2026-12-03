@@ -1,0 +1,15 @@
+T7 active guests at boot: 4
+PASS engine was busy before each of the 100 alert requests
+T7 alert request to capture, 100 samples. Median 166.744 ms, 99th 208.383 ms, highest 571.398 ms. Largest observation half range 18.337 ms.
+T7 sound driver log:
+Dec 03 19:09:33.527               io_snd.761888..0                 slog*     0  vsnd: jacks=0 streams=2 chmaps=0
+Dec 03 19:10:14.771                   sudo.1015838                 slog*     0  <37>Dec 03 19:10:14 sudo:  qnxuser : PWD=/data/home/qnxuser ; USER=root ; COMMAND=/usr/bin/sh -c 'slog2info 2>/dev/null | grep -i vsnd | tail -20'
+Engine requests RR 10
+Service requests RR 10
+Sound output RR 10
+Engine messages RR 10
+Engine synthesis RR 10
+Spinning engine thread RR 10
+Spinning engine threads 4, CPU time 78.072 s over 40.166 s, load 1.94 CPUs
+T7 every role at priority 10 in this run, as asked.
+PASS T7 engine, request and sound priorities match the expected order.

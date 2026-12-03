@@ -1,0 +1,18 @@
+Timed saved alerts to the sound device, both CPUs busy. Our service on a QEMU test machine with 2 CPUs, 3 Dec 2026.
+Method: METHOD.md (written before any run). Code: commit e1ea720. Machine piper-voice-qnx-g78. Each condition ran once. 2 timed runs in all, none hidden.
+
+| Setting | Alerts within 100 ms | Median ms | 99th percentile ms | Slowest ms | Fastest ms | Largest clock uncertainty ms | Load (CPUs of 2) | Active test machines at boot, at end |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Release priorities (sound 14, requests 12, engine 8) | 100 of 100 | 35.086 | 42.116 | 49.889 | 28.919 | 0.583 | 1.89 | 7, 5 |
+| Every role at priority 10 | 0 of 100 | 166.744 | 208.383 | 571.398 | 145.781 | 18.337 | 1.94 | 4, 3 |
+
+Both loads are above the 1.8 floor in the method, so both CPUs were busy in both runs.
+With the release priorities, every alert started sounding within 100 ms. With every role at priority 10 and the same load, none did.
+This compares two settings of this service and nothing else. It is not a timing of QNX.
+
+Files: run1-priorities.txt, run2-all-priority-10.txt (the check's output), run1-values.txt, run2-values.txt (every time, one per line), run.log (lock, room checks and guest counts).
+Default unchanged: step0-switches-unset.txt is a busy run with the new switches unset. Its 13 test lines match ../../tests/target/t7-busy-after.txt line for line. Its 2 extra "sound driver log" lines come from a log search added in commit 1119454, after that saved run.
+
+Disclosed faults in the check's output, found after the runs:
+- run2-all-priority-10.txt ends with "PASS T7 engine, request and sound priorities match the expected order." That line is wrong for that run: my change printed it after the "every role at priority 10" line by mistake. No pass rule read it. The priorities the run used are the 6 lines above it, all RR 10. The line is fixed in the next commit.
+- Both files show a "sound driver log" line that is the log search finding its own command. Display only.
