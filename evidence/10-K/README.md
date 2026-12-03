@@ -38,10 +38,14 @@ Runs 2 through 4 cover 150 clips with driver counters. All counts agree
 and there are zero completion errors. The service resent 33 periods in
 these three runs.
 
-The direct alert pilot ran with nine guests. It cut in on the next speech
-block, played after a rate change, and preserved all 24 parts of the saved
-alert with the engine stopped. Full alert timing and final build checks
-are pending.
+The direct alert checks passed with the software mixer. All 1000 alerts
+started on the next speech block with eight guests in both builds.
+T4, T5, T7 and T8 passed on the final build.
+
+The 504 frame buffer also passed all 1000 short alert cuts on each build.
+Its longer saved alert capture ended early on both builds. The fixed
+build probe accounted for all 53 periods at the driver with zero
+completion errors. The capture tail remains open for lane 1.
 
 [Baseline evidence](baseline.txt)
 
@@ -52,5 +56,9 @@ are pending.
 [Third fixed capture positions and driver counts](speech-run-3.txt)
 
 [Fourth fixed capture positions and driver counts](speech-run-4.txt)
+
+[Alert timings and capture results](alerts.md)
+
+[Final build and regression checks](checks.txt)
 
 [Host evidence](host.txt)

@@ -1,0 +1,15 @@
+Final build and regression checks
+
+Both target service builds passed. The archived baseline built for the test guest.
+
+T4 passed. Queue, lane, cache and fade checks.
+T5 passed. Speech through say, control and events.
+T7 passed. All 1000 file cuts started on the next block.
+T7 also played the saved alert with the engine stopped.
+T8 passed. All 10000 attempts and 100 restarts completed.
+The check accounted for all 2100 accepted alert IDs.
+
+T4 capture run.n3POagbJ.
+T5 capture run.1tlFfoy8.
+T7 capture run.aD8XMJBD.
+T8 capture run.9xzLKc9D.
