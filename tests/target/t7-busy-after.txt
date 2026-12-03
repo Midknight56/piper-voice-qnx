@@ -1,0 +1,8 @@
+PASS ring layout
+PASS T4 queue, lanes, cache and fade
+PASS service and client builds for x86_64 and aarch64
+PASS engine and test voice link for both targets
+PASS test script syntax
+
+The alert test did not run. The requested machine name was rejected before
+boot. There is no busy alert or mixed output result.

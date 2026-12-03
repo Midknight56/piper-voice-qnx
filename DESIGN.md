@@ -29,6 +29,14 @@ The ring has eight slots of 256 signed 16 bit mono samples. The default rate is 
 
 DONE or ERROR closes synthesis. DONE can arrive before the last block plays. The request ends after output drains. A separate heartbeat arrives every 500 ms. Disconnect or three missed heartbeats marks the engine down. Discard its session and emit the event. Fail active engine work once. Refuse uncached requests while the engine is absent. A launcher may restart it. A new session never reuses the old mapping.
 
+## Thread priorities
+
+All three levels use round robin scheduling (`SCHED_RR`). The sound output
+thread has base priority 14 so it can select and write the next block first.
+Service request threads have base priority 12 so they can accept alerts while
+synthesis is busy. Engine request and synthesis threads have base priority 8.
+If a priority change is denied, the process logs the reason and keeps running.
+
 ## Alert output
 
 Within a lane the oldest accepted sentence goes first. At each output block edge, pick an alert before a normal sentence. An active alert completes before another alert starts. Limit the output submitted ahead to the current block. When an alert interrupts normal speech, close the old ID as cut and discard its remaining blocks. Over the first 64 samples of the new block, mix a fading tail of the old speech with the alert, saturating to signed 16 bit range. Use silence for missing old samples. The alert begins in that block. A cache miss still needs the engine. Its first sound has no cached alert deadline.

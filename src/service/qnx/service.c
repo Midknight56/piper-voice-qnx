@@ -2,6 +2,7 @@
 /* Copyright 2026 Adrian Ferguson */
 #include <errno.h>
 #include <fcntl.h>
+#include <sched.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -20,6 +21,25 @@
 #define NS_PER_SEC UINT64_C(1000000000)
 #define SYNTH_REPLY_MS 500u
 #define RING_RECHECK_MS 20u
+
+enum {
+    REQUEST_PRIORITY = 12,
+    OUTPUT_PRIORITY = 14
+};
+
+static void set_priority(const char *role, int priority)
+{
+#ifdef QV_TEST_NO_PRIORITIES
+    (void)role;
+    (void)priority;
+#else
+    struct sched_param param = {.sched_priority = priority};
+    int status = pthread_setschedparam(pthread_self(), SCHED_RR, &param);
+    if (status != EOK)
+        fprintf(stderr, "%s: could not set round robin priority %d: %s\n",
+                role, priority, strerror(status));
+#endif
+}
 
 struct qv_service speech = {
     .lock = PTHREAD_MUTEX_INITIALIZER,
@@ -479,6 +499,7 @@ static void wait_for_work_locked(void)
 static void *playback(void *unused)
 {
     (void)unused;
+    set_priority("Sound output", OUTPUT_PRIORITY);
     pthread_mutex_lock(&speech.lock);
     for (;;) {
         if (speech.engine_up && now_ns() - engine.beat >= QV_LOST_MS * NS_PER_MS)
@@ -563,6 +584,8 @@ int qv_service_start(void)
     sigaddset(&stop_signals, SIGTERM);
     if ((status = pthread_sigmask(SIG_BLOCK, &stop_signals, NULL)) != 0)
         return status;
+    /* New threads inherit this priority. Playback raises its own priority. */
+    set_priority("Service requests", REQUEST_PRIORITY);
     pthread_t thread;
     if ((status = pthread_create(&thread, NULL, shutdown_service, NULL)) != 0 ||
         (status = pthread_create(&thread, NULL, playback, NULL)) != 0)

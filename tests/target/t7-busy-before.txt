@@ -1,0 +1,6 @@
+Requested machine rejected before boot.
+T7 invalid machine name: piper-voice-qnx-g5N
+Test exit 2.
+
+The alert test did not run. There is no result with the application
+priority calls disabled.

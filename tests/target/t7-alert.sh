@@ -5,11 +5,25 @@ set -euo pipefail
 qvm_tool=${QVM_TOOL:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/tools/qvm}
 cd "$(dirname "$0")/../.."
 vm=${1:?Usage: t7-alert.sh MACHINE}
-[[ $vm =~ ^[a-z0-9][a-z0-9-]{0,30}$ ]] || exit 2
+if [[ ! $vm =~ ^[a-z0-9][a-z0-9-]{0,30}$ ]]; then
+    echo "T7 invalid machine name: $vm" >&2
+    exit 2
+fi
 count=${QV_T7_ATTEMPTS:-1000}
 [[ $count =~ ^[1-9][0-9]{0,3}$ ]] || exit 2
+busy=${QV_T7_BUSY:-0}
+no_priorities=${QV_T7_NO_PRIORITIES:-0}
+if [[ $busy == 1 && ${QV_T7_DIRECT:-0} == 1 ]]; then
+    echo 'T7 busy test needs file output.' >&2
+    exit 2
+fi
+if [[ $no_priorities == 1 && ( $busy != 1 || -z ${QV_TEST_SERVICE:-} ) ]]; then
+    echo 'T7 priority control needs the busy test and a service built with QV_TEST_NO_PRIORITIES.' >&2
+    exit 2
+fi
 boot=()
 mode=()
+program=t7-alert.py
 if [[ ${QV_T7_DIRECT:-0} == 1 ]]; then
     boot+=(--sound)
     mode+=(direct)
@@ -42,7 +56,8 @@ cleanup() {
         wait "$measure_job" 2>/dev/null || :
     fi
     rm -f -- "$stage/qvoice" "$stage/t7-engine" "$stage/boot.log" "$stage/driver.log" \
-        "$stage/measure.port" "$stage/out.wav" "$stage/t7-capture.so" "$stage/qemu" "$stage/qemu.path"
+        "$stage/measure.port" "$stage/out.wav" "$stage/t7-capture.so" "$stage/qemu" "$stage/qemu.path" \
+        "$stage/busy.c" "$stage/busy.py" "$stage/engine.o"
     rmdir -- "$stage"
 }
 trap cleanup EXIT
@@ -52,7 +67,161 @@ set +u
 source ~/qnx800/qnxsdp-env.sh >/dev/null
 set -u
 sdk=(-Vgcc_ntox86_64 -D_QNX_SOURCE -std=c11 -Wall -Wextra -Werror)
-qcc "${sdk[@]}" -Iinclude -Isrc/ipc tests/target/t7-engine.c -o "$stage/t7-engine"
+if [[ $busy == 1 ]]; then
+    boot+=(--cpus 1)
+    program=busy.py
+    if [[ $no_priorities == 1 ]]; then
+        engine_flags=(-DQV_TEST_NO_PRIORITIES)
+    else
+        engine_flags=()
+    fi
+    # Keep the real engine request and sample threads. Replace only voice generation.
+    cat >"$stage/busy.c" <<'C'
+#include <errno.h>
+#include <fcntl.h>
+#include <sched.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/dispatch.h>
+#include <sys/neutrino.h>
+#include <unistd.h>
+#include "piper_voice.h"
+#include "qvoice_msgs.h"
+
+static struct piper_voice {
+    bool miss;
+    unsigned block;
+    float samples[QV_BLOCK_SAMPLES];
+} fixture;
+static FILE *priorities;
+static unsigned busy_attempt;
+
+static void record_priority(pid_t pid, int tid, const char *role)
+{
+    struct sched_param param;
+    int policy = SchedGet(pid, tid, &param);
+    if (policy == -1) {
+        perror(role);
+        exit(EXIT_FAILURE);
+    }
+    fprintf(priorities, "%s %s %d\n", role, policy == SCHED_RR ? "RR" : "other",
+            param.sched_priority);
+}
+
+struct piper_voice *piper_voice_open(const char *name, const char *models,
+                                   const char *language, unsigned rate)
+{
+    (void)name;
+    (void)models;
+    (void)language;
+    (void)rate;
+    priorities = fopen("priorities.txt", "w");
+    if (!priorities || fcntl(STDIN_FILENO, F_SETFL, O_NONBLOCK) == -1)
+        return NULL;
+    record_priority(0, 0, "Engine requests");
+    return &fixture;
+}
+
+bool piper_voice_start(struct piper_voice *voice, const char *name,
+                       const char *text, unsigned speed)
+{
+    (void)name;
+    (void)speed;
+    if (priorities) {
+        struct _msg_info peer;
+        int service = name_open(QV_SERVER, 0);
+        if (service == -1 || ConnectServerInfo(0, service, &peer) != service)
+            return false;
+        record_priority(0, 0, "Engine synthesis");
+        record_priority(peer.pid, 1, "Service requests");
+        record_priority(peer.pid, 3, "Sound output");
+        record_priority(peer.pid, 4, "Engine messages");
+        name_close(service);
+        fclose(priorities);
+        priorities = NULL;
+    }
+    voice->miss = strcmp(text, "This alert uses the engine.") == 0;
+    voice->block = 0;
+    return true;
+}
+
+bool piper_voice_next(struct piper_voice *voice, const float **samples,
+                      size_t *count, bool *last)
+{
+    if (voice->block) {
+        // Stay runnable until the test releases this job after the alert.
+        FILE *ready = fopen("busy.txt", "w");
+        if (!ready)
+            return false;
+        fprintf(ready, "%u\n", ++busy_attempt);
+        if (fclose(ready) != 0)
+            return false;
+        char release;
+        ssize_t received;
+        do {
+            for (volatile unsigned work = 0; work < 4096; ++work) {}
+            received = read(STDIN_FILENO, &release, 1);
+        } while (received == -1 && (errno == EAGAIN || errno == EINTR));
+        if (received != 1 || release != 'x')
+            return false;
+    }
+    float level = (voice->miss ? 3000 : (voice->block ? 2000 : 1000)) / 32768.0f;
+    for (unsigned i = 0; i < QV_BLOCK_SAMPLES; ++i)
+        voice->samples[i] = level;
+    *samples = voice->samples;
+    *count = QV_BLOCK_SAMPLES;
+    *last = ++voice->block == 2 || voice->miss;
+    return true;
+}
+
+int qvoice_engine_main(int argc, char **argv);
+int main(void)
+{
+    char *args[] = {"engine", "en_US-joe-medium", ".", ".", "22050", NULL};
+    return qvoice_engine_main(5, args);
+}
+C
+    cat >"$stage/busy.py" <<'PY'
+import importlib.util
+from pathlib import Path
+import sys
+
+spec = importlib.util.spec_from_file_location("alert_test", "t7-alert.py")
+alert_test = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(alert_test)
+submit = alert_test.submit
+count = int(sys.argv[1])
+attempt = 0
+
+
+def submit_while_busy(device, sentence):
+    global attempt
+    if device == "alert" and sentence == alert_test.ALERT and attempt < count:
+        attempt += 1
+
+        def engine_is_spinning():
+            try:
+                return Path("busy.txt").read_text() == f"{attempt}\n"
+            except FileNotFoundError:
+                return False
+
+        alert_test.until(engine_is_spinning, f"busy engine for alert {attempt}")
+    return submit(device, sentence)
+
+
+alert_test.submit = submit_while_busy
+alert_test.run(count, False)
+assert attempt == count, f"checked {attempt} of {count} busy alert requests"
+print(f"PASS engine was busy before each of the {count} alert requests", flush=True)
+PY
+    includes=(-Iinclude -Isrc/ipc -Isrc/engine)
+    qcc "${sdk[@]}" "${includes[@]}" "${engine_flags[@]}" -Dmain=qvoice_engine_main \
+        -c src/engine/engine.c -o "$stage/engine.o"
+    qcc "${sdk[@]}" "${includes[@]}" "$stage/busy.c" "$stage/engine.o" -lm -o "$stage/t7-engine"
+else
+    qcc "${sdk[@]}" -Iinclude -Isrc/ipc tests/target/t7-engine.c -o "$stage/t7-engine"
+fi
 if [[ -n ${QV_TEST_SERVICE:-} ]]; then
     cp -- "$QV_TEST_SERVICE" "$stage/qvoice"
 else
@@ -75,7 +244,13 @@ SH
     boot=(--qemu "$stage/qemu" -- -audiodev "wav,id=snd0,path=$capture,out.format=s16,out.frequency=44100,out.channels=2,timer-period=1000"
         -device virtio-sound-pci,audiodev=snd0)
 fi
-while ! "$qvm_tool" up "$vm" "${boot[@]}" >"$stage/boot.log" 2>&1; do
+while :; do
+    guests=$("$qvm_tool" list | awk '$2 == "active" && $1 ~ /^(stillwatch|piper-voice-qnx)-/ { ++n } END { print n+0 }')
+    if ((guests > 2)); then
+        sleep 60
+        continue
+    fi
+    if "$qvm_tool" up "$vm" "${boot[@]}" >"$stage/boot.log" 2>&1; then break; fi
     case $(cat "$stage/boot.log") in
         *"limit reached:"*) sleep 60; continue;;
         *"did not answer ssh"*) booted=1;;
@@ -99,6 +274,9 @@ fi
 remote=$("$qvm_tool" ssh "$vm" 'mktemp -d "$HOME/qvoice-t7.XXXXXXXX"')
 [[ $remote =~ ^/[a-zA-Z0-9_./-]+$ ]]
 "$qvm_tool" put "$vm" "$stage/qvoice" "$stage/t7-engine" tests/target/t7-alert.py "$remote/"
+if [[ $busy == 1 ]]; then
+    "$qvm_tool" put "$vm" "$stage/busy.py" "$remote/"
+fi
 if [[ $measure == 1 ]]; then
     python3 -B tests/target/t7-measure.py "$capture" "$stage/measure.port" "$count" &
     measure_job=$!
@@ -111,7 +289,17 @@ if [[ $measure == 1 ]]; then
     mode+=("$port")
 fi
 timeout 180s "$qvm_tool" sudo "$vm" "cd '$remote' && chmod 755 qvoice t7-engine &&
-    python3 t7-alert.py '$count' ${mode[*]}"
+    python3 -B '$program' '$count' ${mode[*]}"
+if [[ $busy == 1 ]]; then
+    observed=$("$qvm_tool" ssh "$vm" "cat '$remote/priorities.txt'" | tr -d '\r')
+    printf '%s\n' "$observed"
+    expected=$'Engine requests RR 8\nEngine synthesis RR 8\nService requests RR 12\nSound output RR 14\nEngine messages RR 12'
+    if [[ $observed != "$expected" ]]; then
+        echo 'FAIL T7 engine, request and sound priorities differ from the expected order.'
+        exit 1
+    fi
+    echo 'PASS T7 engine, request and sound priorities match the expected order.'
+fi
 if [[ $measure == 1 ]]; then
     wait "$measure_job"
     measure_job=
