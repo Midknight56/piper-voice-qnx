@@ -1,0 +1,164 @@
+T6 active guests before boot: 12
+T6 shared sound source: a42d7f78a230a43fbe0ce6e9efcf587e7c9cf096
+T6 active guests at boot: 9
+T6a PASS. PASS T6a 50 of 50 clips matched. Lowest correlation 0.995391.
+T6 gate exit: 0
+T6 playback position exit: 0
+Capture run.qIz5SHXj.
+
+Clip 01 sent 43596, replayed 0, played 43596, expected 43596, reference 43520, start padding 0, underruns 2, wrote 346 periods, resent 0 periods, driver submitted 346 periods, completion errors 0.
+Clip 02 sent 38682, replayed 0, played 38682, expected 38682, reference 38656, start padding 0, underruns 0, wrote 307 periods, resent 0 periods, driver submitted 307 periods, completion errors 0.
+Clip 03 sent 43092, replayed 0, played 43092, expected 43092, reference 43008, start padding 0, underruns 0, wrote 342 periods, resent 0 periods, driver submitted 342 periods, completion errors 0.
+Clip 04 sent 49518, replayed 0, played 49518, expected 49518, reference 49408, start padding 0, underruns 0, wrote 393 periods, resent 0 periods, driver submitted 393 periods, completion errors 0.
+Clip 05 sent 42840, replayed 0, played 42840, expected 42840, reference 42752, start padding 0, underruns 0, wrote 340 periods, resent 0 periods, driver submitted 340 periods, completion errors 0.
+Clip 06 sent 54558, replayed 0, played 54558, expected 54558, reference 54528, start padding 0, underruns 0, wrote 433 periods, resent 0 periods, driver submitted 433 periods, completion errors 0.
+Clip 07 sent 48384, replayed 0, played 48384, expected 48384, reference 48384, start padding 0, underruns 0, wrote 384 periods, resent 0 periods, driver submitted 384 periods, completion errors 0.
+Clip 08 sent 44604, replayed 0, played 44604, expected 44604, reference 44544, start padding 0, underruns 0, wrote 354 periods, resent 0 periods, driver submitted 354 periods, completion errors 0.
+Clip 09 sent 38556, replayed 126, played 38430, expected 38430, reference 38400, start padding 0, underruns 1, wrote 306 periods, resent 1 periods, driver submitted 305 periods, completion errors 0.
+Clip 10 sent 52542, replayed 0, played 52542, expected 52542, reference 52480, start padding 0, underruns 0, wrote 417 periods, resent 0 periods, driver submitted 417 periods, completion errors 0.
+Clip 11 sent 43344, replayed 0, played 43344, expected 43344, reference 43264, start padding 0, underruns 0, wrote 344 periods, resent 0 periods, driver submitted 344 periods, completion errors 0.
+Clip 12 sent 42840, replayed 0, played 42840, expected 42840, reference 42752, start padding 0, underruns 1, wrote 340 periods, resent 0 periods, driver submitted 340 periods, completion errors 0.
+Clip 13 sent 42588, replayed 0, played 42588, expected 42588, reference 42496, start padding 0, underruns 0, wrote 338 periods, resent 0 periods, driver submitted 338 periods, completion errors 0.
+Clip 14 sent 39690, replayed 0, played 39690, expected 39690, reference 39680, start padding 0, underruns 0, wrote 315 periods, resent 0 periods, driver submitted 315 periods, completion errors 0.
+Clip 15 sent 51030, replayed 0, played 51030, expected 51030, reference 50944, start padding 0, underruns 0, wrote 405 periods, resent 0 periods, driver submitted 405 periods, completion errors 0.
+Clip 16 sent 38430, replayed 0, played 38430, expected 38430, reference 38400, start padding 0, underruns 0, wrote 305 periods, resent 0 periods, driver submitted 305 periods, completion errors 0.
+Clip 17 sent 45108, replayed 0, played 45108, expected 45108, reference 45056, start padding 0, underruns 0, wrote 358 periods, resent 0 periods, driver submitted 358 periods, completion errors 0.
+Clip 18 sent 35406, replayed 0, played 35406, expected 35406, reference 35328, start padding 0, underruns 0, wrote 281 periods, resent 0 periods, driver submitted 281 periods, completion errors 0.
+Clip 19 sent 45864, replayed 0, played 45864, expected 45864, reference 45824, start padding 0, underruns 0, wrote 364 periods, resent 0 periods, driver submitted 364 periods, completion errors 0.
+Clip 20 sent 42588, replayed 252, played 42336, expected 42336, reference 41984, start padding 252, underruns 2, wrote 338 periods, resent 2 periods, driver submitted 336 periods, completion errors 0.
+Clip 21 sent 48762, replayed 0, played 48762, expected 48762, reference 48640, start padding 0, underruns 0, wrote 387 periods, resent 0 periods, driver submitted 387 periods, completion errors 0.
+Clip 22 sent 46620, replayed 0, played 46620, expected 46620, reference 46592, start padding 0, underruns 0, wrote 370 periods, resent 0 periods, driver submitted 370 periods, completion errors 0.
+Clip 23 sent 36162, replayed 0, played 36162, expected 36162, reference 36096, start padding 0, underruns 0, wrote 287 periods, resent 0 periods, driver submitted 287 periods, completion errors 0.
+Clip 24 sent 47124, replayed 0, played 47124, expected 47124, reference 47104, start padding 0, underruns 0, wrote 374 periods, resent 0 periods, driver submitted 374 periods, completion errors 0.
+Clip 25 sent 43092, replayed 0, played 43092, expected 43092, reference 43008, start padding 0, underruns 0, wrote 342 periods, resent 0 periods, driver submitted 342 periods, completion errors 0.
+Clip 26 sent 46872, replayed 0, played 46872, expected 46872, reference 46848, start padding 0, underruns 0, wrote 372 periods, resent 0 periods, driver submitted 372 periods, completion errors 0.
+Clip 27 sent 52290, replayed 0, played 52290, expected 52290, reference 52224, start padding 0, underruns 0, wrote 415 periods, resent 0 periods, driver submitted 415 periods, completion errors 0.
+Clip 28 sent 47124, replayed 0, played 47124, expected 47124, reference 47104, start padding 0, underruns 0, wrote 374 periods, resent 0 periods, driver submitted 374 periods, completion errors 0.
+Clip 29 sent 48384, replayed 0, played 48384, expected 48384, reference 48384, start padding 0, underruns 0, wrote 384 periods, resent 0 periods, driver submitted 384 periods, completion errors 0.
+Clip 30 sent 43596, replayed 0, played 43596, expected 43596, reference 43520, start padding 0, underruns 0, wrote 346 periods, resent 0 periods, driver submitted 346 periods, completion errors 0.
+Clip 31 sent 38178, replayed 0, played 38178, expected 38178, reference 38144, start padding 0, underruns 0, wrote 303 periods, resent 0 periods, driver submitted 303 periods, completion errors 0.
+Clip 32 sent 41076, replayed 0, played 41076, expected 41076, reference 40960, start padding 0, underruns 0, wrote 326 periods, resent 0 periods, driver submitted 326 periods, completion errors 0.
+Clip 33 sent 48132, replayed 0, played 48132, expected 48132, reference 48128, start padding 0, underruns 0, wrote 382 periods, resent 0 periods, driver submitted 382 periods, completion errors 0.
+Clip 34 sent 49014, replayed 0, played 49014, expected 49014, reference 48896, start padding 0, underruns 0, wrote 389 periods, resent 0 periods, driver submitted 389 periods, completion errors 0.
+Clip 35 sent 58212, replayed 0, played 58212, expected 58212, reference 58112, start padding 0, underruns 1, wrote 462 periods, resent 0 periods, driver submitted 462 periods, completion errors 0.
+Clip 36 sent 42588, replayed 0, played 42588, expected 42588, reference 42496, start padding 0, underruns 0, wrote 338 periods, resent 0 periods, driver submitted 338 periods, completion errors 0.
+Clip 37 sent 49014, replayed 0, played 49014, expected 49014, reference 48896, start padding 0, underruns 0, wrote 389 periods, resent 0 periods, driver submitted 389 periods, completion errors 0.
+Clip 38 sent 51534, replayed 0, played 51534, expected 51534, reference 51456, start padding 0, underruns 0, wrote 409 periods, resent 0 periods, driver submitted 409 periods, completion errors 0.
+Clip 39 sent 49770, replayed 0, played 49770, expected 49770, reference 49664, start padding 0, underruns 0, wrote 395 periods, resent 0 periods, driver submitted 395 periods, completion errors 0.
+Clip 40 sent 49518, replayed 0, played 49518, expected 49518, reference 49408, start padding 0, underruns 0, wrote 393 periods, resent 0 periods, driver submitted 393 periods, completion errors 0.
+Clip 41 sent 49770, replayed 0, played 49770, expected 49770, reference 49664, start padding 0, underruns 0, wrote 395 periods, resent 0 periods, driver submitted 395 periods, completion errors 0.
+Clip 42 sent 45360, replayed 0, played 45360, expected 45360, reference 45312, start padding 0, underruns 0, wrote 360 periods, resent 0 periods, driver submitted 360 periods, completion errors 0.
+Clip 43 sent 43092, replayed 0, played 43092, expected 43092, reference 43008, start padding 0, underruns 0, wrote 342 periods, resent 0 periods, driver submitted 342 periods, completion errors 0.
+Clip 44 sent 42336, replayed 0, played 42336, expected 42336, reference 42240, start padding 0, underruns 0, wrote 336 periods, resent 0 periods, driver submitted 336 periods, completion errors 0.
+Clip 45 sent 43848, replayed 0, played 43848, expected 43848, reference 43776, start padding 0, underruns 1, wrote 348 periods, resent 0 periods, driver submitted 348 periods, completion errors 0.
+Clip 46 sent 41832, replayed 252, played 41580, expected 41580, reference 41472, start padding 0, underruns 3, wrote 332 periods, resent 2 periods, driver submitted 330 periods, completion errors 0.
+Clip 47 sent 36666, replayed 0, played 36666, expected 36666, reference 36608, start padding 0, underruns 0, wrote 291 periods, resent 0 periods, driver submitted 291 periods, completion errors 0.
+Clip 48 sent 47376, replayed 0, played 47376, expected 47376, reference 47360, start padding 0, underruns 0, wrote 376 periods, resent 0 periods, driver submitted 376 periods, completion errors 0.
+Clip 49 sent 53550, replayed 0, played 53550, expected 53550, reference 53504, start padding 0, underruns 0, wrote 425 periods, resent 0 periods, driver submitted 425 periods, completion errors 0.
+Clip 50 sent 52542, replayed 0, played 52542, expected 52542, reference 52480, start padding 0, underruns 0, wrote 417 periods, resent 0 periods, driver submitted 417 periods, completion errors 0.
+PASS T6 service trace covered 50 clips.
+PASS T6 service trace captured 11 playback underrun snapshots.
+PASS T6 driver counts matched playback for all 50 clips.
+
+Driver counter readings
+
+01 before vsnd-info 0.1 counters submitted=0 returned_ok=0 returned_error=0 dma_interrupts=0 prepares=0 bytes_submitted=0 device_rate=0 period_bytes=0 period_frames=0 buffer_frames=0
+01 after vsnd-info 0.1 counters submitted=346 returned_ok=346 returned_error=0 dma_interrupts=346 prepares=3 bytes_submitted=697536 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+02 before vsnd-info 0.1 counters submitted=346 returned_ok=346 returned_error=0 dma_interrupts=346 prepares=3 bytes_submitted=697536 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+02 after vsnd-info 0.1 counters submitted=653 returned_ok=653 returned_error=0 dma_interrupts=653 prepares=4 bytes_submitted=1316448 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+03 before vsnd-info 0.1 counters submitted=653 returned_ok=653 returned_error=0 dma_interrupts=653 prepares=4 bytes_submitted=1316448 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+03 after vsnd-info 0.1 counters submitted=995 returned_ok=995 returned_error=0 dma_interrupts=995 prepares=5 bytes_submitted=2005920 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+04 before vsnd-info 0.1 counters submitted=995 returned_ok=995 returned_error=0 dma_interrupts=995 prepares=5 bytes_submitted=2005920 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+04 after vsnd-info 0.1 counters submitted=1388 returned_ok=1388 returned_error=0 dma_interrupts=1388 prepares=6 bytes_submitted=2798208 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+05 before vsnd-info 0.1 counters submitted=1388 returned_ok=1388 returned_error=0 dma_interrupts=1388 prepares=6 bytes_submitted=2798208 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+05 after vsnd-info 0.1 counters submitted=1728 returned_ok=1728 returned_error=0 dma_interrupts=1728 prepares=7 bytes_submitted=3483648 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+06 before vsnd-info 0.1 counters submitted=1728 returned_ok=1728 returned_error=0 dma_interrupts=1728 prepares=7 bytes_submitted=3483648 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+06 after vsnd-info 0.1 counters submitted=2161 returned_ok=2161 returned_error=0 dma_interrupts=2161 prepares=8 bytes_submitted=4356576 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+07 before vsnd-info 0.1 counters submitted=2161 returned_ok=2161 returned_error=0 dma_interrupts=2161 prepares=8 bytes_submitted=4356576 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+07 after vsnd-info 0.1 counters submitted=2545 returned_ok=2545 returned_error=0 dma_interrupts=2545 prepares=9 bytes_submitted=5130720 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+08 before vsnd-info 0.1 counters submitted=2545 returned_ok=2545 returned_error=0 dma_interrupts=2545 prepares=9 bytes_submitted=5130720 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+08 after vsnd-info 0.1 counters submitted=2899 returned_ok=2899 returned_error=0 dma_interrupts=2899 prepares=10 bytes_submitted=5844384 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+09 before vsnd-info 0.1 counters submitted=2899 returned_ok=2899 returned_error=0 dma_interrupts=2899 prepares=10 bytes_submitted=5844384 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+09 after vsnd-info 0.1 counters submitted=3204 returned_ok=3204 returned_error=0 dma_interrupts=3204 prepares=12 bytes_submitted=6459264 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+10 before vsnd-info 0.1 counters submitted=3204 returned_ok=3204 returned_error=0 dma_interrupts=3204 prepares=12 bytes_submitted=6459264 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+10 after vsnd-info 0.1 counters submitted=3621 returned_ok=3621 returned_error=0 dma_interrupts=3621 prepares=13 bytes_submitted=7299936 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+11 before vsnd-info 0.1 counters submitted=3621 returned_ok=3621 returned_error=0 dma_interrupts=3621 prepares=13 bytes_submitted=7299936 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+11 after vsnd-info 0.1 counters submitted=3965 returned_ok=3965 returned_error=0 dma_interrupts=3965 prepares=14 bytes_submitted=7993440 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+12 before vsnd-info 0.1 counters submitted=3965 returned_ok=3965 returned_error=0 dma_interrupts=3965 prepares=14 bytes_submitted=7993440 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+12 after vsnd-info 0.1 counters submitted=4305 returned_ok=4305 returned_error=0 dma_interrupts=4305 prepares=15 bytes_submitted=8678880 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+13 before vsnd-info 0.1 counters submitted=4305 returned_ok=4305 returned_error=0 dma_interrupts=4305 prepares=15 bytes_submitted=8678880 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+13 after vsnd-info 0.1 counters submitted=4643 returned_ok=4643 returned_error=0 dma_interrupts=4643 prepares=16 bytes_submitted=9360288 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+14 before vsnd-info 0.1 counters submitted=4643 returned_ok=4643 returned_error=0 dma_interrupts=4643 prepares=16 bytes_submitted=9360288 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+14 after vsnd-info 0.1 counters submitted=4958 returned_ok=4958 returned_error=0 dma_interrupts=4958 prepares=17 bytes_submitted=9995328 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+15 before vsnd-info 0.1 counters submitted=4958 returned_ok=4958 returned_error=0 dma_interrupts=4958 prepares=17 bytes_submitted=9995328 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+15 after vsnd-info 0.1 counters submitted=5363 returned_ok=5363 returned_error=0 dma_interrupts=5363 prepares=18 bytes_submitted=10811808 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+16 before vsnd-info 0.1 counters submitted=5363 returned_ok=5363 returned_error=0 dma_interrupts=5363 prepares=18 bytes_submitted=10811808 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+16 after vsnd-info 0.1 counters submitted=5668 returned_ok=5668 returned_error=0 dma_interrupts=5668 prepares=19 bytes_submitted=11426688 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+17 before vsnd-info 0.1 counters submitted=5668 returned_ok=5668 returned_error=0 dma_interrupts=5668 prepares=19 bytes_submitted=11426688 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+17 after vsnd-info 0.1 counters submitted=6026 returned_ok=6026 returned_error=0 dma_interrupts=6026 prepares=20 bytes_submitted=12148416 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+18 before vsnd-info 0.1 counters submitted=6026 returned_ok=6026 returned_error=0 dma_interrupts=6026 prepares=20 bytes_submitted=12148416 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+18 after vsnd-info 0.1 counters submitted=6307 returned_ok=6307 returned_error=0 dma_interrupts=6307 prepares=21 bytes_submitted=12714912 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+19 before vsnd-info 0.1 counters submitted=6307 returned_ok=6307 returned_error=0 dma_interrupts=6307 prepares=21 bytes_submitted=12714912 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+19 after vsnd-info 0.1 counters submitted=6671 returned_ok=6671 returned_error=0 dma_interrupts=6671 prepares=22 bytes_submitted=13448736 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+20 before vsnd-info 0.1 counters submitted=6671 returned_ok=6671 returned_error=0 dma_interrupts=6671 prepares=22 bytes_submitted=13448736 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+20 after vsnd-info 0.1 counters submitted=7007 returned_ok=7007 returned_error=0 dma_interrupts=7007 prepares=25 bytes_submitted=14126112 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+21 before vsnd-info 0.1 counters submitted=7007 returned_ok=7007 returned_error=0 dma_interrupts=7007 prepares=25 bytes_submitted=14126112 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+21 after vsnd-info 0.1 counters submitted=7394 returned_ok=7394 returned_error=0 dma_interrupts=7394 prepares=26 bytes_submitted=14906304 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+22 before vsnd-info 0.1 counters submitted=7394 returned_ok=7394 returned_error=0 dma_interrupts=7394 prepares=26 bytes_submitted=14906304 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+22 after vsnd-info 0.1 counters submitted=7764 returned_ok=7764 returned_error=0 dma_interrupts=7764 prepares=27 bytes_submitted=15652224 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+23 before vsnd-info 0.1 counters submitted=7764 returned_ok=7764 returned_error=0 dma_interrupts=7764 prepares=27 bytes_submitted=15652224 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+23 after vsnd-info 0.1 counters submitted=8051 returned_ok=8051 returned_error=0 dma_interrupts=8051 prepares=28 bytes_submitted=16230816 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+24 before vsnd-info 0.1 counters submitted=8051 returned_ok=8051 returned_error=0 dma_interrupts=8051 prepares=28 bytes_submitted=16230816 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+24 after vsnd-info 0.1 counters submitted=8425 returned_ok=8425 returned_error=0 dma_interrupts=8425 prepares=29 bytes_submitted=16984800 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+25 before vsnd-info 0.1 counters submitted=8425 returned_ok=8425 returned_error=0 dma_interrupts=8425 prepares=29 bytes_submitted=16984800 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+25 after vsnd-info 0.1 counters submitted=8767 returned_ok=8767 returned_error=0 dma_interrupts=8767 prepares=30 bytes_submitted=17674272 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+26 before vsnd-info 0.1 counters submitted=8767 returned_ok=8767 returned_error=0 dma_interrupts=8767 prepares=30 bytes_submitted=17674272 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+26 after vsnd-info 0.1 counters submitted=9139 returned_ok=9139 returned_error=0 dma_interrupts=9139 prepares=31 bytes_submitted=18424224 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+27 before vsnd-info 0.1 counters submitted=9139 returned_ok=9139 returned_error=0 dma_interrupts=9139 prepares=31 bytes_submitted=18424224 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+27 after vsnd-info 0.1 counters submitted=9554 returned_ok=9554 returned_error=0 dma_interrupts=9554 prepares=32 bytes_submitted=19260864 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+28 before vsnd-info 0.1 counters submitted=9554 returned_ok=9554 returned_error=0 dma_interrupts=9554 prepares=32 bytes_submitted=19260864 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+28 after vsnd-info 0.1 counters submitted=9928 returned_ok=9928 returned_error=0 dma_interrupts=9928 prepares=33 bytes_submitted=20014848 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+29 before vsnd-info 0.1 counters submitted=9928 returned_ok=9928 returned_error=0 dma_interrupts=9928 prepares=33 bytes_submitted=20014848 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+29 after vsnd-info 0.1 counters submitted=10312 returned_ok=10312 returned_error=0 dma_interrupts=10312 prepares=34 bytes_submitted=20788992 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+30 before vsnd-info 0.1 counters submitted=10312 returned_ok=10312 returned_error=0 dma_interrupts=10312 prepares=34 bytes_submitted=20788992 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+30 after vsnd-info 0.1 counters submitted=10658 returned_ok=10658 returned_error=0 dma_interrupts=10658 prepares=35 bytes_submitted=21486528 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+31 before vsnd-info 0.1 counters submitted=10658 returned_ok=10658 returned_error=0 dma_interrupts=10658 prepares=35 bytes_submitted=21486528 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+31 after vsnd-info 0.1 counters submitted=10961 returned_ok=10961 returned_error=0 dma_interrupts=10961 prepares=36 bytes_submitted=22097376 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+32 before vsnd-info 0.1 counters submitted=10961 returned_ok=10961 returned_error=0 dma_interrupts=10961 prepares=36 bytes_submitted=22097376 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+32 after vsnd-info 0.1 counters submitted=11287 returned_ok=11287 returned_error=0 dma_interrupts=11287 prepares=37 bytes_submitted=22754592 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+33 before vsnd-info 0.1 counters submitted=11287 returned_ok=11287 returned_error=0 dma_interrupts=11287 prepares=37 bytes_submitted=22754592 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+33 after vsnd-info 0.1 counters submitted=11669 returned_ok=11669 returned_error=0 dma_interrupts=11669 prepares=38 bytes_submitted=23524704 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+34 before vsnd-info 0.1 counters submitted=11669 returned_ok=11669 returned_error=0 dma_interrupts=11669 prepares=38 bytes_submitted=23524704 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+34 after vsnd-info 0.1 counters submitted=12058 returned_ok=12058 returned_error=0 dma_interrupts=12058 prepares=39 bytes_submitted=24308928 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+35 before vsnd-info 0.1 counters submitted=12058 returned_ok=12058 returned_error=0 dma_interrupts=12058 prepares=39 bytes_submitted=24308928 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+35 after vsnd-info 0.1 counters submitted=12520 returned_ok=12520 returned_error=0 dma_interrupts=12520 prepares=40 bytes_submitted=25240320 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+36 before vsnd-info 0.1 counters submitted=12520 returned_ok=12520 returned_error=0 dma_interrupts=12520 prepares=40 bytes_submitted=25240320 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+36 after vsnd-info 0.1 counters submitted=12858 returned_ok=12858 returned_error=0 dma_interrupts=12858 prepares=41 bytes_submitted=25921728 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+37 before vsnd-info 0.1 counters submitted=12858 returned_ok=12858 returned_error=0 dma_interrupts=12858 prepares=41 bytes_submitted=25921728 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+37 after vsnd-info 0.1 counters submitted=13247 returned_ok=13247 returned_error=0 dma_interrupts=13247 prepares=42 bytes_submitted=26705952 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+38 before vsnd-info 0.1 counters submitted=13247 returned_ok=13247 returned_error=0 dma_interrupts=13247 prepares=42 bytes_submitted=26705952 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+38 after vsnd-info 0.1 counters submitted=13656 returned_ok=13656 returned_error=0 dma_interrupts=13656 prepares=43 bytes_submitted=27530496 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+39 before vsnd-info 0.1 counters submitted=13656 returned_ok=13656 returned_error=0 dma_interrupts=13656 prepares=43 bytes_submitted=27530496 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+39 after vsnd-info 0.1 counters submitted=14051 returned_ok=14051 returned_error=0 dma_interrupts=14051 prepares=44 bytes_submitted=28326816 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+40 before vsnd-info 0.1 counters submitted=14051 returned_ok=14051 returned_error=0 dma_interrupts=14051 prepares=44 bytes_submitted=28326816 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+40 after vsnd-info 0.1 counters submitted=14444 returned_ok=14444 returned_error=0 dma_interrupts=14444 prepares=45 bytes_submitted=29119104 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+41 before vsnd-info 0.1 counters submitted=14444 returned_ok=14444 returned_error=0 dma_interrupts=14444 prepares=45 bytes_submitted=29119104 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+41 after vsnd-info 0.1 counters submitted=14839 returned_ok=14839 returned_error=0 dma_interrupts=14839 prepares=46 bytes_submitted=29915424 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+42 before vsnd-info 0.1 counters submitted=14839 returned_ok=14839 returned_error=0 dma_interrupts=14839 prepares=46 bytes_submitted=29915424 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+42 after vsnd-info 0.1 counters submitted=15199 returned_ok=15199 returned_error=0 dma_interrupts=15199 prepares=47 bytes_submitted=30641184 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+43 before vsnd-info 0.1 counters submitted=15199 returned_ok=15199 returned_error=0 dma_interrupts=15199 prepares=47 bytes_submitted=30641184 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+43 after vsnd-info 0.1 counters submitted=15541 returned_ok=15541 returned_error=0 dma_interrupts=15541 prepares=48 bytes_submitted=31330656 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+44 before vsnd-info 0.1 counters submitted=15541 returned_ok=15541 returned_error=0 dma_interrupts=15541 prepares=48 bytes_submitted=31330656 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+44 after vsnd-info 0.1 counters submitted=15877 returned_ok=15877 returned_error=0 dma_interrupts=15877 prepares=49 bytes_submitted=32008032 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+45 before vsnd-info 0.1 counters submitted=15877 returned_ok=15877 returned_error=0 dma_interrupts=15877 prepares=49 bytes_submitted=32008032 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+45 after vsnd-info 0.1 counters submitted=16225 returned_ok=16225 returned_error=0 dma_interrupts=16225 prepares=50 bytes_submitted=32709600 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+46 before vsnd-info 0.1 counters submitted=16225 returned_ok=16225 returned_error=0 dma_interrupts=16225 prepares=50 bytes_submitted=32709600 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+46 after vsnd-info 0.1 counters submitted=16555 returned_ok=16555 returned_error=0 dma_interrupts=16555 prepares=54 bytes_submitted=33374880 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+47 before vsnd-info 0.1 counters submitted=16555 returned_ok=16555 returned_error=0 dma_interrupts=16555 prepares=54 bytes_submitted=33374880 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+47 after vsnd-info 0.1 counters submitted=16846 returned_ok=16846 returned_error=0 dma_interrupts=16846 prepares=55 bytes_submitted=33961536 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+48 before vsnd-info 0.1 counters submitted=16846 returned_ok=16846 returned_error=0 dma_interrupts=16846 prepares=55 bytes_submitted=33961536 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+48 after vsnd-info 0.1 counters submitted=17222 returned_ok=17222 returned_error=0 dma_interrupts=17222 prepares=56 bytes_submitted=34719552 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+49 before vsnd-info 0.1 counters submitted=17222 returned_ok=17222 returned_error=0 dma_interrupts=17222 prepares=56 bytes_submitted=34719552 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+49 after vsnd-info 0.1 counters submitted=17647 returned_ok=17647 returned_error=0 dma_interrupts=17647 prepares=57 bytes_submitted=35576352 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+50 before vsnd-info 0.1 counters submitted=17647 returned_ok=17647 returned_error=0 dma_interrupts=17647 prepares=57 bytes_submitted=35576352 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008
+50 after vsnd-info 0.1 counters submitted=18064 returned_ok=18064 returned_error=0 dma_interrupts=18064 prepares=58 bytes_submitted=36417024 device_rate=44100 period_bytes=2016 period_frames=252 buffer_frames=1008

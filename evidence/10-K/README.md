@@ -17,6 +17,8 @@ both alert cases.
 | Baseline | 8 | 49 of 50 | 0.642588 |
 | Fixed run 1 | 10 | 50 of 50 | 0.995391 |
 | Fixed run 2 | 11 | 50 of 50 | 0.991229 |
+| Fixed run 3 | 9 | 50 of 50 | 0.995391 |
+| Fixed run 4 | 10 | 50 of 50 | 0.995391 |
 
 The first fixed run checked playback counts for all 50 clips and captured
 six underrun snapshots. Those snapshots needed no replay. Both target builds
@@ -28,13 +30,27 @@ completion errors. For clip 3 the service wrote 362 periods, including 20
 replays. The driver submitted 342 periods. This matched the rounded
 reference length.
 
-The remaining speech runs, the final direct alert comparison and the
-final build checks are pending.
+Run 3 also agreed for all 50 clips. Clip 20 included two periods of
+silence to restart playback after recovery. Its 336 submitted periods
+were 334 periods of rounded reference audio plus those two.
+
+Runs 2 through 4 cover 150 clips with driver counters. All counts agree
+and there are zero completion errors. The service resent 33 periods in
+these three runs.
+
+The direct alert pilot ran with nine guests. It cut in on the next speech
+block, played after a rate change, and preserved all 24 parts of the saved
+alert with the engine stopped. Full alert timing and final build checks
+are pending.
 
 [Baseline evidence](baseline.txt)
 
 [First fixed capture positions](speech-positions-first.txt)
 
 [Second fixed capture positions and driver counts](speech-run-2.txt)
+
+[Third fixed capture positions and driver counts](speech-run-3.txt)
+
+[Fourth fixed capture positions and driver counts](speech-run-4.txt)
 
 [Host evidence](host.txt)
