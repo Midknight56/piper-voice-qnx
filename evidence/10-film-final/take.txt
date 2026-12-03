@@ -1,0 +1,32 @@
+Final film take, 03 Dec 2026, 4:59 PM to 5:01 PM.
+
+Code: main d3ca22b (same code as 9e63fa1, which passed the whole release test T0 to T9 that afternoon).
+Service: the release test's own build, build/qnx-x86_64/qvoice, which make reports up to date with d3ca22b. sha256 starts e304322c3f99.
+Guest: piper-voice-qnx-g10, fresh boot, stopped after the take.
+Active test machines: 5 at the start, 3 at the end.
+Steps: film/make.sh record, render and check, each exit status 0.
+Check line: PASS 38 live seconds. Terminal proof, sound, waveform, captions and four stills.
+Captions only. No voice.
+
+Events read from /dev/speech/events in this take (ms from the start of each scene):
+
+| Scene | Event | ms |
+| --- | --- | --- |
+| Opening | speech started, request 1 | 1662 |
+| Opening | speech finished, request 1 | 3104 |
+| Interruption | routine started, request 2 | 257 |
+| Interruption | routine stopped, request 2 | 1465 |
+| Interruption | alert started, request 3 | 1465 |
+| Interruption | alert finished, request 3 | 3688 |
+| Saved alert | engine stopped | 13 |
+| Saved alert | saved alert started, request 4 | 13 |
+| Saved alert | saved alert finished, request 4 | 2241 |
+| Queue order | routine started, request 5 | 211 |
+| Queue order | routine stopped, request 5 | 670 |
+| Queue order | alert started, request 7 | 670 |
+| Queue order | alert finished, request 7 | 2893 |
+| Queue order | queued speech started, request 6 | 2985 |
+| Queue order | queued speech finished, request 6 | 4570 |
+
+These are one take on QEMU. They show order, not speed.
+The film, captions, stills and raw take are kept outside the repo in _data/piper-voice-qnx/film/take-final-2026-12-03.
