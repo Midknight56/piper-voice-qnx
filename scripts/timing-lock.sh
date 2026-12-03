@@ -4,16 +4,30 @@
 # Sourced by the gate. When GATE_TIMING_LOCK names a lock file, rows that produce a timing number run while
 # this gate holds that lock, and only when the PC has room (GATE_TIMING_MAX_ACTIVE guests or fewer, at least
 # GATE_TIMING_MIN_FREE_GB of Windows memory free). Rows without a timing result run without it.
-timing_active() { tools/qvm list 2>/dev/null | grep -c ' active'; }
+# Prints the number of active guests. Fails (no room) if the list fails, is empty or takes over 60 s.
+timing_active() {
+    local list
+    list=$(timeout -k 5 "${TIMING_READ_TIMEOUT:-60}" "${TIMING_QVM:-tools/qvm}" list 2>/dev/null) || return 1
+    [[ -n $list ]] || return 1
+    grep -c ' active' <<<"$list" || true
+}
 timing_free_gb() {
-    command -v powershell.exe >/dev/null || { echo 999; return; }
-    powershell.exe -NoProfile -Command '[int]((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB)' 2>/dev/null | tr -dc 0-9
+    local free
+    free=$(timeout -k 5 "${TIMING_READ_TIMEOUT:-60}" "${TIMING_POWERSHELL:-powershell.exe}" -NoProfile -Command '[int]((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB)' 2>/dev/null | tr -dc 0-9) || return 1
+    [[ -n $free ]] || return 1
+    echo "$free"
 }
+# Room only when both numbers were read and both limits hold. Any failed read is no room.
 timing_room() {
-    (( $(timing_active) <= ${GATE_TIMING_MAX_ACTIVE:-8} )) && (( $(timing_free_gb) >= ${GATE_TIMING_MIN_FREE_GB:-16} ))
+    local active free
+    active=$(timing_active) || return 1
+    free=$(timing_free_gb) || return 1
+    (( active <= ${GATE_TIMING_MAX_ACTIVE:-8} && free >= ${GATE_TIMING_MIN_FREE_GB:-16} ))
 }
+# One timed run per hold: wait for room outside the lock, take it, check again at once, release if room is gone.
 timing_lock() {
     [[ -n ${GATE_TIMING_LOCK:-} ]] || return 0
+    timing_unlock
     exec {timing_fd}>"$GATE_TIMING_LOCK"
     while true; do
         until timing_room; do sleep 60; done
