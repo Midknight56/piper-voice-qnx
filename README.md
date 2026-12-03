@@ -126,6 +126,14 @@ test "$gate_status" -eq 0
 - T3 skips 4 Piper tests that need dictionaries without fixed versions. [T3 test record](tests/target/listen-t3-after.txt).
 - The load test counts accepted alerts separately from rejected requests. Alerts can be rejected when the queue is full or speech is unavailable. [T8 load test](tests/target/t8-after.txt).
 
+## Open source
+
+The port's fixes are offered back to the projects they came from:
+
+- eSpeak NG byte order fallback: https://github.com/espeak-ng/espeak-ng/pull/2728
+- Piper uses the supplied language data path: https://github.com/OHF-Voice/piper1-gpl/pull/401
+- Piper writes the actual size in WAV files: https://github.com/OHF-Voice/piper1-gpl/pull/402
+
 ## Licence
 
 [GPL 3.0](LICENSE)

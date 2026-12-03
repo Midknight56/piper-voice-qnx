@@ -132,8 +132,10 @@ def check(text, readme):
     if WORD_DASH.search(prose(body)):
         errors.append("dash between words")
 
-    if sections.get("Pull request URL", "").strip() != "Pull request URL: N/A until opened":
-        errors.append("incorrect placeholder: Pull request URL")
+    open_source = readme.split("## Open source", 1)[1].split("\n## ", 1)[0] if "## Open source" in readme else ""
+    opened = re.findall(r"https://github\.com/[\w.-]+/[\w.-]+/pull/\d+", open_source)
+    if not opened or sections.get("Pull request URL", "").split() != opened:
+        errors.append("Pull request URL must list the README Open source pull requests, one per line")
     if not codelab_field(sections.get("Codelab", "")):
         errors.append("Codelab must link to a Markdown file in codelab/ and describe what it teaches")
     if not video_guide(sections.get("Video guide", "")):

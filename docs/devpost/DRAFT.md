@@ -63,7 +63,11 @@ https://github.com/OHF-Voice/piper1-gpl
 
 ## Pull request URL
 
-Pull request URL: N/A until opened
+https://github.com/espeak-ng/espeak-ng/pull/2728
+
+https://github.com/OHF-Voice/piper1-gpl/pull/401
+
+https://github.com/OHF-Voice/piper1-gpl/pull/402
 
 ## Codelab
 
