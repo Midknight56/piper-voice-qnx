@@ -1,0 +1,16 @@
+FOUND   mkdir -p build/host
+FOUND   mkdir -p build/qnx-x86_64
+FOUND   mkdir -p build/qnx-aarch64
+MISSING PASS request 701: 83 blocks, 21248 samples, DONE
+MISSING PASS saved Hello to a mono WAV file with 21248 frames
+FOUND   [100%] Built target whisper-cli
+FOUND   build/listen/ggml-base.en.bin: OK
+FOUND   1
+FOUND   Readback matched 'The quick brown fox jumps over the lazy dog.'.
+FOUND   PASS first alert sample 256, value 13000, cut ID 1
+FOUND   PASS next block starts the cached alert in 3 of 3 attempts
+FOUND   PASS uncached alert uses the engine
+FOUND   PASS engine stopped, alert ID 8, first sample 1792
+FOUND   PASS invalid replacement keeps the verified bank
+FOUND   PASS caller denied at open and on reload
+13 of 15 shown output lines found in order

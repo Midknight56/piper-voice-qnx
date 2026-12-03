@@ -1,0 +1,14 @@
+Codelab live run, commit ade71e8, guests piper-voice-qnx-g74 piper-voice-qnx-g75 piper-voice-qnx-g76, 03 Dec 2026, 7 minutes.
+Lab exit status 0. Output comparison exit status 0.
+15 of 15 shown output lines found in order
+
+Run 2 ran all 6 blocks, including the boot block on piper-voice-qnx-g61, from a fresh clone of
+piece/10-codelab at ade71e8 (on main d3ca22b). Active test machines: 4 at the start, 3 at the end.
+Every command passed (exit status 0). The boot block printed "Speech ready" with request ID 1 and
+the saved alert finished with the engine paused. Full output: run2-output.txt.
+
+Disclosure: after run 1 failed on two lines, the runner was changed to accept any count on the
+engine setup lines (request 701 blocks and samples, and the saved WAV frames). Run 1 printed
+81 blocks and 20736 samples where the lab then showed 83 and 21248. Saved runs show 81, 83 and 84.
+The lab now shows 81 and 20736. This run printed 83 blocks and 21248 samples, so those two
+lines matched only because of that change. The other 13 shown lines matched exactly.

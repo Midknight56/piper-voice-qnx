@@ -1,0 +1,10 @@
+Codelab live run, commit 764fb6e, guests piper-voice-qnx-g74 piper-voice-qnx-g75 piper-voice-qnx-g76, 03 Dec 2026, 6 minutes.
+Lab exit status 0. Output comparison exit status 1.
+13 of 15 shown output lines found in order
+
+Run 1 ran blocks 1 to 5 of 6. The boot block uses a fixed machine name that the whole release
+test also uses, so it runs alone later. Every command passed (exit status 0). Two shown lines
+did not match: the engine setup printed 81 blocks and 20736 samples where the lab showed 83 and
+21248. Saved runs show 81, 83 and 84, so the count varies with the voice. The lab now shows this
+run's lines and says the counts vary. The runner accepts any count on those two lines only.
+With the new lab text, this same output matches 15 of 15 shown lines.
