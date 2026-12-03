@@ -7,6 +7,7 @@
 # The three guest names replace the lab's own names, so the run cannot touch a machine in use.
 # The package install line becomes a check that each package is installed (no sudo prompt).
 # The clone line takes BRANCH in place of main, so a branch can be checked before it merges.
+# LAB_LAST_BLOCK=N runs only blocks 1 to N (the boot block uses a fixed machine name).
 set -uo pipefail
 if [[ $# != 6 ]]; then
     echo 'Usage: run-live.sh REPO BRANCH GUEST1 GUEST2 GUEST3 OUTDIR' >&2
@@ -30,6 +31,9 @@ lab, script, expected, g1, g2, g3, branch = sys.argv[1:]
 text = open(lab, encoding="utf-8").read()
 blocks = re.findall(r"(?ms)^```(bash|text)\n(.*?)^```\s*$", text)
 bash = [body for kind, body in blocks if kind == "bash"]
+last = int(__import__("os").environ.get("LAB_LAST_BLOCK", "0") or 0)
+if last:
+    bash = bash[:last]
 shown = [body for kind, body in blocks if kind == "text"]
 names = {"piper-voice-qnx-g31": g1, "piper-voice-qnx-g32": g2, "piper-voice-qnx-g33": g3}
 apt = re.compile(r"(?m)^sudo apt install -y (.+)$")
