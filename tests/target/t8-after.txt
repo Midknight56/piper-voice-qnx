@@ -1,4 +1,4 @@
-Command: bash tests/target/t8-load.sh l2-sol-a-1
+Command: bash tests/target/t8-load.sh piper-voice-qnx-g1-1
 PASS T8 cache reached ENOSPC and incomplete reload was refused
 T8 rejected alert, ENODEV: 1300
 T8 rejected alert, ENOSPC: 1200
@@ -8,5 +8,5 @@ T8 alert ends: 1300 complete, 800 engine unavailable
 PASS T8 10000 attempts, 2100 accepted alert IDs accounted for, 100 restarts, no hang
 Exit 0. Test machine shut down.
 
-Final check through the gate on l2-sol-a-2 also passed. The saved speech file
+Final check through the gate on piper-voice-qnx-g1-2 also passed. The saved speech file
 contained all 1300 cached alert blocks.

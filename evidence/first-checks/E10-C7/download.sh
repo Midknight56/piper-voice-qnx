@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-download_dir=$(mktemp -d /tmp/l2-sol-b-e10-c7.XXXXXX)
+download_dir=$(mktemp -d /tmp/piper-voice-qnx-g2-e10-c7.XXXXXX)
 echo "$download_dir"
 cd "$download_dir"
 root=https://huggingface.co/rhasspy/piper-voices/resolve/670c4b326e8dfbdbbe6c14a9c5f56d4bb93dcd05/en/en_US

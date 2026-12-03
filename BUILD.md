@@ -44,10 +44,10 @@ The fetch script checks out the original Piper tag `v1.8.0` in the ignored folde
 ```bash
 set -e
 ./scripts/fetch-upstream.sh
-qvm up helper-lane2-1 >/dev/null
-trap 'qvm down helper-lane2-1' EXIT
-./scripts/build-native.sh helper-lane2-1 --unpatched || echo 'See evidence/before.txt'
-./scripts/build-native.sh helper-lane2-1
+qvm up piper-voice-qnx-g0-1 >/dev/null
+trap 'qvm down piper-voice-qnx-g0-1' EXIT
+./scripts/build-native.sh piper-voice-qnx-g0-1 --unpatched || echo 'See evidence/before.txt'
+./scripts/build-native.sh piper-voice-qnx-g0-1
 ```
 
 Run this block in a child Bash shell so its exit closes the guest. Each build starts in a new guest folder. The script installs the build needs, transfers the source, runs CMake and copies the log back even when compilation stops. The patched run writes `evidence/native.txt`. The first error and the applied changes are recorded in `PORTING.md`. These commands build the library target. Speech output needs a voice and a later package.

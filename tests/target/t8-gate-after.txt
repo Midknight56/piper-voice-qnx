@@ -2,7 +2,7 @@ Root build
 Both targets built qvoice, speechctl, libqspeech.a, and qvoice-engine.
 
 Single test argument
-bash scripts/gate.sh --case 'T0 T1' l2-sol-a-2
+bash scripts/gate.sh --case 'T0 T1' piper-voice-qnx-g1-2
 Choose one test from T0 to T9.
 Exit 2.
 

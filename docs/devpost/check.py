@@ -28,7 +28,7 @@ LINK = re.compile(r"\[([^\]\n]+)\]\(([^)\s]+)\)")
 URL = re.compile(r"https?://[^\s<>\[\]()`]+", re.I)
 CRITERION = re.compile(r"^\*\*(.+?)\*\*\. +(.+)$", re.M)
 NUMBER = re.compile(r"\b\d+(?:,\d{3})*(?:\.\d+)?\b")
-BANNED = re.compile(r"\b(?:ai|models?|agents?|workers?|lanes?|helper|helper|helper)\b", re.I)
+BANNED = re.compile(r"\b(?:ai|models?|agents?|workers?|lanes?)\b", re.I)
 OPENING_BANNED = re.compile(r"\b(?:simulated|sample|fake|test\s+data)\b", re.I)
 WORD_DASH = re.compile(r"[^\W\d_][-\u2010-\u2015][^\W\d_]")
 

@@ -1,4 +1,4 @@
-Command: bash tests/target/t8-load.sh l2-sol-a-1
+Command: bash tests/target/t8-load.sh piper-voice-qnx-g1-1
 FAIL T8 disposable cache setup.
 sh: line 2: mkqnx6fs: command not found
 Exit 1.

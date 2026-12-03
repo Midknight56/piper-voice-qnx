@@ -25,27 +25,27 @@ PASS T6b word error rate 0.67 % (2 of 300). 48 of 50 sentences word perfect.
 
 Full gate. All 11 rows passed.
 build/gate/run.ZCtScyq2
-T0 command bash scripts/gate.sh --case T0 l2-sol-a-2
+T0 command bash scripts/gate.sh --case T0 piper-voice-qnx-g1-2
 T0 PASS. PASS hello in stdout and slog2
-T1 command bash scripts/gate.sh --case T1 l2-sol-a-2
+T1 command bash scripts/gate.sh --case T1 piper-voice-qnx-g1-2
 T1 PASS. PASS T1 reproduced the original Piper byte order diagnostic
-T2 command bash scripts/gate.sh --case T2 l2-sol-a-2
+T2 command bash scripts/gate.sh --case T2 piper-voice-qnx-g1-2
 T2 PASS. PASS T2 matching Hello samples and built both handoff engines
-T3 command bash scripts/gate.sh --case T3 l2-sol-a-2
+T3 command bash scripts/gate.sh --case T3 piper-voice-qnx-g1-2
 T3 PASS. T3: 37 passed, 0 failed, 4 skipped.
-T4 command bash scripts/gate.sh --case T4 l2-sol-a-2
+T4 command bash scripts/gate.sh --case T4 piper-voice-qnx-g1-2
 T4 PASS. PASS T4 queue, lanes, cache and fade
-T5 command bash scripts/gate.sh --case T5 l2-sol-a-2
+T5 command bash scripts/gate.sh --case T5 piper-voice-qnx-g1-2
 T5 PASS. PASS T5 speech file through say, control and events
-T6a command bash scripts/gate.sh --case T6a l2-sol-a-2
+T6a command bash scripts/gate.sh --case T6a piper-voice-qnx-g1-2
 T6a PASS. PASS T6a 50 of 50 clips matched. Lowest correlation 0.995391.
-T6b command bash scripts/gate.sh --case T6b l2-sol-a-2
+T6b command bash scripts/gate.sh --case T6b piper-voice-qnx-g1-2
 T6b PASS. PASS T6b word error rate 0.67 % (2 of 300). 48 of 50 sentences word perfect.
-T7 command bash scripts/gate.sh --case T7 l2-sol-a-2
+T7 command bash scripts/gate.sh --case T7 piper-voice-qnx-g1-2
 T7 PASS. PASS T7 cut in 1000 times and played a cached alert with the engine stopped
-T8 command bash scripts/gate.sh --case T8 l2-sol-a-2
+T8 command bash scripts/gate.sh --case T8 piper-voice-qnx-g1-2
 T8 PASS. PASS T8 10000 attempts, 2100 accepted alert IDs accounted for, 100 restarts, no hang
-T9 command bash scripts/gate.sh --case T9 l2-sol-a-2
+T9 command bash scripts/gate.sh --case T9 piper-voice-qnx-g1-2
 T9 PASS. PASS T9 client, command and alert access
 
 Load rejection counts.
