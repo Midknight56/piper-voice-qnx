@@ -8,3 +8,4 @@ T6a PASS. PASS T6a 50 of 50 clips matched. Lowest correlation 0.995391.
 T6b PASS. PASS T6b word error rate 1.33 % (4 of 300). 46 of 50 sentences word perfect.
 T7 PASS. PASS T7 cut in 1000 times and played a cached alert with the engine stopped
 T8 PASS. PASS T8 10000 attempts, 2100 accepted alert IDs accounted for, 100 restarts, no hang
+T9 PASS. PASS T9 client, command and alert access

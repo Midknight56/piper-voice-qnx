@@ -153,6 +153,7 @@ test_t5() {
 test_t4() {
     make -C tests/host test
     bash src/service/qnx/tests/pcm-recovery.sh
+    bash tests/test-gate-summary.sh
     echo 'PASS T4 queue, lanes, cache, fade and sound recovery'
 }
 
@@ -464,5 +465,9 @@ for id in "${ids[@]}"; do
         T9) run_case T9 test_t9 ;;
     esac
 done
+
+# Every row that ran must leave exactly one result line in the summary.
+bash scripts/gate-summary.sh "$report" "$requested" "${ids[@]}" | tee -a "$report"
+((PIPESTATUS[0] == 0)) || result=1
 echo "Gate receipts: $run"
 exit "$result"
