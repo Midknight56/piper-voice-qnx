@@ -2,7 +2,9 @@
 # Copyright 2026 Adrian Ferguson
 from pathlib import Path
 from runpy import run_path
+from array import array
 import os
+import struct
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -16,6 +18,21 @@ summary = measure["summary"]
 
 
 class MeasureTest(TestCase):
+    def test_converted_saved_alert_keeps_all_parts(self):
+        alert = run_path(str(Path(__file__).with_name("t7-alert.py")))
+        markers = alert["SAVED_WAVE_LEVELS"]
+        raw = bytes(2048) + b"".join(struct.pack("<h", level) * 256 for level in markers) + bytes(2048)
+        converted = subprocess.check_output(
+            ["sox", "-D", "-t", "raw", "-L", "-b", "16", "-e", "signed-integer",
+             "-c", "1", "-r", "22050", "-", "-t", "raw", "-", "rate", "44100"],
+            input=raw,
+        )
+        audio = array("h")
+        audio.frombytes(converted)
+        if sys.byteorder != "little":
+            audio.byteswap()
+        self.assertEqual(alert["check_saved_alert"](audio, 512), 24)
+
     def test_saved_alert_rejects_missing_and_repeated_parts(self):
         alert = run_path(str(Path(__file__).with_name("t7-alert.py")))
         levels = alert["SAVED_LEVELS"]

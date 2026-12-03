@@ -23,6 +23,8 @@ RATE = 22050
 BANK = Path("bank.tsv")
 OUTPUT = Path("speech.wav")
 SAVED_LEVELS = tuple(17600 + index * 30 for index in range(24))
+# The outer levels absorb the change from and to silence during conversion.
+SAVED_WAVE_LEVELS = (17550, *SAVED_LEVELS, 18340)
 
 
 def until(check, name):
@@ -87,12 +89,12 @@ def must_error(expected, action):
         raise AssertionError(f"expected error {expected}")
 
 
-def bank(sample, corrupt=False, blocks=1, rate=RATE, levels=None):
+def bank(sample, corrupt=False, rate=RATE, levels=None):
     audio = Path(f"entry{sample}.wav")
     with wave.open(str(audio), "wb") as wav:
         wav.setparams((1, 2, rate, 0, "NONE", "not compressed"))
         if levels is None:
-            levels = (sample,) * blocks
+            levels = (sample,)
         wav.writeframes(b"".join(struct.pack("<h", level) * BLOCK for level in levels))
     digest = "0" * 64 if corrupt else hashlib.sha256(audio.read_bytes()).hexdigest()
     stage = BANK.with_suffix(".new")
@@ -260,7 +262,7 @@ def check_direct(engine, fd, count, clock=None, replies=None):
         other_rate.terminate()
         other_rate.wait(timeout=3)
     event(fd, 4, 0, 0)
-    bank(18000, levels=SAVED_LEVELS)
+    bank(18000, levels=SAVED_WAVE_LEVELS)
     reload_alerts()
     alert = submit("alert", ALERT)
     event(fd, 1, alert, 0)
@@ -326,10 +328,10 @@ def check_capture(path, count):
             other_rate = True
     assert pairs == count, f"{pairs} of {count} direct speech and alert pairs in capture"
     assert other_rate, "no direct capture signal at the new rate"
-    for channel in range(channels):
-        parts = check_saved_alert(samples[channel::channels], block)
     print(f"PASS direct capture starts the alert at the next speech block in {pairs} of {count} attempts")
     print("PASS direct capture includes speech after a rate change")
+    for channel in range(channels):
+        parts = check_saved_alert(samples[channel::channels], block)
     print(f"PASS direct capture includes all {parts} saved alert parts in order with the engine stopped")
 
 

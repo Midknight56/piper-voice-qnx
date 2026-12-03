@@ -16,17 +16,25 @@ both alert cases.
 | --- | ---: | ---: | ---: |
 | Baseline | 8 | 49 of 50 | 0.642588 |
 | Fixed run 1 | 10 | 50 of 50 | 0.995391 |
+| Fixed run 2 | 11 | 50 of 50 | 0.991229 |
 
 The first fixed run checked playback counts for all 50 clips and captured
 six underrun snapshots. Those snapshots needed no replay. Both target builds
 passed.
 
 The shared sound source changed to a42d7f78a230a43fbe0ce6e9efcf587e7c9cf096.
-The remaining speech runs will collect driver counters at each clip. The
-final direct alert comparison and the final build checks are pending.
+In run 2 the driver counts agreed for all 50 clips and reported zero
+completion errors. For clip 3 the service wrote 362 periods, including 20
+replays. The driver submitted 342 periods. This matched the rounded
+reference length.
+
+The remaining speech runs, the final direct alert comparison and the
+final build checks are pending.
 
 [Baseline evidence](baseline.txt)
 
 [First fixed capture positions](speech-positions-first.txt)
+
+[Second fixed capture positions and driver counts](speech-run-2.txt)
 
 [Host evidence](host.txt)

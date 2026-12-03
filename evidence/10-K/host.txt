@@ -44,7 +44,9 @@ The first run had no measurement code. The test stopped when it tried to load it
 The live file reader then showed writes grouped in 4096 byte chunks.
 The final test showed the selected capture file exposed bytes while it was still open.
 The saved alert check rejected a missing part and a repeated part.
-All six measurement and capture tests passed.
+The saved test uses outer levels to absorb the change from and to silence.
+Its 24 parts still matched after conversion from 22050 to 44100 samples per second.
+All seven measurement and capture tests passed.
 
 Driver counter check
 
