@@ -152,7 +152,8 @@ test_t5() {
 
 test_t4() {
     make -C tests/host test
-    echo 'PASS T4 queue, lanes, cache and fade'
+    bash src/service/qnx/tests/pcm-recovery.sh
+    echo 'PASS T4 queue, lanes, cache, fade and sound recovery'
 }
 
 sentences() {

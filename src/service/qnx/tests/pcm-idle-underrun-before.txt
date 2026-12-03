@@ -1,0 +1,13 @@
+PASS repeated underrun on write: 16 speech frames once in order
+PASS underrun reported by available space: 12 speech frames once in order
+PASS underrun after a short write: 16 speech frames once in order
+PASS underrun while draining: 8 speech frames once in order
+PASS replay needs less than one period of start padding: 16 speech frames once in order
+PASS steady playback and final padding: 77 speech frames once in order
+PASS direct speech and alert share a period: 8 speech frames once in order
+PASS stop discards queued speech before a rate change: 10 speech frames once in order
+PASS alert completion after position advanced past its writes: 8 speech frames once in order
+PASS alert write after position advanced past its writes: 12 speech frames once in order
+Speech output prepare: Input/output error (-5)
+FAIL next utterance after an idle underrun: -5
+exit 1

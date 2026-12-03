@@ -311,8 +311,13 @@ if [[ $measure == 1 ]]; then
     [[ $port =~ ^[0-9]+$ ]]
     mode+=("$port")
 fi
+guest_status=0
 timeout 180s "$qvm_tool" sudo "$vm" "cd '$remote' && chmod 755 qvoice t7-engine &&
-    python3 -B '$program' '$count' ${mode[*]}"
+    python3 -B '$program' '$count' ${mode[*]}" || guest_status=$?
+# Show the sound driver's own log lines, which name a failing step.
+driver_log=$("$qvm_tool" sudo "$vm" 'slog2info 2>/dev/null | grep -i vsnd | tail -20' 2>/dev/null || :)
+[[ -z $driver_log ]] || printf 'T7 sound driver log:\n%s\n' "$driver_log"
+((guest_status == 0)) || exit "$guest_status"
 if [[ $busy == 1 ]]; then
     observed=$("$qvm_tool" ssh "$vm" "cat '$remote/priorities.txt'" | tr -d '\r')
     printf '%s\n' "$observed"

@@ -351,7 +351,10 @@ static int submit_pcm(struct qv_output *output, bool direct_alert)
         snd_pcm_state_t state = snd_pcm_state(pcm);
         size_t remaining = history->count - history->sent;
         if (state == SND_PCM_STATE_XRUN || state == SND_PCM_STATE_SETUP) {
-            int status = state == SND_PCM_STATE_XRUN ?
+            /* With nothing sent in this cycle there is nothing to confirm. The
+             * stream position may still count the previous cycle until the
+             * next prepare, so only prepare. */
+            int status = state == SND_PCM_STATE_XRUN && history->sent ?
                 recover_pcm(output, "xrun_state", remaining, -EPIPE, direct_alert) :
                 (history->sent ? -EIO : prepare_pcm(output, remaining));
             if (status < 0)

@@ -364,6 +364,29 @@ static void alert_write_after_reported_advance(void)
     expect_frames("alert write after position advanced past its writes", 1, 12);
 }
 
+static void next_utterance_after_idle_underrun(void)
+{
+    struct qv_output output = start("hw:0,0");
+    write_frames(&output, 1, 8, QV_DEFAULT_RATE);
+    device.draining = true;
+    assert(qv_output_finish(&output, QS_COMPLETE, false, true) == 0);
+    device.draining = false;
+    /* The stream ran dry after the last utterance. Its position still counts
+     * the frames of that cycle until the next prepare. */
+    device.state = SND_PCM_STATE_XRUN;
+    device.played = 8;
+    struct qv_block block = {.count = 8, .samples = {9, 10, 11, 12, 13, 14, 15, 16}};
+    int status = qv_output_write(&output, &block, QV_DEFAULT_RATE, 100, false, true);
+    if (status < 0) {
+        fprintf(stderr, "FAIL next utterance after an idle underrun: %d\n", status);
+        exit(EXIT_FAILURE);
+    }
+    device.draining = true;
+    assert(qv_output_finish(&output, QS_COMPLETE, false, true) == 0);
+    qv_output_close(&output);
+    expect_frames("next utterance after an idle underrun", 1, 16);
+}
+
 int main(void)
 {
     setvbuf(stdout, NULL, _IONBF, 0);
@@ -376,5 +399,6 @@ int main(void)
     alert_and_stop();
     alert_after_reported_advance();
     alert_write_after_reported_advance();
+    next_utterance_after_idle_underrun();
     return 0;
 }
