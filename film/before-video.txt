@@ -1,0 +1,21 @@
+test_opening_requires_live_speech_in_first_ten_seconds (test_film.FilmTest.test_opening_requires_live_speech_in_first_ten_seconds) ... ok
+test_recorder_keeps_timed_shell_lines_and_skips_sign_in (test_film.FilmTest.test_recorder_keeps_timed_shell_lines_and_skips_sign_in) ... ok
+test_rejects_blocked_caption_words (test_film.FilmTest.test_rejects_blocked_caption_words) ... ok
+test_rejects_missing_sound_in_one_scene (test_film.FilmTest.test_rejects_missing_sound_in_one_scene) ... ok
+test_rejects_out_of_order_terminal_events (test_film.FilmTest.test_rejects_out_of_order_terminal_events) ... ok
+test_render_and_check_with_host_fixture (test_film.FilmTest.test_render_and_check_with_host_fixture) ... PASS 38 seconds, 31 live. Opening proof, sound, captions and three stills.
+PASS 38 seconds, 31 live. Opening proof, sound, captions and three stills.
+FAIL
+
+======================================================================
+FAIL: test_render_and_check_with_host_fixture (test_film.FilmTest.test_render_and_check_with_host_fixture)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/piper-voice-qnx-10-Z4/film/test_film.py", line 84, in test_render_and_check_with_host_fixture
+    with self.assertRaisesRegex(ValueError, "Video frame"):
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 6 tests in 6.211s
+
+FAILED (failures=1)
