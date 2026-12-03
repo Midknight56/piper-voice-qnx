@@ -21,6 +21,8 @@ People who monitor equipment can miss messages when their eyes are busy. Apps se
 
 Apps write routine text to `/dev/speech/say` and urgent text to `/dev/speech/alert` on QNX 8.0. [Project README](../../README.md)
 
+A console operator's shift, as the demo runs it: the control app writes "Pressure check ready." to `/dev/speech/say`. Later, while a long routine inspection note is playing, the pressure alarm writes "Stop. Check the pressure." to `/dev/speech/alert`. The service stops the routine note, speaks the alert, and `/dev/speech/events` records routine stopped, alert started, alert finished and queue empty. The control app can read those events to log that the alarm was spoken in full. [Demo record](../../evidence/operator-demo/run.txt)
+
 The service plays speech through a sound device or writes it to a file. Apps can read events to learn whether a request ended or was cut short. [Service code](../../src/service/qnx/qvoice.c) and [sound output](../../src/service/qnx/output.c)
 
 ## How it was built

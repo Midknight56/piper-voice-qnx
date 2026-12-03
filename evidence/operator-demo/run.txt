@@ -1,0 +1,17 @@
+Demo run, 3 Dec 2026, bash scripts/demo.sh on main 1ac1901. Columns: time since start, event kind, request ID, reason, event.
+DEMO START 11:15 AM active 1 main 1ac1901 Pinned sound driver fetch script with a checksum check
+echo "Pressure check ready." > /dev/speech/say
+Request ID: 1
++105 ms  1 1 0  speech started
++149 ms  2 1 1  speech finished
++149 ms  3 0 0  queue empty
+echo "The next routine inspection is at the south station. Read the pressure gauge and write the result on the inspection sheet." > /dev/speech/say
+Request ID: 2
++250 ms  1 2 0  routine started
+echo "Stop. Check the pressure." > /dev/speech/alert
+Request ID: 3
++270 ms  2 2 2  routine stopped
++270 ms  1 3 0  alert started
++274 ms  2 3 1  alert finished
++274 ms  3 0 0  queue empty
+DEMO rc=0
