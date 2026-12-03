@@ -154,6 +154,7 @@ test_t4() {
     make -C tests/host test
     bash src/service/qnx/tests/pcm-recovery.sh
     bash tests/test-gate-summary.sh
+    bash tests/test-timing-lock.sh
     echo 'PASS T4 queue, lanes, cache, fade and sound recovery'
 }
 
@@ -450,8 +451,14 @@ test_t2_and_stage() {
     fi
 }
 
+source scripts/timing-lock.sh
 for id in "${ids[@]}"; do
     [[ -z $requested || $requested == "$id" || ($id == T6 && $requested == T6[ab]) ]] || continue
+    # Only the rows with a timing result hold the shared timing lock (see scripts/timing-lock.sh).
+    case "$id" in
+        T6 | T7 | T8 | T9) timing_lock ;;
+        *) timing_unlock ;;
+    esac
     case "$id" in
         T0) run_case T0 test_t0 ;;
         T1) run_case T1 with_guest unpatched_piper ;;
@@ -465,6 +472,8 @@ for id in "${ids[@]}"; do
         T9) run_case T9 test_t9 ;;
     esac
 done
+
+timing_unlock
 
 # Every row that ran must leave exactly one result line in the summary.
 bash scripts/gate-summary.sh "$report" "$requested" "${ids[@]}" | tee -a "$report"
