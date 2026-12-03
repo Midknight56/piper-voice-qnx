@@ -1,6 +1,6 @@
 # Piper Speech Service
 
-A local text to speech service for QNX 8.0 that lets urgent alerts interrupt routine speech.
+A local text to speech service for QNX 8.0 that lets urgent alerts interrupt routine speech ([versions](evidence/sources.md)).
 
 ## Judging criteria at a glance
 
@@ -8,13 +8,13 @@ A local text to speech service for QNX 8.0 that lets urgent alerts interrupt rou
 
 **Design**. Urgent alerts have their own queue. A saved alert cut into routine speech at the next sound block in 1,000 of 1,000 attempts. The test also played a saved alert with the speech engine stopped. [Check it](tests/target/t7-after.txt)
 
-**Potential Impact**. Spoken messages let a driver or a machine operator keep their eyes on the work instead of a screen. In the United States, over 3,100 people were killed in crashes involving a distracted driver in 2019 ([CDC](https://www.cdc.gov/distracted-driving/about/index.html)). The English word check read 48 of 50 recorded sentences word for word. [Check it](tests/target/t6-after.txt)
+**Potential Impact**. Spoken messages let a driver or a machine operator keep their eyes on the work instead of a screen. In the United States, over 3,100 people were killed in crashes involving a distracted driver in 2019 ([CDC](https://www.cdc.gov/distracted-driving/about/index.html), [quote](evidence/sources.md)). The English word check read 48 of 50 recorded sentences word for word. [Check it](tests/target/t6-after.txt)
 
 **Innovation & AI Creativity**. The voice model makes speech on demand. The service keeps ready to play sound for urgent alerts. In three quiet runs, the lowest score for how closely the recorded sound matched the direct file was 0.995391. [Check it](tests/target/t6-pcm-status.txt)
 
 ## In short
 
-People who monitor equipment can miss a message when their eyes are busy. Apps write text to the service on QNX 8.0 and get local speech. The service lets urgent alerts interrupt routine speech. All 1,000 tested alerts cut in at the next sound block.
+People who monitor equipment can miss a message when their eyes are busy. Apps write text to the service on QNX 8.0 and get local speech ([versions](evidence/sources.md)). The service lets urgent alerts interrupt routine speech. All 1,000 tested alerts cut in at the next sound block ([T7](tests/target/t7-after.txt)).
 
 ## Why QNX 8.0
 
@@ -25,11 +25,11 @@ alerts. A slow or stopped engine does not hold an alert back.
 - The service and the engine talk with QNX messages and pulses, and pass sound blocks through shared memory ([service.c](src/service/qnx/service.c#L342), [engine.c](src/engine/engine.c#L245)).
 - Known alerts are kept ready in the service, so they still play with the engine stopped (T7).
 
-The result: all 1,000 tested alerts cut in at the next sound block (T7), and all 2,100 accepted alerts in the load test ended (T8).
+The result: all 1,000 tested alerts cut in at the next sound block ([T7](tests/target/t7-after.txt)), and all 2,100 accepted alerts in the load test ended ([T8](tests/target/t8-after.txt)).
 
 ## Run it
 
-Use Bash in Ubuntu 24.04 on WSL. Install the QNX Software Development Platform 8.0 and the x86_64 QNX quick start image through QNX Software Center. Set `PIPER_REPO` to the path or URL of the repository you can access. Use a fresh clone of `main`.
+Use Bash in Ubuntu 24.04 on WSL ([versions](evidence/sources.md)). Install the QNX Software Development Platform 8.0 and the x86_64 QNX quick start image through QNX Software Center. Set `PIPER_REPO` to the path or URL of the repository you can access. Use a fresh clone of `main`.
 
 ```bash
 set -eo pipefail
@@ -104,7 +104,7 @@ test "$gate_status" -eq 0
 
 - On a busy host the sound queue can run empty (an underrun). The service now keeps each block until the playback position confirms it, and sends the unplayed blocks again. T6a matched 50 of 50 clips in four busy runs. Earlier runs before this fix lost one or two clips in 50. [After the fix](evidence/10-K/README.md), [before the fix](evidence/playback-busy.txt).
 - With a 504 frame sound buffer, the recording of the longer saved alert ended early, on the builds before and after the fix. The driver returned all 53 blocks with zero errors, so the loss is after the service. The short alert cuts passed 1,000 of 1,000 on that buffer. [Alert timing](evidence/10-K/README.md).
-- With the 504 frame buffer, the time from an alert request to its first sound kept the same median after the fix (62.20 ms before, 62.16 ms after). The 99th percentile rose from 84.9 ms with 13 guests to 94.5 ms with 14 guests. The highest fell from 272 ms to 174 ms. [Alert timing](evidence/10-K/README.md).
+- With the 504 frame buffer, the time from an alert request to its first sound kept the same median after the fix (62.197 ms before, 62.163 ms after). The 99th percentile rose from 84.861 ms with 13 guests to 94.464 ms with 14 guests. The highest fell from 271.904 ms to 174.428 ms. [Alert timing](evidence/10-K/alerts.md).
 - The word check uses the English model `small.en`. It found 2 wrong words in 300, or 0.67 %. [T6b word check](tests/target/t6-after.txt).
 - The speech file check requires every word to match. In the fresh clone, both models read “quick” as “quit” on one take. A new take passed. [Fresh clone record](evidence/readme-checks.txt).
 - The ARM build was checked by compiling it. The guest tests run on x86_64. [Build record](evidence/build-after.txt).

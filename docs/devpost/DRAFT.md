@@ -9,7 +9,7 @@ Turn text into local speech and let urgent alerts cut in while routine messages 
 
 **Design**. Urgent alerts have their own queue. A saved alert cut in at the next sound block on all 1,000 attempts. The test also played a saved alert with the engine stopped. [Check it](../../tests/target/t7-after.txt)
 
-**Potential Impact**. Spoken alerts let a driver or a machine operator keep their eyes on the work instead of a screen. In the United States, over 3,100 people were killed in crashes involving a distracted driver in 2019 ([CDC](https://www.cdc.gov/distracted-driving/about/index.html)). An English word check matched 48 recorded sentences word for word. [Check it](../../tests/target/t6-after.txt)
+**Potential Impact**. Spoken alerts let a driver or a machine operator keep their eyes on the work instead of a screen. In the United States, over 3,100 people were killed in crashes involving a distracted driver in 2019 ([CDC](https://www.cdc.gov/distracted-driving/about/index.html), [quote](../../evidence/sources.md)). An English word check matched 48 recorded sentences word for word. [Check it](../../tests/target/t6-after.txt)
 
 **Innovation & AI Creativity**. Piper makes speech on demand while the service keeps known alerts ready to play. In quiet runs, the lowest score for how closely the captured sound matched the direct file was 0.995391. [Check it](../../tests/target/t6-pcm-status.txt)
 
@@ -37,7 +37,7 @@ The eSpeak NG build needed a fallback to handle byte order. Piper also needed to
 
 Playback tests run in an x86_64 virtual machine. The ARM build was checked by compiling it. [ARM build record](../../evidence/build-after.txt)
 
-On a busy shared host, the playback queue could run empty and lose a block of sound. Alerts can also be rejected when the queue is full or speech is unavailable. [Busy host runs](../../evidence/playback-busy.txt) and [load test](../../tests/target/t8-after.txt)
+On a busy shared host the playback queue can run empty. The service now keeps each block until playback confirms it and sends the unplayed blocks again, and 50 of 50 clips matched in four busy runs. Alerts can also be rejected when the queue is full or speech is unavailable. [Busy host runs](../../evidence/10-K/README.md) and [load test](../../tests/target/t8-after.txt)
 
 ## What we learned
 
