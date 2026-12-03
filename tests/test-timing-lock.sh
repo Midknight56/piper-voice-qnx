@@ -5,6 +5,8 @@
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 source scripts/timing-lock.sh
+# A gate may export the shared lock; this test must never touch it.
+unset GATE_TIMING_LOCK
 work=$(mktemp -d)
 names=(memory nomemory failing empty slow busy quiet lock)
 cleanup() {
