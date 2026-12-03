@@ -41,3 +41,7 @@ The earlier busy check used 1 CPU and wrote sound to a file. A file has no clock
 - The clock includes the host sound capture, so a time is an upper bound on when the guest started the sound.
 - Each timed run holds the shared timing lock (`flock /tmp/qnx-timing.lock`) once, for that run only. It waits outside the lock until 10 or fewer machines are active, takes the lock, checks again at once, and lets the lock go if the count rose. A failed, empty or slow machine list counts as no room. Building and booting happen outside the lock.
 - Each condition runs once. A failed or partial run is recorded and counted, not hidden. Machine names are piper-voice-qnx-g7x only.
+
+## Change before any run
+
+The alert check builds its test engine and boots its machine inside the same script that times the alerts, so the lock cannot leave them out. Each timed run therefore holds the lock from the build to the end of its 100 alerts, one hold per run. The service binaries are built before the lock is taken. The release service gives its roles fixed priorities; the other is built from the same source with `-DQV_TEST_NO_PRIORITIES`.

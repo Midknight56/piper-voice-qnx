@@ -5,6 +5,7 @@
 from array import array
 from concurrent.futures import ThreadPoolExecutor
 import math
+import os
 from pathlib import Path
 import socket
 import statistics
@@ -111,6 +112,9 @@ def run(path, ready, count):
         finally:
             stop.set()
         values, bound = summary(requests, observed.result(), count)
+    # Optional list of every time, one per line, for a pass rule on each alert.
+    if os.environ.get("QV_T7_VALUES"):
+        Path(os.environ["QV_T7_VALUES"]).write_text("".join(f"{v:.3f}\n" for v in values))
     ordered = sorted(values)
     p99 = ordered[math.ceil(0.99 * len(ordered)) - 1]
     print(f"T7 alert request to capture, {count} samples. Median {statistics.median(values):.3f} ms, "
