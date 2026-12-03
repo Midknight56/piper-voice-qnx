@@ -6,6 +6,7 @@ import hashlib
 import os
 from pathlib import Path
 import pwd
+import socket
 import struct
 import subprocess
 import sys
@@ -21,6 +22,9 @@ BLOCK = 256
 RATE = 22050
 BANK = Path("bank.tsv")
 OUTPUT = Path("speech.wav")
+SAVED_LEVELS = tuple(17600 + index * 30 for index in range(24))
+# The outer levels absorb the change from and to silence during conversion.
+SAVED_WAVE_LEVELS = (17550, *SAVED_LEVELS, 18340)
 
 
 def until(check, name):
@@ -85,11 +89,13 @@ def must_error(expected, action):
         raise AssertionError(f"expected error {expected}")
 
 
-def bank(sample, corrupt=False, blocks=1, rate=RATE):
+def bank(sample, corrupt=False, rate=RATE, levels=None):
     audio = Path(f"entry{sample}.wav")
     with wave.open(str(audio), "wb") as wav:
         wav.setparams((1, 2, rate, 0, "NONE", "not compressed"))
-        wav.writeframes(struct.pack("<h", sample) * (BLOCK * blocks))
+        if levels is None:
+            levels = (sample,)
+        wav.writeframes(b"".join(struct.pack("<h", level) * BLOCK for level in levels))
     digest = "0" * 64 if corrupt else hashlib.sha256(audio.read_bytes()).hexdigest()
     stage = BANK.with_suffix(".new")
     stage.write_text(f"{digest}\t{audio}\t{ALERT}\n", encoding="utf-8")
@@ -163,7 +169,7 @@ def check_cut(engine, fd, count):
     print(f"PASS next block starts the cached alert in {count} of {count} attempts", flush=True)
 
 
-def run(count, direct):
+def run(count, direct, timing_port=None):
     bank(12000)
     env = dict(os.environ, QV_ALERT_BANK=str(BANK.resolve()))
     with open("service.log", "wb") as log:
@@ -178,7 +184,13 @@ def run(count, direct):
             fd = os.open(f"{ROOT}/events", os.O_RDONLY | os.O_NONBLOCK)
             try:
                 if direct:
-                    check_direct(engine, fd, count)
+                    if timing_port is None:
+                        check_direct(engine, fd, count)
+                    else:
+                        with socket.create_connection(("10.0.2.2", timing_port), timeout=15) as clock:
+                            clock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+                            with clock.makefile("rb") as replies:
+                                check_direct(engine, fd, count, clock, replies)
                     return
                 check_cut(engine, fd, count)
                 start = frames()
@@ -217,11 +229,19 @@ def run(count, direct):
                     process.wait(timeout=3)
 
 
-def check_direct(engine, fd, count):
+def check_direct(engine, fd, count, clock=None, replies=None):
     for _ in range(count):
         interrupted = submit("say", NORMAL)
         event(fd, 1, interrupted, 0)
+        if clock is not None:
+            before = time.monotonic_ns()
+            clock.sendall(b"sync\n")
+            assert replies.readline() == b"ok\n", "clock sync reply"
+            after = time.monotonic_ns()
+            requested = time.monotonic_ns()
         alert = submit("alert", ALERT)
+        if clock is not None:
+            clock.sendall(f"{before} {after} {requested}\n".encode())
         event(fd, 2, interrupted, 2)
         event(fd, 1, alert, 0)
         event(fd, 2, alert, 1)
@@ -242,12 +262,34 @@ def check_direct(engine, fd, count):
         other_rate.terminate()
         other_rate.wait(timeout=3)
     event(fd, 4, 0, 0)
-    bank(18000, blocks=24)
+    bank(18000, levels=SAVED_WAVE_LEVELS)
     reload_alerts()
     alert = submit("alert", ALERT)
     event(fd, 1, alert, 0)
     event(fd, 2, alert, 1)
     event(fd, 3, 0, 0)
+
+
+def check_saved_alert(audio, width):
+    order = []
+    counts = [0] * len(SAVED_LEVELS)
+    prior = -1
+    run = 0
+    for sample in audio:
+        index = (sample - SAVED_LEVELS[0] + 15) // 30
+        if not 0 <= index < len(SAVED_LEVELS) or abs(sample - SAVED_LEVELS[index]) > 5:
+            prior, run = -1, 0
+            continue
+        counts[index] += 1
+        run = run + 1 if index == prior else 1
+        prior = index
+        if run == 8 and (not order or order[-1] != index):
+            order.append(index)
+    assert order == list(range(len(SAVED_LEVELS))), f"saved alert part order {order}"
+    for index, count in enumerate(counts):
+        # Ignore the few samples at each change of level after conversion.
+        assert abs(count - width) <= 12, f"saved alert part {index + 1}: {count} samples, expected {width}"
+    return len(order)
 
 
 def check_capture(path, count):
@@ -262,7 +304,6 @@ def check_capture(path, count):
     block = round(BLOCK * rate / RATE)
     old = None
     pairs = 0
-    offline = False
     other_rate = False
     previous = run = 0
     for position, value in enumerate(samples[::channels]):
@@ -283,16 +324,15 @@ def check_capture(path, count):
             assert abs(position - old - block) <= 8, (pairs + 1, old, position, block)
             old = None
             pairs += 1
-        elif band == 3:
-            offline = True
         elif band == 4 and pairs == count:
             other_rate = True
     assert pairs == count, f"{pairs} of {count} direct speech and alert pairs in capture"
     assert other_rate, "no direct capture signal at the new rate"
-    assert offline, "no direct capture signal for the alert with the engine stopped"
     print(f"PASS direct capture starts the alert at the next speech block in {pairs} of {count} attempts")
     print("PASS direct capture includes speech after a rate change")
-    print("PASS direct capture includes the cached alert with the engine stopped")
+    for channel in range(channels):
+        parts = check_saved_alert(samples[channel::channels], block)
+    print(f"PASS direct capture includes all {parts} saved alert parts in order with the engine stopped")
 
 
 if __name__ == "__main__":
@@ -301,7 +341,9 @@ if __name__ == "__main__":
         if sys.argv[1] == "capture":
             check_capture(sys.argv[2], int(sys.argv[3]))
         else:
-            run(int(sys.argv[1]), sys.argv[2:] == ["direct"])
+            direct = sys.argv[2:3] == ["direct"]
+            timing_port = int(sys.argv[3]) if direct and len(sys.argv) == 4 else None
+            run(int(sys.argv[1]), direct, timing_port)
     except (AssertionError, OSError) as error:
         log = Path("service.log")
         if sys.argv[1] != "capture" and log.is_file():

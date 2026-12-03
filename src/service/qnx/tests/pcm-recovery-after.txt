@@ -1,0 +1,10 @@
+PASS repeated underrun on write: 16 speech frames once in order
+PASS underrun reported by available space: 12 speech frames once in order
+PASS underrun after a short write: 16 speech frames once in order
+PASS underrun while draining: 8 speech frames once in order
+PASS replay needs less than one period of start padding: 16 speech frames once in order
+PASS steady playback and final padding: 77 speech frames once in order
+PASS direct speech and alert share a period: 8 speech frames once in order
+PASS stop discards queued speech before a rate change: 10 speech frames once in order
+PASS T6 trace accepts 50 fixture clips with replay and start padding.
+PASS T6 trace rejects replay that disagrees with the reported position.

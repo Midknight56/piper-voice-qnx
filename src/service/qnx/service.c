@@ -93,15 +93,16 @@ void qv_end_active_locked(enum qs_end_reason reason)
 {
     if (!speech.active.id)
         return;
+    bool alert = speech.active.lane == QV_ALERT;
     bool keep_stream = reason == QS_CUT && queued_alerts[speech.queue.head[QV_ALERT]];
     if (reason == QS_CUT)
         speech.end_at_boundary = QS_CUT;
     pthread_mutex_unlock(&speech.lock);
-    int status = qv_output_finish(&speech.output, reason, keep_stream);
+    int status = qv_output_finish(&speech.output, reason, keep_stream, alert);
     pthread_mutex_lock(&speech.lock);
     if (keep_stream && speech.end_at_boundary != QS_CUT) {
         pthread_mutex_unlock(&speech.lock);
-        qv_output_finish(&speech.output, QS_STOPPED, false);
+        qv_output_finish(&speech.output, QS_STOPPED, false, alert);
         pthread_mutex_lock(&speech.lock);
     }
     if (speech.end_at_boundary != QS_NONE && speech.end_at_boundary != QS_CUT)
@@ -438,8 +439,9 @@ void qv_play_block_locked(const struct qv_block *block, unsigned rate)
         qv_emit_locked(QS_STARTED, speech.active.id, QS_NONE);
     }
     unsigned volume = speech.active.volume;
+    bool alert = speech.active.lane == QV_ALERT;
     pthread_mutex_unlock(&speech.lock);
-    int status = qv_output_write(&speech.output, block, rate, volume, fade);
+    int status = qv_output_write(&speech.output, block, rate, volume, fade, alert);
     pthread_mutex_lock(&speech.lock);
     if (status != 0 && speech.end_at_boundary == QS_NONE)
         speech.end_at_boundary = QS_FAILED;
