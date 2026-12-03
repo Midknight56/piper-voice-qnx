@@ -1,0 +1,2 @@
+captured/17.wav first>8 at 4987 values [-11, -10, -10, -9, -10, -9] next gaps >200 after [(13956, 860)]
+reference/17.wav first>8 at 4642 values [-9, -9, -9, -10, -9, -10] next gaps >200 after [(13533, 820)]

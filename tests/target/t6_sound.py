@@ -44,7 +44,9 @@ def compare(reference, capture, rate):
     anchor = max(range(len(reference)), key=lambda i: abs(reference[i])) - span // 2
     anchor = max(0, min(anchor, len(reference) - span))
     signal = reference[anchor:anchor + span]
-    search = rate // 500
+    # The silence trim can stop on a quiet onset well before or after the
+    # words begin. Search 50 ms either way for the one offset of the clip.
+    search = rate // 20
 
     def anchor_score(shift):
         start = anchor + shift
@@ -116,6 +118,8 @@ def check_damage(folder, reference, captured, rate):
         'silenced speech': audio[:start] + silence + audio[start + span:],
         'inserted gap': audio[:start] + silence + audio[start:],
         'wrong sentence': other[0],
+        'repeated block': audio[:start] + audio[start - 126:start] + audio[start:],
+        'dropped block': audio[:start] + audio[start + 126:],
     }
     passed = True
     (folder / 'damaged').mkdir(exist_ok=True)
