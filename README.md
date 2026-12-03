@@ -113,7 +113,8 @@ test "$gate_status" -eq 0
 | 10,000 attempts. All 2,100 accepted alerts ended. 100 engine restarts. No hang. | [T8 load test](tests/target/t8-after.txt) |
 | 1,000 of 1,000 alerts cut in at the next block. A saved alert played with the engine stopped. | [T7 alert test](tests/target/t7-after.txt) |
 | 48 of 50 sentences matched word for word. The checker found 2 wrong words in 300, or 0.67 %. | [T6b word check](tests/target/t6-after.txt) |
-| On a busy host, 50 of 50 clips matched in each of four runs with 9 to 11 guests. Before the fix, 49 of 50 matched with 8. The lowest match score was 0.991229. | [T6a busy host runs](evidence/10-K/README.md) |
+| On a busy host, 50 of 50 clips matched in each of four runs with 9 to 11 guests. Before the fix, 49 of 50 matched with 8. The lowest match score was 0.991229. | [T6a busy host runs](evidence/10-K/README.md) 
+| The T6a checker changed on 3 Dec 2026 after clip 17 failed with its sound whole. Its offset search went from 2 ms to 50 ms because a quiet start moved the silence trim 118 samples off the true 463 sample offset. All six damaged copies are still rejected, and three older failing runs still fail at 48, 49 and 48 of 50. | [Checker change](evidence/10-S.md) |
 | After a playback underrun the service sends the unplayed blocks again, in order. In three runs the driver counts agreed for all 150 clips, with 33 blocks sent again and zero errors. | [Driver counts](evidence/10-K/README.md) |
 | The ARM build was checked by compiling it. | [ARM build record](evidence/build-after.txt) |
 | T3 skipped 4 tests that need dictionaries without fixed versions. | [T3 test record](tests/target/listen-t3-after.txt) |
@@ -122,6 +123,7 @@ test "$gate_status" -eq 0
 
 - On a busy host the sound queue can run empty (an underrun). The service now keeps each block until the playback position confirms it, and sends the unplayed blocks again. T6a matched 50 of 50 clips in four busy runs. Earlier runs before this fix lost one or two clips in 50. [After the fix](evidence/10-K/README.md), [before the fix](evidence/playback-busy.txt).
 - The longer saved alert now records in full: 13,312 of 13,312 frames with the mixer disabled on sound driver commit 71e1f8b5 ([measured](evidence/10-R.md)). On the earlier driver the end lost up to 916 frames, which is 20.8 ms of sound ([earlier](evidence/10-L.md)). The short alert cuts passed 1,000 of 1,000 in each run ([runs](evidence/10-R.md)).
+- The strict T6a run on a quiet host has not run yet on the final code and sound driver. The busy host results above are the current T6a evidence.
 - With the 504 frame buffer, the time from an alert request to its first sound kept the same median after the fix (62.197 ms before, 62.163 ms after). The 99th percentile rose from 84.861 ms with 13 guests to 94.464 ms with 14 guests. The highest fell from 271.904 ms to 174.428 ms. [Alert timing](evidence/10-K/alerts.md).
 - The word check uses the English model `small.en`. It found 2 wrong words in 300, or 0.67 %. [T6b word check](tests/target/t6-after.txt).
 - The speech file check requires every word to match. In the fresh clone, both models read “quick” as “quit” on one take. A new take passed. [Fresh clone record](evidence/readme-checks.txt).
