@@ -1,6 +1,6 @@
 # Build and run
 
-The foundation runs on the QNX 8.0 quick start image 0.5.0 for x86_64. It also builds the service for aarch64. Only x86_64 has a guest test.
+The speech service runs on the QNX 8.0 quick start image 0.5.0 for x86_64. It also builds the service for aarch64. Only x86_64 has a guest test.
 
 ## Build the service
 
@@ -20,22 +20,44 @@ Follow [Run it](README.md#run-it) for the full test, the voice files and the wor
 
 Set `QV_SOUND_DIR` to the folder on the host that holds the built driver files. Build `x86_64/sndrv-ctrl-virtio_snd.so` and `io_snd_virtio.conf` from the Virtio Sound Driver repository at commit `71e1f8b5d81c4798ebef5176dd166fb6fe9b2a12`, the driver the 3 Dec 2026 release test used. Results in evidence/10-K were measured with the earlier commit `a42d7f78a230a43fbe0ce6e9efcf587e7c9cf096`. The test copies them into the guest and writes its playback capture to a file.
 
-## Boot the judge image directly
+## Prepare the demo
 
-Use QEMU with KVM access in WSL. The image folder must contain `ifs.bin` and the raw file `disk-qemu`. Ports 2222 and 8080 on the host must be free. The script uses a snapshot and opens no window.
-
-```bash
-./scripts/run-qemu.sh ~/qsti/qemu/output
-```
-
-In a second shell, copy the binary and start it. Use the stock image account when prompted. Leave the service running while checking it.
+Follow [Run it](README.md#run-it) through the image setup and the Joe voice download. [Build the service](#build-the-service). If you already ran the full test, use its files in `build/engine-test/piper`. Otherwise, fetch and build the Piper files in a separate Bash shell:
 
 ```bash
-scp -P 2222 build/qnx-x86_64/qvoice qnxuser@127.0.0.1:/tmp/qvoice
-ssh -t -p 2222 qnxuser@127.0.0.1 'chmod 755 /tmp/qvoice && sudo /tmp/qvoice'
+bash -e <<'SETUP'
+vm=speech-demo-setup
+bash scripts/fetch-upstream.sh
+trap 'tools/qvm down "$vm"' EXIT
+bash src/engine/tests/stream.sh "$vm" --native
+SETUP
 ```
 
-In a third shell run `ssh -p 2222 qnxuser@127.0.0.1 'echo hello > /dev/speech/say'`. The service terminal should show `hello`. Press Ctrl+C in the service terminal. In the QEMU terminal press Ctrl+A then X to exit.
+The guest needs network access for the speech runtime. Set `QV_TEST_SERVICE` and `QV_TEST_PIPER` if your built service or Piper folder is elsewhere. From the checkout run `bash scripts/demo.sh`.
+
+### Run the same demo by hand
+
+After setup, use an unused guest name. This stages the files, runs the same requests and reads their events in the guest, and copies the result back.
+
+```bash
+bash -e <<'MANUAL'
+vm=speech-demo-manual
+remote=/tmp/piper-demo
+piper=${QV_TEST_PIPER:-build/engine-test/piper}
+trap 'tools/qvm down "$vm"' EXIT
+tools/qvm up "$vm"
+tools/qvm ssh "$vm" "mkdir -p $remote/models"
+tools/qvm put "$vm" "${QV_TEST_SERVICE:-build/qnx-x86_64/qvoice}" "$remote/qvoice"
+tools/qvm put "$vm" "$piper/"{qvoice-engine,libpiper.so,espeak-ng-data.tgz} \
+    film/guest.py src/service/qnx/tests/devices.py "$remote/"
+tools/qvm put "$vm" "$piper/"en_US-joe-medium.onnx{,.json} "$remote/models/"
+tools/qvm sudo "$vm" 'apk add onnxruntime=1.24.4-r0'
+tools/qvm ssh "$vm" "cd $remote && chmod 755 qvoice qvoice-engine && tar xzf espeak-ng-data.tgz"
+tools/qvm sudo "$vm" "cd $remote && python3 guest.py demo"
+mkdir -p build/demo/manual
+tools/qvm get "$vm" "$remote/speech.wav" build/demo/manual/
+MANUAL
+```
 
 ## Reproduce the port evidence
 
@@ -50,7 +72,7 @@ trap 'qvm down piper-voice-qnx-g0-1' EXIT
 ./scripts/build-native.sh piper-voice-qnx-g0-1
 ```
 
-Run this block in a child Bash shell so its exit closes the guest. Each build starts in a new guest folder. The script installs the build needs, transfers the source, runs CMake and copies the log back even when compilation stops. The patched run writes `evidence/native.txt`. The first error and the applied changes are recorded in `PORTING.md`. These commands build the library target. Speech output needs a voice and a later package.
+Run this block in a child Bash shell so its exit closes the guest. Each build starts in a new guest folder. The script installs the build needs, transfers the source, runs CMake and copies the log back even when compilation stops. The patched run writes `evidence/native.txt`. The first error and the applied changes are recorded in `PORTING.md`. These commands build the library target. For speech output, follow [Prepare the demo](#prepare-the-demo).
 
 ## Test machines (qvm)
 

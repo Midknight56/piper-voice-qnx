@@ -1,17 +1,17 @@
 # Piper Speech Service film
 
-The film runs for 38 seconds. The first 31 seconds show one live terminal on a fresh QNX guest. The original device recording supplies the speech. The final seven seconds show saved test results. There is no narrator.
+The film runs for 38 seconds. All four scenes show one live terminal on a fresh QNX guest. The original device recording supplies the speech. There is no narrator.
 
 | Scene | Film time | What is captured | Guest command | Caption |
 | --- | --- | --- | --- | --- |
 | Opening | 0 to 10 s | The real prompt and guest version. See `echo "Pressure check ready." > /dev/speech/say`, the request ID and timed event lines. | `uname -a` once, then `./show opening` | The speech service starts and speaks on the guest. |
 | Interruption | 10 to 22 s | A routine request is followed by `echo "Stop. Check the pressure." > /dev/speech/alert`. The strip shows the captured sound around the cut. Lines mark the routine stop and the alert start. | `./show interrupt` | An urgent alert interrupts routine speech. |
-| Saved alert | 22 to 31 s | See the engine stop event, then the command and receipt for the saved alert. Hear the alert with the engine stopped. | `./show saved` | The saved alert plays with the speech engine stopped. |
-| Results | 31 to 38 s | The table uses the saved [alert test](../tests/target/t7-after.txt) and [load test](../tests/target/t8-after.txt). | `bash film/make.sh render TAKE` | Results from the saved speech service tests. |
+| Saved alert | 22 to 31 s | See the engine stop event, then the command and receipt for the saved alert. Hear the alert with the engine stopped. The engine restarts once the alert has finished. | `./show saved` | The saved alert plays with the speech engine stopped. |
+| Priority | 31 to 38 s | A second routine request waits in the queue while the first speaks. The alert cuts in and plays before the waiting request. The events show the request IDs and their order. | `./show priority` | The alert goes first while routine speech waits. |
 
 The recorder stages the sound driver and uses the voice engine to make the saved alert before filming. It stops both speech processes after that step. The opening starts a new service and engine on the same fresh guest. The film prints the shell command before making the same write. It reads the receipt from that same open file. Each line from `/dev/speech/events` includes the time it was read in milliseconds from the start of the scene, the raw record and a short label.
 
-The recorder saves the terminal text with its original order and timing. It captures sound to a private WAV file with no window and no speaker output. The renderer takes the sound for each scene from the recorded WAV. It lines up the first audible samples with the recorded speech start. The strip uses that same sound. It places the marks using the elapsed time between the routine start and the two events at the cut. The interruption stays in one piece. The saved test table is separate from the live demonstration.
+The recorder saves the terminal text with its original order and timing. It captures sound to a private WAV file with no window and no speaker output. The renderer takes the sound for each scene from the recorded WAV. It lines up the first audible samples with the recorded speech start. The strip uses that same sound. It places the marks using the elapsed time between the routine start and the two events at the cut. The interruption stays in one piece.
 
 ## Record after the quiet window
 
@@ -25,7 +25,7 @@ wsl.exe -d Ubuntu-24.04 -- bash -lc 'bash film/make.sh render build/film/take1'
 wsl.exe -d Ubuntu-24.04 -- bash -lc 'bash film/make.sh check build/film/take1'
 ```
 
-The take folder holds the original terminal capture and device WAV. The `film` folder inside it holds the MP4, captions, edited WAV and three stills. Keep the take if you need to render again. The check reads the source and checks the opening, the clip length, the sound, the waveform, the captions and the stills. Review the rendered opening and listen to the cut before sharing the film.
+The take folder holds the original terminal capture and device WAV. The `film` folder inside it holds the MP4, captions, edited WAV and four stills. Keep the take if you need to render again. The check reads the source and checks the events in each scene, the clip length, the sound, the waveform, the captions and the stills. Review the rendered opening and listen to the cut before sharing the film.
 
 The local test uses a made up terminal and sound. It needs no guest.
 
