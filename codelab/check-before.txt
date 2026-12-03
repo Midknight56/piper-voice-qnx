@@ -1,0 +1,2 @@
+FAIL make-a-qnx-device-speak-and-make-sure-the-alarm-is-never-late.md: missing metadata: summary, id, categories, tags, status, published, authors
+FAIL make-a-qnx-device-speak-and-make-sure-the-alarm-is-never-late.md: no steps with Duration
