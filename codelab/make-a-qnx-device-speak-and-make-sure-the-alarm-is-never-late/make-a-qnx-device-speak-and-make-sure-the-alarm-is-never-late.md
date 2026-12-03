@@ -124,3 +124,15 @@ PASS caller denied at open and on reload
 ```
 
 Check for 3 of 3. The result shows where the service put the saved alert in the file.
+
+## Start speech at boot
+
+Duration: 03:00
+
+Run the [boot check](../../tests/target/t9-boot.sh) from the project root in WSL. It stages the voice files from the earlier exercise and creates a small alert bank for the test. It installs the [startup script](../../conf/boot-qvoice.sh) under `/opt/qvoice` and adds a call to the stock `/system/etc/startup/post_startup.sh`. It then reboots the guest.
+
+```bash
+bash tests/target/t9-boot.sh after
+```
+
+The check reads the boot console before opening a remote shell. It then reads the saved speech events. Look for `Speech ready` with a request ID and a finished event with the same ID. The check also confirms that the saved alert plays while the voice engine is paused. Sound goes to a file. The check stops its guest when it exits. [See the saved result](../../tests/target/t9-boot-after.txt).

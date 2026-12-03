@@ -1,0 +1,3 @@
+PASS guest rebooted
+FAIL T9 boot: speech device missing after reboot
+PASS guest stopped

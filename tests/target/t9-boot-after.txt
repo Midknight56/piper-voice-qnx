@@ -1,0 +1,6 @@
+PASS ready line finished before the first remote check
+PASS guest rebooted
+PASS speech service started at boot without a login
+PASS "Speech ready", request ID 1, started 1 1 0, finished 2 1 1
+PASS verified alert bank loaded, alert ID 2 finished with engine paused
+PASS guest stopped
