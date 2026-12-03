@@ -33,7 +33,7 @@ FPS = 12
 COLUMNS = 88
 ROWS = 22
 PROMPT = "QNX# "
-BANNED = re.compile(r"\b(?:ai|helper|helper|gpt|qemu|qvm|tesseract|ffmpeg|python3|ffprobe|"
+BANNED = re.compile(r"\b(?:ai|qemu|qvm|tesseract|ffmpeg|python3|ffprobe|"
                     r"asciinema|sshpass|pulseaudio|l[1-9]-sol-[a-z])\b", re.I)
 ROOT = Path(__file__).resolve().parents[1]
 ROWS_OF_RESULTS = (

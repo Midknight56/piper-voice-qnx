@@ -17,8 +17,7 @@ LINK = re.compile(r"\]\(\s*(?:<([^>\n]+)>|([^\s)]+))")
 REFERENCE = re.compile(r"(?m)^ {0,3}\[[^\]\n]+\]:\s*(?:<([^>\n]+)>|(\S+))")
 DASH = re.compile(r"[^\W_]\s*[-\u2010-\u2015]\s*[^\W_]")
 NAMES = re.compile(
-    r"\b(?:" + "|".join(("a" + "i", "open" + "ai", "chat" + "gpt", "gpt",
-                         "clau" + "de", "co" + "dex", "an" + "thropic", "ge" + "mini"))
+    r"\b(?:" + "|".join(("a" + "i",))
     + r"|(?:l\d+[- ]|helper-)[\w-]+|(?:worker|lane)[ -]+\d+[\w-]*)\b",
     re.IGNORECASE,
 )

@@ -5,7 +5,7 @@ set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 root=$PWD
 take=$(realpath -m -- "${1:?Supply a new take folder}")
-vm=l2-sol-d-1
+vm=piper-voice-qnx-g10
 qvm=$root/tools/qvm
 remote=/tmp/piper-film
 assets=${QV_TEST_PIPER:-build/engine-test/piper}

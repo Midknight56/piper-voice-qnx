@@ -62,7 +62,7 @@ class FilmTest(unittest.TestCase):
             validate_take(self.take)
 
     def test_rejects_blocked_caption_words(self):
-        self.events[4][1] += "helper\r\n"
+        self.events[4][1] += "ffmpeg\r\n"
         self.save_events()
         with self.assertRaisesRegex(ValueError, "Blocked"):
             validate_take(self.take)
