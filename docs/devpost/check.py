@@ -131,19 +131,23 @@ def check(text, readme):
     for url in urls:
         try:
             try:
-                with opener.open(Request(url, method="HEAD"), timeout=15) as response:
+                with opener.open(Request(url, method="HEAD", headers=BROWSER), timeout=15) as response:
                     status = response.status
             except HTTPError as error:
                 if error.code != 405:
                     raise
                 # Some servers refuse HEAD but serve the page to a normal request.
-                with opener.open(Request(url), timeout=30) as response:
+                with opener.open(Request(url, headers=BROWSER), timeout=30) as response:
                     status = response.status
             if status != 200:
                 errors.append(f"{url}: HTTP {status}")
         except (URLError, TimeoutError, ValueError) as error:
             errors.append(f"{url}: {error}")
     return errors
+
+
+# Some public sites refuse requests that do not name a browser.
+BROWSER = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
 
 
 def main():

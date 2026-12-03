@@ -8,7 +8,7 @@ A local text to speech service for QNX 8.0 that lets urgent alerts interrupt rou
 
 **Design**. Urgent alerts have their own queue. A saved alert cut into routine speech at the next sound block in 1,000 of 1,000 attempts. The test also played a saved alert with the speech engine stopped. [Check it](tests/target/t7-after.txt)
 
-**Potential Impact**. Spoken messages let a driver or a machine operator keep their eyes on the work instead of a screen. In the United States, 3,142 people were killed in crashes involving a distracted driver in 2019 ([NHTSA](https://crashstats.nhtsa.dot.gov/Api/Public/ViewPublication/813111), [quote](evidence/sources.md)). The English word check read 48 of 50 recorded sentences word for word. [Check it](tests/target/t6-after.txt)
+**Potential Impact**. The user is a machine operator at a control console who must hear an urgent alert while watching the machine, not the screen. US workplace rules ask that an alarm give warning for emergency action and be perceived above the noise ([29 CFR 1910.165](https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.165), [quote](evidence/sources.md)). Our target: an urgent alert starts sounding within 100 ms of the request. Measured on the guest, 1000 of 1000 alerts started in 40.893 ms median, 45.603 ms at the 99th percentile and 80.535 ms at worst, each one cutting into routine speech ([alert timing](evidence/10-K/alerts.md)). In the United States, 3,142 people were killed in crashes involving a distracted driver in 2019 ([NHTSA](https://crashstats.nhtsa.dot.gov/Api/Public/ViewPublication/813111), [quote](evidence/sources.md)). The English word check read 48 of 50 recorded sentences word for word. [Check it](tests/target/t6-after.txt)
 
 **Innovation & AI Creativity**. The voice model makes speech on demand. The service keeps ready to play sound for urgent alerts. In three quiet runs, the lowest score for how closely the recorded sound matched the direct file was 0.995391. [Check it](tests/target/t6-pcm-status.txt)
 
@@ -23,7 +23,7 @@ alerts. A slow or stopped engine does not hold an alert back.
 
 - Apps write to plain device paths, `/dev/speech/say` and `/dev/speech/alert`, served by a resource manager ([qvoice.c](src/service/qnx/qvoice.c#L395)).
 - The service and the engine talk with QNX messages and pulses, and pass sound blocks through shared memory ([service.c](src/service/qnx/service.c#L342), [engine.c](src/engine/engine.c#L245)).
-- Known alerts are kept ready in the service, so they still play with the engine stopped (T7).
+- Known alerts are kept ready in the service, so they still play with the engine stopped ([T7](tests/target/t7-after.txt)). The alert path never waits on the engine, which is what keeps the alert inside the 100 ms target ([target](evidence/sources.md)).
 
 The result: all 1,000 tested alerts cut in at the next sound block ([T7](tests/target/t7-after.txt)), and all 2,100 accepted alerts in the load test ended ([T8](tests/target/t8-after.txt)).
 
