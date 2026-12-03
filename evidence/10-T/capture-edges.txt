@@ -1,0 +1,30 @@
+Compare mixer off run 1 and mixer on run 2.
+Channel 1: 17 of 17 lead edge samples match, 17 of 17 guard edge samples match.
+Lead edge values, mixer off and on: [1040, 262, -1816, -1377, 4438, 13111, 18926, 19365, 17287, 16509, 17456, 18155, 17756, 17223, 17342, 17697, 17711] / [1040, 262, -1816, -1377, 4438, 13111, 18926, 19365, 17287, 16509, 17456, 18155, 17756, 17223, 17342, 17697, 17711]
+Guard edge values, mixer off and on: [18508, 18493, 18122, 17999, 18556, 18972, 18242, 17253, 18065, 20237, 19778, 13701, 4638, -1439, -1898, 274, 1086] / [18508, 18493, 18122, 17999, 18556, 18972, 18242, 17253, 18065, 20237, 19778, 13701, 4638, -1439, -1898, 274, 1086]
+Part 5: mixer off 510 frames near level, mixer on 506; distance to the next part 512 and 508 frames.
+Part 10: mixer off 510 frames near level, mixer on 506; distance to the next part 512 and 508 frames.
+Part 16: mixer off 510 frames near level, mixer on 506; distance to the next part 512 and 508 frames.
+Part 22: mixer off 511 frames near level, mixer on 507; distance to the next part 512 and 508 frames.
+Channel 2: 17 of 17 lead edge samples match, 17 of 17 guard edge samples match.
+Lead edge values, mixer off and on: [1040, 262, -1816, -1377, 4438, 13111, 18926, 19365, 17287, 16509, 17456, 18155, 17756, 17223, 17342, 17697, 17711] / [1040, 262, -1816, -1377, 4438, 13111, 18926, 19365, 17287, 16509, 17456, 18155, 17756, 17223, 17342, 17697, 17711]
+Guard edge values, mixer off and on: [18508, 18493, 18122, 17999, 18556, 18972, 18242, 17253, 18065, 20237, 19778, 13701, 4638, -1439, -1898, 274, 1086] / [18508, 18493, 18122, 17999, 18556, 18972, 18242, 17253, 18065, 20237, 19778, 13701, 4638, -1439, -1898, 274, 1086]
+Part 5: mixer off 510 frames near level, mixer on 506; distance to the next part 512 and 508 frames.
+Part 10: mixer off 510 frames near level, mixer on 506; distance to the next part 512 and 508 frames.
+Part 16: mixer off 510 frames near level, mixer on 506; distance to the next part 512 and 508 frames.
+Part 22: mixer off 511 frames near level, mixer on 507; distance to the next part 512 and 508 frames.
+Compare mixer off run 1 and mixer on run 3.
+Channel 1: 17 of 17 lead edge samples match, 17 of 17 guard edge samples match.
+Lead edge values, mixer off and on: [1040, 262, -1816, -1377, 4438, 13111, 18926, 19365, 17287, 16509, 17456, 18155, 17756, 17223, 17342, 17697, 17711] / [1040, 262, -1816, -1377, 4438, 13111, 18926, 19365, 17287, 16509, 17456, 18155, 17756, 17223, 17342, 17697, 17711]
+Guard edge values, mixer off and on: [18508, 18493, 18122, 17999, 18556, 18972, 18242, 17253, 18065, 20237, 19778, 13701, 4638, -1439, -1898, 274, 1086] / [18508, 18493, 18122, 17999, 18556, 18972, 18242, 17253, 18065, 20237, 19778, 13701, 4638, -1439, -1898, 274, 1086]
+Part 5: mixer off 510 frames near level, mixer on 506; distance to the next part 512 and 508 frames.
+Part 10: mixer off 510 frames near level, mixer on 506; distance to the next part 512 and 508 frames.
+Part 16: mixer off 510 frames near level, mixer on 506; distance to the next part 512 and 508 frames.
+Part 22: mixer off 511 frames near level, mixer on 507; distance to the next part 512 and 508 frames.
+Channel 2: 17 of 17 lead edge samples match, 17 of 17 guard edge samples match.
+Lead edge values, mixer off and on: [1040, 262, -1816, -1377, 4438, 13111, 18926, 19365, 17287, 16509, 17456, 18155, 17756, 17223, 17342, 17697, 17711] / [1040, 262, -1816, -1377, 4438, 13111, 18926, 19365, 17287, 16509, 17456, 18155, 17756, 17223, 17342, 17697, 17711]
+Guard edge values, mixer off and on: [18508, 18493, 18122, 17999, 18556, 18972, 18242, 17253, 18065, 20237, 19778, 13701, 4638, -1439, -1898, 274, 1086] / [18508, 18493, 18122, 17999, 18556, 18972, 18242, 17253, 18065, 20237, 19778, 13701, 4638, -1439, -1898, 274, 1086]
+Part 5: mixer off 510 frames near level, mixer on 506; distance to the next part 512 and 508 frames.
+Part 10: mixer off 510 frames near level, mixer on 506; distance to the next part 512 and 508 frames.
+Part 16: mixer off 510 frames near level, mixer on 506; distance to the next part 512 and 508 frames.
+Part 22: mixer off 511 frames near level, mixer on 507; distance to the next part 512 and 508 frames.

@@ -1,0 +1,12 @@
+Service commit: 8f3fceeb28ac34a7182e4dd604bc83e27537987a
+Sound source commit: 71e1f8b5d81c4798ebef5176dd166fb6fe9b2a12
+Software mixer: on
+T7 active guests at boot: 5
+T7 alert request to capture, 1000 samples. Median 36.298 ms, 99th 44.742 ms, highest 48.588 ms. Largest observation half range 0.816 ms.
+PASS direct capture starts the alert at the next speech block in 1000 of 1000 attempts
+PASS direct capture includes speech after a rate change
+FAIL T7 saved alert span 13296 frames, expected 13312; lead part 491, guard part 492, expected 512 each
+Room before boot: 4 active guests, 49888 MiB free on Windows.
+T7 active guests at end: 5
+Service sound settings: rate 22050, speech block 256 frames, period 353 frames, buffer 1412 frames.
+T7 exit status: 1
