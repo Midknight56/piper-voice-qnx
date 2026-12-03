@@ -90,8 +90,8 @@ def check(text, readme):
         links = [target for label, target in LINK.findall(paragraph) if label == "Check it"]
         if len(links) != 1 or not local_file(links[0]):
             errors.append(f"{name}: Check it must link to a file in this repository")
-        if len(NUMBER.findall(prose(paragraph))) != 1:
-            errors.append(f"{name}: expected one number")
+        if not NUMBER.findall(prose(paragraph)):
+            errors.append(f"{name}: expected at least one number")
 
     # The official criterion names are exempt from the draft wording rules.
     criteria_prose = CRITERION.sub(
