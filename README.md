@@ -8,7 +8,7 @@ A local text to speech service for QNX 8.0 that lets urgent alerts interrupt rou
 
 **Design**. Urgent alerts have their own queue. A saved alert cut into routine speech at the next sound block in 1,000 of 1,000 attempts. The test also played a saved alert with the speech engine stopped. [Check it](tests/target/t7-after.txt)
 
-**Potential Impact**. The user is a machine operator at a control console who must hear an urgent alert while watching the machine, not the screen. US workplace rules ask that an alarm give warning for emergency action and be perceived above the noise ([29 CFR 1910.165](https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.165), [quote](evidence/sources.md)). Our target: an urgent alert starts sounding within 100 ms of the request. Measured on the guest, 1000 of 1000 alerts started in 40.893 ms median, 45.603 ms at the 99th percentile and 80.535 ms at worst, each one cutting into routine speech ([alert timing](evidence/10-K/alerts.md)). In the United States, 3,142 people were killed in crashes involving a distracted driver in 2019 ([NHTSA](https://crashstats.nhtsa.dot.gov/Api/Public/ViewPublication/813111), [quote](evidence/sources.md)). The English word check read 48 of 50 recorded sentences word for word. [Check it](tests/target/t6-after.txt)
+**Potential Impact**. The user is a machine operator at a control console who must hear an urgent alert while watching the machine, not the screen. US workplace rules ask that an alarm give warning for emergency action and be perceived above the noise ([29 CFR 1910.165](https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.165), [quote](evidence/sources.md)). Our target: an urgent alert starts sounding within 100 ms of the request. Measured on the guest, 1000 of 1000 alerts started in 40.893 ms median, 45.603 ms at the 99th percentile and 80.535 ms at worst, each one cutting into routine speech ([alert timing](evidence/10-K/alerts.md)). In the United States, 3,142 people were killed in crashes involving a distracted driver in 2019 ([NHTSA](https://crashstats.nhtsa.dot.gov/Api/Public/ViewPublication/813111), [quote](evidence/sources.md)). The English word check read 46 of 50 recorded sentences word for word in the newest whole run. [Check it](evidence/gate-20261203/T6b.txt)
 
 **Innovation & AI Creativity**. The voice model makes speech on demand. The service keeps ready to play sound for urgent alerts. In three quiet runs, the lowest score for how closely the recorded sound matched the direct file was 0.995391. [Check it](tests/target/t6-pcm-status.txt)
 
@@ -109,10 +109,11 @@ test "$gate_status" -eq 0
 
 | Claim | Where to look |
 | --- | --- |
+| The newest whole release test passed every row, T0 to T9, on 3 Dec 2026 with 9 active test guests at the start. | [Release test](evidence/gate-20261203.md) |
 | The speech service starts at boot, loads its verified alert bank and finishes saying “Speech ready” before login. | [Boot test](tests/target/t9-boot-after.txt) |
 | 10,000 attempts. All 2,100 accepted alerts ended. 100 engine restarts. No hang. | [T8 load test](tests/target/t8-after.txt) |
 | 1,000 of 1,000 alerts cut in at the next block. A saved alert played with the engine stopped. | [T7 alert test](tests/target/t7-after.txt) |
-| 48 of 50 sentences matched word for word. The checker found 2 wrong words in 300, or 0.67 %. | [T6b word check](tests/target/t6-after.txt) |
+| 46 of 50 sentences matched word for word in the newest whole run. The checker found 4 wrong words in 300, or 1.33 %. | [T6b word check](evidence/gate-20261203/T6b.txt) |
 | On a busy host, 50 of 50 clips matched in each of four runs with 9 to 11 guests. Before the fix, 49 of 50 matched with 8. The lowest match score was 0.991229. | [T6a busy host runs](evidence/10-K/README.md) 
 | The T6a checker changed on 3 Dec 2026 after clip 17 failed with its sound whole. Its offset search went from 2 ms to 50 ms because a quiet start moved the silence trim 118 samples off the true 463 sample offset. All six damaged copies are still rejected, and three older failing runs still fail at 48, 49 and 48 of 50. | [Checker change](evidence/10-S.md) |
 | After a playback underrun the service sends the unplayed blocks again, in order. In three runs the driver counts agreed for all 150 clips, with 33 blocks sent again and zero errors. | [Driver counts](evidence/10-K/README.md) |
@@ -125,7 +126,7 @@ test "$gate_status" -eq 0
 - The longer saved alert now records in full: 13,312 of 13,312 frames with the mixer disabled on sound driver commit 71e1f8b5 ([measured](evidence/10-R.md)). On the earlier driver the end lost up to 916 frames, which is 20.8 ms of sound ([earlier](evidence/10-L.md)). The short alert cuts passed 1,000 of 1,000 in each run ([runs](evidence/10-R.md)).
 - The strict T6a run on a quiet host has not run yet on the final code and sound driver. The busy host results above are the current T6a evidence.
 - With the 504 frame buffer, the time from an alert request to its first sound kept the same median after the fix (62.197 ms before, 62.163 ms after). The 99th percentile rose from 84.861 ms with 13 guests to 94.464 ms with 14 guests. The highest fell from 271.904 ms to 174.428 ms. [Alert timing](evidence/10-K/alerts.md).
-- The word check uses the English model `small.en`. It found 2 wrong words in 300, or 0.67 %. [T6b word check](tests/target/t6-after.txt).
+- The word check uses the English model `small.en`. It found 4 wrong words in 300, or 1.33 %, in the newest whole run. [T6b word check](evidence/gate-20261203/T6b.txt).
 - The speech file check requires every word to match. In the fresh clone, both models read “quick” as “quit” on one take. A new take passed. [Fresh clone record](evidence/readme-checks.txt).
 - The ARM build was checked by compiling it. The guest tests run on x86_64. [Build record](evidence/build-after.txt).
 - T3 skips 4 Piper tests that need dictionaries without fixed versions. [T3 test record](tests/target/listen-t3-after.txt).
