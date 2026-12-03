@@ -3,7 +3,7 @@
 import re
 import sys
 from pathlib import Path
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.parse import unquote, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
@@ -130,9 +130,17 @@ def check(text, readme):
     opener = build_opener(NoRedirect())
     for url in urls:
         try:
-            with opener.open(Request(url, method="HEAD"), timeout=15) as response:
-                if response.status != 200:
-                    errors.append(f"{url}: HTTP {response.status}")
+            try:
+                with opener.open(Request(url, method="HEAD"), timeout=15) as response:
+                    status = response.status
+            except HTTPError as error:
+                if error.code != 405:
+                    raise
+                # Some servers refuse HEAD but serve the page to a normal request.
+                with opener.open(Request(url), timeout=30) as response:
+                    status = response.status
+            if status != 200:
+                errors.append(f"{url}: HTTP {status}")
         except (URLError, TimeoutError, ValueError) as error:
             errors.append(f"{url}: {error}")
     return errors

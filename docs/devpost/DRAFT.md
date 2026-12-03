@@ -9,7 +9,7 @@ Turn text into local speech and let urgent alerts cut in while routine messages 
 
 **Design**. Urgent alerts have their own queue. A saved alert cut in at the next sound block on all 1,000 attempts. The test also played a saved alert with the engine stopped. [Check it](../../tests/target/t7-after.txt)
 
-**Potential Impact**. Spoken alerts let a driver or a machine operator keep their eyes on the work instead of a screen. In the United States, over 3,100 people were killed in crashes involving a distracted driver in 2019 ([CDC](https://www.cdc.gov/distracted-driving/about/index.html), [quote](../../evidence/sources.md)). An English word check matched 48 recorded sentences word for word. [Check it](../../tests/target/t6-after.txt)
+**Potential Impact**. Spoken alerts let a driver or a machine operator keep their eyes on the work instead of a screen. In the United States, 3,142 people were killed in crashes involving a distracted driver in 2019 ([NHTSA](https://crashstats.nhtsa.dot.gov/Api/Public/ViewPublication/813111), [quote](../../evidence/sources.md)). An English word check matched 48 recorded sentences word for word. [Check it](../../tests/target/t6-after.txt)
 
 **Innovation & AI Creativity**. Piper makes speech on demand while the service keeps known alerts ready to play. In quiet runs, the lowest score for how closely the captured sound matched the direct file was 0.995391. [Check it](../../tests/target/t6-pcm-status.txt)
 

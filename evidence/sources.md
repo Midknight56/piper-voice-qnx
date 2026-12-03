@@ -2,13 +2,13 @@
 
 ## Distracted driving, United States
 
-Page: [CDC, Distracted Driving, About](https://www.cdc.gov/distracted-driving/about/index.html), dated 28 January 2026,
-read 3 December 2026.
+Report: [NHTSA, Traffic Safety Facts Research Note, Distracted Driving 2019, DOT HS 813 111, April 2021](https://crashstats.nhtsa.dot.gov/Api/Public/ViewPublication/813111).
+Opened 3 December 2026 (HTTP 200, PDF, 7 pages).
 
-Quote: "In the United States, over 3,100 people were killed and about 424,000 were injured in crashes involving a
-distracted driver in 2019"
+Quote, page 1: "In 2019 there were 3,142 people killed and an estimated additional 424,000 people injured in motor
+vehicle crashes involving distracted drivers."
 
-The page names its own source: NHTSA, Traffic Safety Facts Research Note, Distracted Driving 2019 (DOT HS 813 111).
+Table 1 of the same report: 3,142 fatalities in distraction affected crashes, 9% of 36,096.
 
 ## Versions used
 
