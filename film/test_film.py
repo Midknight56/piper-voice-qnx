@@ -10,9 +10,9 @@ import unittest
 from unittest.mock import patch
 import wave
 
-from PIL import Image
+from PIL import Image, ImageColor
 
-from render import COLUMNS, SCENES, Terminal, check, media, render, validate_take
+from render import COLUMNS, SCENES, STRIP, THEME, Terminal, check, media, render, validate_take
 from session import Session
 
 with patch.object(sys, "path", [str(Path(__file__).resolve().parents[1] /
@@ -173,10 +173,10 @@ class FilmTest(unittest.TestCase):
         self.assertEqual({path.stem for path in (self.take / "film").glob("*.png")},
                          {"opening", "interrupt", "saved", "priority"})
         with Image.open(self.take / "film" / "interrupt.png") as picture:
-            strip = picture.crop((34, 565, 1247, 650))
-            cut = (255, 199, 105)
-            waveform = (145, 230, 186)
-            markers = [x for x in range(strip.width) if strip.getpixel((x, 30)) == cut]
+            strip = picture.crop(STRIP)
+            cut = ImageColor.getrgb(THEME["accent"])
+            waveform = ImageColor.getrgb(THEME["second"])
+            markers = [x for x in range(strip.width) if strip.getpixel((x, 60)) == cut]
             self.assertTrue(markers)
             self.assertAlmostEqual(markers[-1] / strip.width, 0.5, places=2)
             heights = [sum(strip.getpixel((x, y)) == waveform for y in range(strip.height))
@@ -184,7 +184,7 @@ class FilmTest(unittest.TestCase):
             self.assertGreater(heights[0], heights[1])
             self.assertGreater(heights[2], heights[0])
         with Image.open(self.take / "film" / "opening.png") as picture:
-            self.assertNotIn(cut, picture.getdata())
+            self.assertNotIn(cut, picture.crop(STRIP).getdata())
         captions = self.take / "film" / "captions.srt"
         original = captions.read_text()
         captions.write_text(original.replace("00:00:10,000", "00:00:11,000", 1))

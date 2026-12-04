@@ -11,6 +11,8 @@ The film runs for 38 seconds. All four scenes show one live terminal on a fresh 
 
 The recorder stages the sound driver and uses the voice engine to make the saved alert before filming. It stops both speech processes after that step. The opening starts a new service and engine on the same fresh guest. The film prints the shell command before making the same write. It reads the receipt from that same open file. Each line from `/dev/speech/events` includes the time it was read in milliseconds from the start of the scene, the raw record and a short label.
 
+The film is 1920 by 1080. The terminal sits on the left. The right side shows the last sentence sent, set large like a quote, and the request queue as a timeline in the order the requests began to speak. Both are read only from the scene's own terminal lines: the commands, the request IDs and the event lines. The colours live in one `THEME` table in `film/render.py`.
+
 The recorder saves the terminal text with its original order and timing. It captures sound to a private WAV file with no window and no speaker output. The renderer takes the sound for each scene from the recorded WAV. It lines up the first audible samples with the recorded speech start. The strip uses that same sound. It places the marks using the elapsed time between the routine start and the two events at the cut. The interruption stays in one piece.
 
 ## Record after the quiet window

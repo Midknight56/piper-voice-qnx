@@ -51,12 +51,24 @@ SCENES = (
       event_line(2, r"(?P=queued)", 1, "queued speech finished"), QUEUE_EMPTY), 2),
 )
 TOTAL = sum(scene[1] for scene in SCENES)
-SIZE = (1280, 720)
+SIZE = (1920, 1080)
 FPS = 12
 COLUMNS = 88
 ROWS = 22
-STRIP = (34, 565, 1247, 650)
+STRIP = (40, 760, 1180, 876)
 PROMPT = "QNX# "
+# One place for the film's look: paper and ink. The guest terminal stays black.
+THEME = {
+    "page": "#f5efe3", "panel": "#fffaf0", "text": "#2a2118", "muted": "#6b5a48",
+    "accent": "#a4462b", "second": "#3d5a80", "rule": "#d8cbb4",
+    "terminal": "#0b0b0b", "terminal_text": "#f6f2eb",
+}
+TERMINAL = (40, 112, 1180)
+LINE = 34
+COLUMN = (1216, 1880)
+COMMAND = re.compile(r'echo "(?P<words>[^"]+)" > /dev/speech/(?P<kind>say|alert)')
+RECEIPT = re.compile(r"Request ID: (?P<id>[0-9]+)")
+EVENT = re.compile(r"\+(?P<ms>[0-9]+) ms  (?P<kind>[0-9]) (?P<id>[0-9]+) (?P<reason>[0-9])  (?P<label>.+)")
 BANNED = re.compile(r"\b(?:ai|qemu|qvm|tesseract|ffmpeg|python3|ffprobe|"
                     r"asciinema|sshpass|pulseaudio|l[1-9]-sol-[a-z])\b", re.I)
 
@@ -197,7 +209,7 @@ def font(face, size):
 def waveform_strip(clip, rate, channels, cut):
     left, top, right, bottom = STRIP
     width, height = right - left, bottom - top
-    image = Image.new("RGB", (width, height), "#081118")
+    image = Image.new("RGB", (width, height), THEME["panel"])
     draw = ImageDraw.Draw(image)
     samples = pcm_samples(clip)
     center_frame = (cut.stop_frame + cut.alert_frame) // 2
@@ -206,19 +218,19 @@ def waveform_strip(clip, rate, channels, cut):
     edges = [first + x * 2 * radius // width for x in range(width + 1)]
     peaks = [max(map(abs, samples[max(0, start) * channels:max(0, end) * channels]), default=0)
              for start, end in zip(edges, edges[1:])]
-    scale = 27 / max(1, max(peaks))
-    center_y = 54
-    draw.line((0, center_y, width - 1, center_y), fill="#435862")
+    scale = (height - 44) / 2 / max(1, max(peaks))
+    center_y = 36 + (height - 36) // 2
+    draw.line((0, center_y, width - 1, center_y), fill=THEME["rule"])
     for x, peak in enumerate(peaks):
         if peak:
             amplitude = max(1, round(peak * scale))
-            draw.line((x, center_y - amplitude, x, center_y + amplitude), fill="#91e6ba")
-    draw.text((10, 2), "Captured sound", font=font("Sans", 17), fill="#dce7ed")
-    draw.text((width // 2, 2), "Routine stops / alert starts", anchor="ma",
-              font=font("Sans-Bold", 17), fill="#ffc769")
+            draw.line((x, center_y - amplitude, x, center_y + amplitude), fill=THEME["second"])
+    draw.text((16, 6), "Captured sound", font=font("Sans", 22), fill=THEME["muted"])
+    draw.text((width // 2, 6), "Routine stops / alert starts", anchor="ma",
+              font=font("Sans-Bold", 22), fill=THEME["accent"])
     for frame in (cut.stop_frame, cut.alert_frame):
         x = round((frame - first) * width / (2 * radius))
-        draw.line((x, 25, x, height - 1), fill="#ffc769")
+        draw.line((x, 34, x, height - 1), fill=THEME["accent"])
     return image
 
 
@@ -256,21 +268,169 @@ class Terminal:
             else:
                 raise ValueError(f"Unexpected terminal control {char!r}")
 
-    def image(self, caption, strip=None):
-        image = Image.new("RGB", SIZE, "#14212a")
+    def image(self, caption, strip=None, queue=None):
+        image = Image.new("RGB", SIZE, THEME["page"])
         draw = ImageDraw.Draw(image)
-        draw.rectangle((22, 63, 1258, 554 if strip else 656), fill="#081118")
-        draw.text((30, 19), "Piper Speech Service", font=font("Sans-Bold", 27), fill="#91e6ba")
-        lines = list(self.lines)[-18:] if strip else self.lines
+        left, top, right = TERMINAL
+        rows = 18 if strip else ROWS
+        draw.text((left, 36), "Piper Speech Service", font=font("Serif-Bold", 44), fill=THEME["accent"])
+        draw.rounded_rectangle((left, top, right, top + 16 + rows * LINE), 12, fill=THEME["terminal"])
+        lines = list(self.lines)[-rows:]
         for row, cells in enumerate(lines):
             line = "".join(cells).rstrip()
             if BANNED.search(line):
                 raise ValueError("Blocked word on screen")
-            draw.text((34, 70 + row * 26), line, font=font("SansMono", 22), fill="#f6f2eb")
+            draw.text((left + 14, top + 10 + row * LINE), line, font=font("SansMono", 21),
+                      fill=THEME["terminal_text"])
         if strip:
+            x0, y0, x1, y1 = STRIP
+            draw.rectangle((x0 - 1, y0 - 1, x1, y1), outline=THEME["rule"])
             image.paste(strip, STRIP[:2])
-        draw.text((30, 673), caption, font=font("Sans", 24), fill="#dce7ed")
+        draw.line((left, 912, COLUMN[1], 912), fill=THEME["rule"], width=2)
+        draw.text((left, 936), caption, font=font("Serif", 36), fill=THEME["text"])
+        draw_script(draw, queue or Queue(""))
         return image
+
+
+class Request(NamedTuple):
+    number: int
+    kind: str
+    words: str
+
+
+class Queue:
+    """Requests, states and times read from one scene's terminal text. Nothing is made up."""
+
+    def __init__(self, text):
+        self.requests = []
+        self.events = []
+        pending = None
+        for raw in re.split(r"\r?\n", text):
+            line = raw.strip()
+            if line.startswith(PROMPT):
+                line = line[len(PROMPT):]
+            if match := COMMAND.fullmatch(line):
+                pending = match
+            elif (match := RECEIPT.fullmatch(line)) and pending:
+                self.requests.append(Request(int(match["id"]), pending["kind"], pending["words"]))
+                pending = None
+            elif match := EVENT.fullmatch(line):
+                self.events.append((int(match["ms"]), int(match["kind"]), int(match["id"]),
+                                    int(match["reason"]), match["label"]))
+
+    def name(self, request):
+        saved = any(number == request.number and label.startswith("saved alert")
+                    for _, _, number, _, label in self.events)
+        title = "Saved alert" if saved else "Alert" if request.kind == "alert" else "Routine"
+        return f"{title} {request.number}"
+
+    def state(self, request):
+        state = ("waiting" if self.speaking() else "sent", None)
+        for ms, kind, number, reason, _ in self.events:
+            if number == request.number and kind == 1:
+                state = ("speaking", ms)
+            elif number == request.number and kind == 2:
+                state = ("stopped" if reason == 2 else "finished", ms)
+        return state
+
+    def latest(self):
+        """The request speaking now, else the last one the events name, else the last one sent."""
+        named = [number for _, kind, number, _, _ in self.events if kind in (1, 2)]
+        found = [request for request in self.requests if named and request.number == named[-1]]
+        return self.speaking() or (found or self.requests or [None])[-1]
+
+    def speaking(self):
+        return next((request for request in self.requests
+                     if self.started(request) and not self.ended(request)), None)
+
+    def started(self, request):
+        return any(kind == 1 and number == request.number for _, kind, number, _, _ in self.events)
+
+    def ended(self, request):
+        return any(kind == 2 and number == request.number for _, kind, number, _, _ in self.events)
+
+    def rows(self):
+        rows = [("engine", ms) for ms, kind, *_ in self.events if kind == 4]
+        # Requests in the order they began to speak, so the timeline shows the real play order.
+        order = {number: index for index, (_, kind, number, _, _) in enumerate(self.events) if kind == 1}
+        played = sorted(self.requests, key=lambda request: order.get(request.number, len(self.events)))
+        rows += [("request", request) for request in played]
+        rows += [("empty", ms) for ms, kind, *_ in self.events if kind == 3][-1:]
+        return rows
+
+
+def wrap(words, face, size, width):
+    lines = [""]
+    for word in words.split():
+        trial = f"{lines[-1]} {word}".strip()
+        if font(face, size).getlength(trial) <= width:
+            lines[-1] = trial
+        else:
+            lines.append(word)
+    return lines
+
+
+def clip(words, face, size, width):
+    if font(face, size).getlength(words) <= width:
+        return words
+    while words and font(face, size).getlength(words + "\u2026") > width:
+        words = words[:-1]
+    return words.rstrip() + "\u2026"
+
+
+def draw_script(draw, queue):
+    left, right = COLUMN
+    inner = right - left - 64
+    draw.rounded_rectangle((left, 112, right, 528), 16, fill=THEME["panel"], outline=THEME["rule"], width=2)
+    current = queue.latest()
+    if current is None:
+        draw.text((left + 32, 144), "WAITING FOR SPEECH", font=font("Sans-Bold", 20), fill=THEME["muted"])
+        draw.text((left + 32, 200), "No sentence sent yet in this scene.", font=font("Serif-Italic", 34),
+                  fill=THEME["muted"])
+    else:
+        state, _ = queue.state(current)
+        tone = THEME["accent"] if current.kind == "alert" else THEME["second"]
+        label = {"speaking": "SPEAKING NOW", "sent": "SENT", "waiting": "WAITING",
+                 "stopped": "STOPPED", "finished": "FINISHED"}[state]
+        draw.text((left + 32, 144), f"{label}  \u00b7  {queue.name(current).upper()}",
+                  font=font("Sans-Bold", 20), fill=tone)
+        draw.text((left + 24, 160), "\u201c", font=font("Serif-Bold", 120), fill=THEME["accent"])
+        for size in (64, 56, 48, 40, 34):
+            lines = wrap(current.words, "Serif-Italic", size, inner - 40)
+            if len(lines) * round(size * 1.3) <= 280:
+                break
+        top = 228 + (280 - len(lines) * round(size * 1.3)) // 2
+        for row, line in enumerate(lines):
+            draw.text((left + 72, top + row * round(size * 1.3)), line, font=font("Serif-Italic", size),
+                      fill=THEME["text"])
+    draw.text((left, 560), "Request queue", font=font("Serif-Bold", 32), fill=THEME["text"])
+    draw.text((left, 604), "Times from the guest event file, on QEMU test machines",
+              font=font("Sans", 19), fill=THEME["muted"])
+    rows = queue.rows()
+    if not rows:
+        draw.text((left + 40, 660), "No requests yet.", font=font("Serif-Italic", 24), fill=THEME["muted"])
+        return
+    step = min(76, (896 - 648) // len(rows))
+    dots = [648 + index * step + 14 for index in range(len(rows))]
+    if len(dots) > 1:
+        draw.line((left + 12, dots[0], left + 12, dots[-1]), fill=THEME["rule"], width=3)
+    for (kind, value), y in zip(rows, dots):
+        if kind == "request":
+            state, ms = queue.state(value)
+            tone = THEME["accent"] if value.kind == "alert" else THEME["second"]
+            filled = state != "waiting" and state != "sent"
+            title = queue.name(value)
+            status = f"{state} +{ms} ms" if ms is not None else state
+            words = clip(f"\u201c{value.words}\u201d", "Serif-Italic", 21, right - left - 40)
+        else:
+            tone, filled, status, words = THEME["muted"], True, f"+{value} ms", None
+            title = "Speech engine stopped" if kind == "engine" else "Queue empty"
+        box = (left + 3, y - 9, left + 21, y + 9)
+        draw.ellipse(box, fill=tone if filled else THEME["page"], outline=tone, width=3)
+        draw.text((left + 40, y - 14), title, font=font("Sans-Bold", 22), fill=tone)
+        draw.text((right, y - 14), status, anchor="ra", font=font("Sans", 21), fill=THEME["muted"])
+        if words:
+            draw.text((left + 40, y + 14), words, font=font("Serif-Italic", 21), fill=THEME["text"])
 
 
 def captions():
@@ -294,6 +454,7 @@ def frames(events, cut, strip):
     for name, seconds, caption, _, _ in SCENES:
         image = None
         show_strip = False
+        scene_text = ""
         for frame in range(seconds * FPS):
             moment = cursor + frame / FPS
             was_visible = show_strip
@@ -301,10 +462,12 @@ def frames(events, cut, strip):
             changed = image is None or show_strip != was_visible
             while event is not None and event[0] <= moment:
                 terminal.feed(event[1])
+                if event[0] >= cursor:
+                    scene_text += event[1]
                 event = next(remaining, None)
                 changed = True
             if changed:
-                image = terminal.image(caption, strip if show_strip else None)
+                image = terminal.image(caption, strip if show_strip else None, Queue(scene_text))
             yield (name if frame == seconds * FPS - 1 else None), image, changed
         cursor += seconds
 
@@ -317,7 +480,7 @@ def render(take):
         sound.setparams((channels, 2, rate, 0, "NONE", "not compressed"))
         sound.writeframes(samples)
     command = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pixel_format", "rgb24",
-               "-video_size", "1280x720", "-framerate", str(FPS), "-i", "-",
+               "-video_size", f"{SIZE[0]}x{SIZE[1]}", "-framerate", str(FPS), "-i", "-",
                "-i", str(output / "sound.wav"), "-c:v", "libx264", "-threads", "2",
                "-preset", "veryfast", "-crf", "17", "-pix_fmt", "yuv420p",
                "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart",
