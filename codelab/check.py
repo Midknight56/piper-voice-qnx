@@ -18,7 +18,7 @@ REFERENCE = re.compile(r"(?m)^ {0,3}\[[^\]\n]+\]:\s*(?:<([^>\n]+)>|(\S+))")
 DASH = re.compile(r"[^\W_]\s*[-\u2010-\u2015]\s*[^\W_]")
 NAMES = re.compile(
     r"\b(?:" + "|".join(("a" + "i",))
-    + r"|(?:l\d+[- ]|helper-)[\w-]+|(?:worker|lane)[ -]+\d+[\w-]*)\b",
+    + r"|(?:l\d+[- ]|as[t]ra-)[\w-]+|(?:worker|lane)[ -]+\d+[\w-]*)\b",
     re.IGNORECASE,
 )
 
