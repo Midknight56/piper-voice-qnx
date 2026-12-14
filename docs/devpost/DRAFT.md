@@ -49,7 +49,7 @@ Keeping known alerts ready to play lets them sound even when the engine stops. L
 
 ## What is next
 
-Piper merged our language data path and WAV size fixes on 3 Dec 2026. The eSpeak NG byte order fix is still open ([state](../../evidence/upstream-state.txt)). Make playback more reliable on a busy shared host. Run the service on ARM hardware and check speech there.
+Piper merged our language data path and WAV size fixes on 3 Dec 2026. eSpeak NG merged our byte order fix on 5 Dec 2026 ([state](../../evidence/upstream-state.txt)). Make playback more reliable on a busy shared host. Run the service on ARM hardware and check speech there.
 
 ## Built with
 

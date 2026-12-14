@@ -130,7 +130,7 @@ test "$gate_status" -eq 0
 
 ## Open source
 
-The port's fixes are offered back to the projects they came from. Piper merged both of its fixes on 3 Dec 2026. The eSpeak NG fix is still open ([state](evidence/upstream-state.txt)).
+The port's fixes are offered back to the projects they came from. Piper merged both of its fixes on 3 Dec 2026. eSpeak NG merged our byte order fix on 5 Dec 2026 ([state](evidence/upstream-state.txt)).
 
 - eSpeak NG byte order fallback: https://github.com/espeak-ng/espeak-ng/pull/2728
 - Piper uses the supplied language data path (merged): https://github.com/OHF-Voice/piper1-gpl/pull/401
